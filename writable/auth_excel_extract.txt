@@ -1,0 +1,88 @@
+===== FILE: Otp Managed.xlsx =====
+--- SHEET: URL & Headers ---
+R1: Sandbox URL | https://gstapi.mygstcafe.com/managed/sandbox/taxpayerapi/v1.0/authenticate/otp |  |
+R2: Production URL | https://gstapi.mygstcafe.com/managed/taxpayerapi/v1.0/authenticate/otp |  |
+R3: Content-Type | application/json |  |
+R4: Method | POST |  |
+R7: |                                                                                Request Header |  |
+R9: Attributes |                                                                      Description |      Mandatory |                             Sample Value
+R10: APIId | API Id Provided by MyGSTCafe | Y | F3FDSBYU-Og0v-BFl9-f7WX-0dsfhHG1
+R11: APISecret | API Secret Provided By MGSTCafe | Y | EsgRbLnhZXNTCEC
+R12: CustomerId | Customer Id Of User ( Provided By MyGSTCafe) | Y | ASP00000
+R14: clientid | ASP Client Id | Y | l7xx449c021341dd4bebb9290cc7ea23731
+R15: client-secret | ASP Client Secret | Y | 4fbd20f5ed2d49019d405a2SDFSDFA32
+R17: username | User Name of Gstin | Y | AB_CD.1111
+R18: gstin | GSTIN of User | Y | 11AAUPP8709M9AS
+R19: ret_period | Return Period | Y | 112018
+R21: state-cd | State Code of User | Y | 11
+--- SHEET: Body & Fields Specification ---
+R1: Sl No | Parameter Name | Description | Field Specification | Mandatory | Sample Value |  |
+R2: 1 | action | Action of the API | Alphabetic | Y | OTPREQUEST |  |
+R3: 2 | appkey | Unique App key  | AlphaNumeric  | Y | BRh+ytcasi7UTA9eyNnobICK+iVT6vNAaPNDBIvyNh0= |  | Sample Body
+R4: 3 | username | Username of the user | Alpha Numeric  | Y | AH_NT.0000 |  |
+R5: |  |  |  |  |  |  | {
+R6: |  |  |  |  |  |  |     "action":"OTPREQUEST",
+R7: |  |  |  |  |  |  |     "app_key":"BRh+ytcasi7UTA9eyNnobICK+iVT6vNAaPNDBIvyNh0=",
+R8: |  |  |  |  |  |  |     "username" : "MH_NT.1412"
+R9: |  |  |  |  |  |  | }
+--- SHEET: Response ---
+R1: Response in case of success |  |  |  |  |  |  | Resposne in case of error |  |  |  |
+R2: {   "status_cd": "1",   } |  |  |  |  |  |  | {     "status_cd": "0",     "error": {         "message": "Invalid Session",         "error_cd": "AUTH4033"     } } |  |  |  |
+===== FILE: EvcOtp Managed.xlsx =====
+--- SHEET: URL & Headers ---
+R1: Sandbox URL | https://gstapi.mygstcafe.com/managed/sandbox/taxpayerapi/v1.0/authenticate/evcotp?gstin=09HDDSLA12314Z&pan=HDDSLA12314Z&form_type=R1 |  |
+R2: Production URL | https://gstapi.mygstcafe.com/managed/taxpayerapi/v1.0/authenticate/evcotp?gstin=09HDDSLA12314Z&pan=HDDSLA12314Z&form_type=R1 |  |
+R3: Content-Type | application/json |  |
+R4: Method | GET |  |
+R7: |                                                                                Request Header |  |
+R9: Attributes |                                                                      Description |      Mandatory |                             Sample Value
+R10: APIId | API Id Provided by MyGSTCafe | Y | F3FDSBYU-Og0v-BFl9-f7WX-0dsfhHG1
+R11: APISecret | API Secret Provided By MGSTCafe | Y | EsgRbLnhZXNTCEC
+R12: CustomerId | Customer Id Of User ( Provided By MyGSTCafe) | Y | ASP00000
+R14: clientid | ASP Client Id | Y | l7xx449c021341dd4bebb9290cc7ea23731
+R15: client-secret | ASP Client Secret | Y | 4fbd20f5ed2d49019d405a2SDFSDFA32
+R17: username | User Name of Gstin | Y | AB_CD.1111
+R18: gstin | GSTIN of User | Y | 11AAUPP8709M9AS
+R19: ret_period | Return Period | Y | 12018
+R21: state-cd | State Code of User | Y | 11
+R23: auth-token | Authenticate token to access Gst APIs provided you at the time of authentication. | N | e79fa45848e04d658da4b86468160dd9
+R24: sek | Session Key of your active and valid session provided you at the time of authentication. | N | GUekQHZHYOdX9djbGEjZYU7ykN8hZiX+pkmdPATYllg=
+--- SHEET: Parameter ---
+R4: | Sl No | Parameter Name | Description | Field Specification | Mandatory | Sample Value |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+R5: | 1 | gstin | Gstin of user | Alphanumeric  | Y | 09HDDSLA12314Z |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+R6: | 2 | pan | Pan Number | Alphanumeric  | Y | HDDSLA123 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+R7: | 3 | form_type | Form type | Alphanumeric  | Y | R1,R2,... |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+--- SHEET: Response ---
+R1: Response in case of success |  |  |  |  |  |  | Resposne in case of error |  |  |  |
+R2: {   "status_cd": "1",  } |  |  |  |  |  |  | {     "status_cd": "0",     "error": {         "message": "Invalid Session",         "error_cd": "AUTH4033"     } } |  |  |  |
+===== FILE: Authentication Token Managed.xlsx =====
+--- SHEET: URL & Headers ---
+R1: Sandbox URL | https://gstapi.mygstcafe.com/managed/sandbox/taxpayerapi/v1.0/authenticate/authtoken |  |
+R2: Production URL | https://gstapi.mygstcafe.com/managed/taxpayerapi/v1.0/authenticate/authtoken |  |
+R3: Content-Type | application/json |  |
+R4: Method | POST |  |
+R8: |                                                                                Request Header |  |
+R10: Attributes |                                                                      Description |      Mandatory |                             Sample Value
+R11: APIId | API Id Provided by MyGSTCafe | Y | F3FDSBYU-Og0v-BFl9-f7WX-0dsfhHG1
+R12: APISecret | API Secret Provided By MGSTCafe | Y | EsgRbLnhZXNTCEC
+R13: CustomerId | Customer Id Of User ( Provided By MyGSTCafe) | Y | ASP00000
+R15: clientid | ASP Client Id | Y | l7xx449c021341dd4bebb9290cc7ea23731
+R16: client-secret | ASP Client Secret | Y | 4fbd20f5ed2d49019d405a2SDFSDFA32
+R18: username | User Name of Gstin | Y | AB_CD.1111
+R19: gstin | GSTIN of User | Y | 11AAUPP8709M9AS
+R20: ret_period | Return Period | Y | 12018
+R22: state-cd | State Code of User | Y | 11
+--- SHEET: Body & Field Specification ---
+R1: Sl No | Parameter Name | Description | Field Specification | Mandatory | Sample Value |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+R2: 1 | otp |  Otp for authenticate token  | Numeric  | Y | 123456 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+R3: 2 | appkey | Unique App key  | AlphaNumeric  | Y | BRh+ytcasi7UTA9eyNnobICK+iVT6vNAaPNDBIvyNh0= |  |  | Sample Body |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+R4: 3 | username | Username of the user | Alpha Numeric  | Y | AH_NT.0000 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+R5: 4 | action | Action of the API | Alphabetic | Y | AUTHTOKEN |  | { |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+R6: |  |  |  |  |  |  |     "action":"authtoken", |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+R7: |  |  |  |  |  |  |     "app_key":"BRh+ytcasi7UTA9eyNnobICK+iVT6vNAaPNDBIvyNh0=", |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+R8: |  |  |  |  |  |  |     "username" : "MH_NT.1412", |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+R9: |  |  |  |  |  |  |     "otp":"374847" |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+R10: |  |  |  |  |  |  | } |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+--- SHEET: Response ---
+R1: Response in case of success |  |  |  |  |  |  | Resposne in case of error |  |  |  |
+R2: {   "status_cd": "1",   "auth_token": "1ac094d572934070b193683054c1f5ba",   "expiry": 120,   "sek": "wCwKO/XmJmup3SwyF8OIFygepOMy+zwXle0GDJ0XLeA=" } |  |  |  |  |  |  | {     "status_cd": "0",     "error": {         "message": "Invalid Session",         "error_cd": "AUTH4033"     } } |  |  |  |

@@ -1,0 +1,49 @@
+{
+  "gstin": "24FNHPM5444R1Z9",
+  "cash_bal": {
+    "igst_tot_bal": 50000,
+    "igst": {
+      "tx": 10000,
+      "intr": 10000,
+      "pen": 10000,
+      "fee": 10000,
+      "oth": 10000
+    },
+    "cgst_tot_bal": 50000,
+    "cgst": {
+      "tx": 10000,
+      "intr": 10000,
+      "pen": 10000,
+      "fee": 10000,
+      "oth": 10000
+    },
+    "sgst_tot_bal": 50000,
+    "sgst": {
+      "tx": 10000,
+      "intr": 10000,
+      "pen": 10000,
+      "fee": 10000,
+      "oth": 10000
+    },
+    "cess_tot_bal": 50000,
+    "cess": {
+      "tx": 10000,
+      "intr": 10000,
+      "pen": 10000,
+      "fee": 10000,
+      "oth": 10000
+    }
+  },
+  "itc_bal": {
+    "cgst_bal": 10000,
+    "sgst_bal": 20000,
+    "igst_bal": 15000,
+    "cess_bal": 5000
+  },
+  "itc_blck_bal": {
+    "cgst_blck_bal": 10000,
+    "sgst_blck_bal": 20000,
+    "igst_blck_bal": 15000,
+    "cess_blck_bal": 5000
+  }
+}

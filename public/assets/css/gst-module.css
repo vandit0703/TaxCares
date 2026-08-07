@@ -1,0 +1,617 @@
+.gst-shell {
+  padding: 1.35rem;
+}
+
+.gst-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.6rem;
+  background: linear-gradient(135deg, var(--brand-teal-start) 0%, var(--brand-blue-start) 55%, var(--brand-purple-start) 100%);
+  color: #fff;
+  box-shadow: var(--shadow-md);
+}
+
+.gst-hero::before,
+.gst-hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.gst-hero::before {
+  width: 180px;
+  height: 180px;
+  right: -64px;
+  top: -72px;
+}
+
+.gst-hero::after {
+  width: 120px;
+  height: 120px;
+  left: 44%;
+  bottom: -52px;
+}
+
+.gst-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.gst-hero-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #fff !important;
+}
+
+.gst-hero-copy {
+  margin: 0.45rem 0 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.92rem;
+  max-width: 760px;
+}
+
+.gst-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+}
+
+.gst-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.74rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.gst-grid-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.gst-stat-card,
+.gst-panel,
+.gst-soft-panel {
+  background: #fff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.05);
+}
+
+.gst-stat-card {
+  padding: 1rem 1.05rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.gst-stat-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -18px -18px auto;
+  width: 80px;
+  height: 80px;
+  border-radius: 999px;
+  background: var(--gst-stat-glow, rgba(37, 99, 235, 0.08));
+}
+
+.gst-stat-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.gst-stat-label {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  color: var(--gst-stat-color, #2563eb);
+}
+
+.gst-stat-value {
+  margin-top: 0.45rem;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #172234;
+}
+
+.gst-stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gst-stat-glow, rgba(37, 99, 235, 0.08));
+  color: var(--gst-stat-color, #2563eb);
+  font-size: 1rem;
+}
+
+.gst-tone-blue { --gst-stat-color: #2563eb; --gst-stat-glow: rgba(37, 99, 235, 0.09); }
+.gst-tone-teal { --gst-stat-color: #0f766e; --gst-stat-glow: rgba(15, 118, 110, 0.09); }
+.gst-tone-indigo { --gst-stat-color: #4f46e5; --gst-stat-glow: rgba(79, 70, 229, 0.1); }
+.gst-tone-violet { --gst-stat-color: #7c3aed; --gst-stat-glow: rgba(124, 58, 237, 0.1); }
+.gst-tone-amber { --gst-stat-color: #d97706; --gst-stat-glow: rgba(217, 119, 6, 0.11); }
+.gst-tone-slate { --gst-stat-color: #475569; --gst-stat-glow: rgba(71, 85, 105, 0.1); }
+.gst-tone-rose { --gst-stat-color: #e11d48; --gst-stat-glow: rgba(225, 29, 72, 0.1); }
+.gst-tone-green { --gst-stat-color: #16a34a; --gst-stat-glow: rgba(22, 163, 74, 0.1); }
+
+.gst-layout-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+  gap: 1rem;
+}
+
+.gst-layout-2-equal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.gst-panel,
+.gst-soft-panel {
+  padding: 1.1rem;
+}
+
+.gst-panel-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+  color: #172234;
+}
+
+.gst-panel-copy {
+  margin: 0.35rem 0 0;
+  color: #64748b;
+  font-size: 0.84rem;
+}
+
+.gst-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.9rem;
+}
+
+.gst-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.gst-search,
+.gst-filter,
+.gst-select {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #fff;
+  color: #172234;
+  font-size: 0.88rem;
+  padding: 0.72rem 0.95rem;
+}
+
+.gst-search {
+  min-width: 260px;
+}
+
+.gst-btn,
+.gst-btn-secondary,
+.gst-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 0.72rem 1rem;
+  font-size: 0.87rem;
+  font-weight: 800;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.gst-btn {
+  background: linear-gradient(135deg, var(--brand-blue-start), var(--brand-blue-end));
+  color: #fff;
+  box-shadow: 0 10px 18px rgba(37, 99, 235, 0.18);
+}
+
+.gst-btn-secondary {
+  background: linear-gradient(135deg, var(--brand-teal-start), var(--brand-teal-end));
+  color: #fff;
+  box-shadow: 0 10px 18px rgba(17, 153, 142, 0.18);
+}
+
+.gst-btn-ghost {
+  background: rgba(37, 99, 235, 0.06);
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.12);
+}
+
+.gst-btn:hover,
+.gst-btn-secondary:hover,
+.gst-btn-ghost:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+.gst-table-shell {
+  overflow: auto;
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.gst-table {
+  width: 100%;
+  min-width: 1120px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.gst-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: linear-gradient(135deg, #2563eb 0%, #11998e 50%, #7c3aed 100%);
+  color: #fff;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 900;
+  padding: 0.8rem 0.65rem;
+  white-space: nowrap;
+}
+
+.gst-th-button {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+}
+
+.gst-table tbody td,
+.gst-table tfoot td {
+  background: #fff;
+  color: #172234;
+  font-size: 0.84rem;
+  padding: 0.82rem 0.65rem;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  vertical-align: middle;
+}
+
+.gst-table tbody tr:hover td {
+  background: rgba(37, 99, 235, 0.03);
+}
+
+.gst-table tbody tr:nth-child(even) td {
+  background: rgba(248, 250, 252, 0.96);
+}
+
+.gst-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: #eef2ff;
+  font-weight: 900;
+}
+
+.gst-cell-money {
+  font-family: "Courier New", monospace;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.gst-badge,
+.gst-tax-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  padding: 0.28rem 0.62rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.gst-badge.is-positive,
+.gst-tax-chip.is-positive {
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.gst-badge.is-warning,
+.gst-tax-chip.is-warning {
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.24);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.gst-badge.is-danger,
+.gst-tax-chip.is-danger {
+  color: #b91c1c;
+  border: 1px solid rgba(239, 68, 68, 0.22);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.gst-badge.is-neutral,
+.gst-tax-chip.is-neutral {
+  color: #475569;
+  border: 1px solid rgba(71, 85, 105, 0.2);
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.gst-empty {
+  padding: 1.65rem;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  border: 1px dashed rgba(37, 99, 235, 0.2);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.04), rgba(17, 153, 142, 0.04));
+}
+
+.gst-empty-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 0.9rem;
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #2563eb;
+  font-size: 1.55rem;
+  background: rgba(37, 99, 235, 0.09);
+}
+
+.gst-empty-title {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #172234;
+}
+
+.gst-empty-copy {
+  margin: 0.4rem auto 0;
+  max-width: 520px;
+  color: #64748b;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.gst-empty-actions {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.gst-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.gst-list-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 0.7fr));
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.gst-list-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.gst-list-title {
+  font-weight: 800;
+  color: #172234;
+}
+
+.gst-list-sub {
+  margin-top: 0.22rem;
+  font-size: 0.79rem;
+  color: #64748b;
+}
+
+.gst-metric-kpi {
+  text-align: right;
+}
+
+.gst-metric-kpi-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  font-weight: 800;
+}
+
+.gst-metric-kpi-value {
+  margin-top: 0.2rem;
+  color: #172234;
+  font-weight: 900;
+}
+
+.gst-chart-shell {
+  position: relative;
+  min-height: 260px;
+}
+
+.gst-chart-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.gst-grid-pagination {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 0.9rem;
+}
+
+.gst-grid-page-buttons {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.gst-grid-page-button {
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: #fff;
+  color: #172234;
+  font-weight: 800;
+}
+
+.gst-grid-page-button.is-active {
+  background: linear-gradient(135deg, var(--brand-blue-start), var(--brand-blue-end));
+  color: #fff;
+  border-color: transparent;
+}
+
+.gst-grid-meta {
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.gst-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+
+.gst-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: gst-shimmer 1.3s infinite;
+}
+
+@keyframes gst-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (max-width: 1200px) {
+  .gst-grid-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gst-layout-2,
+  .gst-layout-2-equal {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .gst-shell {
+    padding: 1rem;
+  }
+
+  .gst-grid-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .gst-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gst-toolbar-group,
+  .gst-empty-actions {
+    width: 100%;
+  }
+
+  .gst-search,
+  .gst-filter,
+  .gst-select,
+  .gst-btn,
+  .gst-btn-secondary,
+  .gst-btn-ghost {
+    width: 100%;
+  }
+
+  .gst-list-item {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .gst-metric-kpi {
+    text-align: left;
+  }
+}
+
+.panel-body .invoice-header,
+.panel-body .section-header {
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.12) !important;
+}
+
+.panel-body .invoice-table-wrapper,
+.panel-body .section-table-wrapper {
+  border-radius: var(--radius-lg) !important;
+  overflow: auto !important;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.06) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+.panel-body .invoice-table thead th,
+.panel-body .section-table thead th {
+  padding-top: 0.85rem !important;
+  padding-bottom: 0.85rem !important;
+}
+
+.panel-body .invoice-table tbody tr:hover td,
+.panel-body .section-table tbody tr:hover td {
+  background: rgba(37, 99, 235, 0.05) !important;
+}
+
+.panel-body .invoice-action-bar,
+.panel-body .section-action-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  backdrop-filter: blur(10px);
+}
+
+.panel-body .btn-invoice-primary,
+.panel-body .btn-invoice-danger,
+.panel-body .btn-invoice-warning,
+.panel-body .btn-invoice-info,
+.panel-body .btn-invoice-export,
+.panel-body .btn-modal-otp,
+.panel-body .btn-modal-verify {
+  min-height: 42px;
+}

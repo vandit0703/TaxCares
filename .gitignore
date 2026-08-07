@@ -1,0 +1,174 @@
+#-------------------------
+# Operating Specific Junk Files
+#-------------------------
+
+# OS X
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# OS X Thumbnails
+._*
+
+# Windows image file caches
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Recycle Bin used on file shares
+$RECYCLE.BIN/
+
+# Windows Installer files
+*.cab
+*.msi
+*.msm
+*.msp
+
+# Windows shortcuts
+*.lnk
+
+# Linux
+*~
+
+# KDE directory preferences
+.directory
+
+# Linux trash folder which might appear on any partition or disk
+.Trash-*
+
+#-------------------------
+# Environment Files
+#-------------------------
+# These should never be under version control,
+# as it poses a security risk of exposing sensitive information.
+.env
+.env.local
+.env.development
+.env.production
+.env.staging
+
+#-------------------------
+# Temporary Files
+#-------------------------
+writable/cache/*
+!writable/cache/index.html
+
+writable/dompdf/font-cache/*
+
+writable/logs/*
+!writable/logs/index.html
+
+writable/session/*
+!writable/session/index.html
+
+writable/downloads/*
+!writable/downloads/index.html
+
+writable/uploads/*
+!writable/uploads/index.html
+
+writable/debugbar/*
+
+php_errors.log
+
+#-------------------------
+# User Guide Temp Files
+#-------------------------
+user_guide_src/build/*
+user_guide_src/cilexer/build/*
+user_guide_src/cilexer/dist/*
+user_guide_src/cilexer/pycilexer.egg-info/*
+
+#-------------------------
+# Test Files
+#-------------------------
+tests/coverage/*
+tests/qa_test_cookies.txt
+writable/itr_after_db_fix.txt
+writable/itr_popup_qa.txt
+writable/itr_popup_qa_full.txt
+
+#-------------------------
+# Composer
+#-------------------------
+vendor/
+composer.lock
+
+#-------------------------
+# IDE Files
+#-------------------------
+#-------------------------
+# Sublime Text cache files
+#-------------------------
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+*.sublime-workspace
+*.sublime-project
+.phpintel
+/api/
+
+#-------------------------
+# Eclipse
+#-------------------------
+.settings/
+.buildpath
+.project
+
+#-------------------------
+# IntelliJ
+#-------------------------
+.idea/
+
+#-------------------------
+# NetBeans
+#-------------------------
+nbproject/
+nbbuild/
+dist/
+nbdist/
+nbactions.xml
+nb-configuration.xml
+.nb-gradle/
+
+#-------------------------
+# Misc
+#-------------------------
+.sass-cache/
+node_modules/
+npm-debug.log
+.vscode/
+
+
+*.zip
+*.sql
+
+#-------------------------
+# Never Commit
+#-------------------------
+/phpunit*.xml
+/.phpunit.*.cache
+
+/public/.htaccess
+
+*.md
+
+
+
+
+
+
+public/writable/cache/*
+!public/writable/cache/index.html
+
+public/writable/logs/*
+!public/writable/logs/index.html
+
+public/writable/session/*
+!public/writable/session/index.html
+
+public/writable/uploads/*
+!public/writable/uploads/index.html
+
+
+.htaccess

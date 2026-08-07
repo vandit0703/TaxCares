@@ -1,0 +1,300 @@
+{
+  "gstin": "24FNHPM5444R1Z9",
+  "fr_dt": "30/05/2017",
+  "to_dt": "01/06/2017",
+  "op_bal": {
+    "desc": "Opening Balance",
+    "igstbal": {
+      "tx": 9032,
+      "intr": 1306,
+      "pen": 1217,
+      "fee": 1126,
+      "oth": 1044,
+      "tot": 13725
+    },
+    "cgstbal": {
+      "tx": 78,
+      "intr": 4018,
+      "pen": 2929,
+      "fee": 1835,
+      "oth": 4954,
+      "tot": 13814
+    },
+    "sgstbal": {
+      "tx": 2045,
+      "intr": 1027,
+      "pen": 940,
+      "fee": 847,
+      "oth": 859,
+      "tot": 5718
+    },
+    "cessbal": {
+      "tx": 48,
+      "intr": 938,
+      "pen": 850,
+      "fee": 756,
+      "oth": 769,
+      "tot": 3361
+    },
+    "tot_rng_bal": 36618
+  },
+  "cl_bal": {
+    "desc": "Closing Balance",
+    "igstbal": {
+      "tx": 9136,
+      "intr": 1306,
+      "pen": 1217,
+      "fee": 1126,
+      "oth": 1044,
+      "tot": 13829
+    },
+    "cgstbal": {
+      "tx": 79,
+      "intr": 4118,
+      "pen": 3029,
+      "fee": 1935,
+      "oth": 4954,
+      "tot": 14115
+    },
+    "sgstbal": {
+      "tx": 2142,
+      "intr": 1027,
+      "pen": 940,
+      "fee": 847,
+      "oth": 859,
+      "tot": 5815
+    },
+    "cessbal": {
+      "tx": 48,
+      "intr": 938,
+      "pen": 850,
+      "fee": 756,
+      "oth": 769,
+      "tot": 3361
+    },
+    "tot_rng_bal": 37120
+  },
+  "tr": [
+    {
+      "dpt_dt": "30/05/2017",
+      "rpt_dt": "30/05/2017",
+      "dpt_time": "11:20:10",
+      "desc": "Other than reverse charge",
+      "igst": {
+        "tx": 110,
+        "intr": 140,
+        "pen": 130,
+        "fee": 120,
+        "oth": 150,
+        "tot": 650
+      },
+      "cgst": {
+        "tx": 10,
+        "intr": 40,
+        "pen": 30,
+        "fee": 20,
+        "oth": 50,
+        "tot": 150
+      },
+      "sgst": {
+        "tx": 60,
+        "intr": 90,
+        "pen": 80,
+        "fee": 70,
+        "oth": 100,
+        "tot": 400
+      },
+      "cess": {
+        "tx": 160,
+        "intr": 190,
+        "pen": 180,
+        "fee": 170,
+        "oth": 200,
+        "tot": 900
+      },
+      "igstbal": {
+        "tx": 110,
+        "intr": 140,
+        "pen": 130,
+        "fee": 120,
+        "oth": 150,
+        "tot": 0
+      },
+      "cgstbal": {
+        "tx": 10,
+        "intr": 40,
+        "pen": 30,
+        "fee": 20,
+        "oth": 50,
+        "tot": 0
+      },
+      "sgstbal": {
+        "tx": 60,
+        "intr": 90,
+        "pen": 80,
+        "fee": 70,
+        "oth": 100,
+        "tot": 0
+      },
+      "cessbal": {
+        "tx": 160,
+        "intr": 190,
+        "pen": 180,
+        "fee": 170,
+        "oth": 200,
+        "tot": 0
+      },
+      "tr_typ": "Cr",
+      "tot_tr_amt": 2100,
+      "tot_rng_bal": 2100,
+      "ret_period": "122016",
+      "refNo": "AA010123456789A"
+    },
+    {
+      "dpt_dt": "01/06/2017",
+      "desc": "Other than reverse charge",
+      "igst": {
+        "tx": 1,
+        "intr": 0,
+        "pen": 0,
+        "fee": 0,
+        "oth": 0,
+        "tot": 1
+      },
+      "cgst": {
+        "tx": 0,
+        "intr": 0,
+        "pen": 0,
+        "fee": 0,
+        "oth": 0,
+        "tot": 0
+      },
+      "sgst": {
+        "tx": 0,
+        "intr": 0,
+        "pen": 0,
+        "fee": 0,
+        "oth": 0,
+        "tot": 0
+      },
+      "cess": {
+        "tx": 0,
+        "intr": 0,
+        "pen": 0,
+        "fee": 0,
+        "oth": 0,
+        "tot": 0
+      },
+      "igstbal": {
+        "tx": 9137,
+        "intr": 1306,
+        "pen": 1217,
+        "fee": 1126,
+        "oth": 1044,
+        "tot": 0
+      },
+      "cgstbal": {
+        "tx": 80,
+        "intr": 4218,
+        "pen": 3129,
+        "fee": 2035,
+        "oth": 4954,
+        "tot": 0
+      },
+      "sgstbal": {
+        "tx": 2238,
+        "intr": 1127,
+        "pen": 1040,
+        "fee": 947,
+        "oth": 859,
+        "tot": 0
+      },
+      "cessbal": {
+        "tx": 120,
+        "intr": 1038,
+        "pen": 950,
+        "fee": 856,
+        "oth": 769,
+        "tot": 0
+      },
+      "tr_typ": "Dr",
+      "tot_tr_amt": 1,
+      "tot_rng_bal": 38190,
+      "ret_period": "122016",
+      "refNo": "DC0506170000004"
+    },
+    {
+      "dpt_dt": "01/06/2017",
+      "desc": "Other than reverse charge",
+      "igst": {
+        "tx": 1,
+        "intr": 0,
+        "pen": 0,
+        "fee": 0,
+        "oth": 0,
+        "tot": 1
+      },
+      "cgst": {
+        "tx": 1,
+        "intr": 100,
+        "pen": 100,
+        "fee": 100,
+        "oth": 0,
+        "tot": 301
+      },
+      "sgst": {
+        "tx": 96,
+        "intr": 100,
+        "pen": 100,
+        "fee": 100,
+        "oth": 0,
+        "tot": 396
+      },
+      "cess": {
+        "tx": 72,
+        "intr": 100,
+        "pen": 100,
+        "fee": 100,
+        "oth": 0,
+        "tot": 372
+      },
+      "igstbal": {
+        "tx": 9136,
+        "intr": 1306,
+        "pen": 1217,
+        "fee": 1126,
+        "oth": 1044,
+        "tot": 0
+      },
+      "cgstbal": {
+        "tx": 79,
+        "intr": 4118,
+        "pen": 3029,
+        "fee": 1935,
+        "oth": 4954,
+        "tot": 0
+      },
+      "sgstbal": {
+        "tx": 2142,
+        "intr": 1027,
+        "pen": 940,
+        "fee": 847,
+        "oth": 859,
+        "tot": 0
+      },
+      "cessbal": {
+        "tx": 48,
+        "intr": 938,
+        "pen": 850,
+        "fee": 756,
+        "oth": 769,
+        "tot": 0
+      },
+      "tr_typ": "Dr",
+      "tot_tr_amt": 1070,
+      "tot_rng_bal": 37120,
+      "ret_period": "122016",
+      "refNo": "DC0506170000007"
+    }
+  ]
+}

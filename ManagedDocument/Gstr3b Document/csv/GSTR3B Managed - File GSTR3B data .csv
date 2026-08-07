@@ -1,0 +1,26 @@
+Sandbox URL,"https://gstapi.mygstcafe.com/managed/sandbox/taxpayerapi/v0.3/returns/gstr3b/file?signId=""""&evcOtp=""""",,,
+Production URL,"https://gstapi.mygstcafe.com/managed/taxpayerapi/v0.3/returns/gstr3b/file?signId=""""&evcOtp=""""",,,
+Content-Type,application/json,,,
+Method,PUT,,,
+,,,,
+,,,,
+,                                                                               Request Header,,,
+,,,,
+      Attributes,                                                                     Description,     Mandatory,                            Sample Value,                            Sample Value
+APIId,API Id Provided by MyGSTCafe,Y,F3FDSBYU-Og0v-BFl9-f7WX-0dsfhHG1,F3FDSBYU-Og0v-BFl9-f7WX-0dsfhHG1
+APISecret,API Secret Provided By MGSTCafe,Y,EsgRbLnhZXNTCEC,EsgRbLnhZXNTCEC
+CustomerId,Customer Id Of User ( Provided By MyGSTCafe),Y,ASP00000,ASP00000
+,,,,
+clientid,ASP Client Id,Y,l7xx449c021341dd4bebb9290cc7ea23731,l7xx449c021341dd4bebb9290cc7ea23731
+client-secret,ASP Client Secret,Y,4fbd20f5ed2d49019d405a2SDFSDFA32,4fbd20f5ed2d49019d405a2SDFSDFA32
+,,,,
+username,User Name of Gstin,Y,AB_CD.1111,AB_CD.1111
+gstin,GSTIN of User,Y,11AAUPP8709M9AS,11AAUPP8709M9AS
+ret_period,Return Period,Y,12018,12018
+,,,,
+state-cd,State Code of User,Y,11,11
+,,,,
+auth-token,Authenticate token to access Gst APIs provided you at the time of authentication.,Y,e79fa45848e04d658da4b86468160dd9,e79fa45848e04d658da4b86468160dd9
+sek,Session Key of your active and valid session provided you at the time of authentication.,Y,GUekQHZHYOdX9djbGEjZYU7ykN8hZiX+pkmdPATYllg=,GUekQHZHYOdX9djbGEjZYU7ykN8hZiX+pkmdPATYllg=
+,,,,
+,,,,

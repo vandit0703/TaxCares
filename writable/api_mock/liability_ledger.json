@@ -1,0 +1,188 @@
+{
+  "gstin": "24FNHPM5444R1Z9",
+  "ret_period": "201606",
+  "tr": [
+    {
+      "dt": "09/03/2017",
+      "ref_no": "AM051216747183N",
+      "tot_rng_bal": 48,
+      "tot_tr_amt": 48,
+      "tr_typ": "Dr",
+      "desc": "Other than reverse charge",
+      "dschrg_typ": "",
+      "igst": {
+        "intr": 2,
+        "oth": 2,
+        "tx": 2,
+        "fee": 2,
+        "pen": 2,
+        "tot": 12
+      },
+      "sgst": {
+        "intr": 2,
+        "oth": 2,
+        "tx": 2,
+        "fee": 2,
+        "pen": 2,
+        "tot": 12
+      },
+      "cgst": {
+        "intr": 2,
+        "oth": 2,
+        "tx": 2,
+        "fee": 2,
+        "pen": 2,
+        "tot": 12
+      },
+      "cess": {
+        "intr": 2,
+        "oth": 2,
+        "tx": 2,
+        "fee": 2,
+        "pen": 2,
+        "tot": 12
+      },
+      "igstbal": {
+        "intr": 2,
+        "oth": 2,
+        "tx": 2,
+        "fee": 2,
+        "pen": 2,
+        "tot": 12
+      },
+      "sgstbal": {
+        "intr": 2,
+        "oth": 2,
+        "tx": 2,
+        "fee": 2,
+        "pen": 2,
+        "tot": 12
+      },
+      "cgstbal": {
+        "intr": 2,
+        "oth": 2,
+        "tx": 2,
+        "fee": 2,
+        "pen": 2,
+        "tot": 12
+      },
+      "cessbal": {
+        "intr": 2,
+        "oth": 2,
+        "tx": 2,
+        "fee": 2,
+        "pen": 2,
+        "tot": 12
+      }
+    },
+    {
+      "dt": "10/03/2017",
+      "ref_no": "DI0506170000004",
+      "tot_rng_bal": 24,
+      "tot_tr_amt": 24,
+      "tr_typ": "Cr",
+      "desc": "Other than reverse charge",
+      "dschrg_typ": "credit",
+      "igst": {
+        "intr": 1,
+        "oth": 1,
+        "tx": 1,
+        "fee": 1,
+        "pen": 1,
+        "tot": 6
+      },
+      "sgst": {
+        "intr": 1,
+        "oth": 1,
+        "tx": 1,
+        "fee": 1,
+        "pen": 1,
+        "tot": 6
+      },
+      "cgst": {
+        "intr": 1,
+        "oth": 1,
+        "tx": 1,
+        "fee": 1,
+        "pen": 1,
+        "tot": 6
+      },
+      "cess": {
+        "intr": 1,
+        "oth": 1,
+        "tx": 1,
+        "fee": 1,
+        "pen": 1,
+        "tot": 6
+      },
+      "igstbal": {
+        "intr": 1,
+        "oth": 1,
+        "tx": 1,
+        "fee": 1,
+        "pen": 1,
+        "tot": 6
+      },
+      "sgstbal": {
+        "intr": 1,
+        "oth": 1,
+        "tx": 1,
+        "fee": 1,
+        "pen": 1,
+        "tot": 6
+      },
+      "cgstbal": {
+        "intr": 1,
+        "oth": 1,
+        "tx": 1,
+        "fee": 1,
+        "pen": 1,
+        "tot": 6
+      },
+      "cessbal": {
+        "intr": 1,
+        "oth": 1,
+        "tx": 1,
+        "fee": 1,
+        "pen": 1,
+        "tot": 6
+      }
+    }
+  ],
+  "cl_bal": {
+    "tot_rng_bal": 24,
+    "desc": "Closing Balance",
+    "igstbal": {
+      "intr": 1,
+      "oth": 1,
+      "tx": 1,
+      "fee": 1,
+      "pen": 1,
+      "tot": 6
+    },
+    "sgstbal": {
+      "intr": 1,
+      "oth": 1,
+      "tx": 1,
+      "fee": 1,
+      "pen": 1,
+      "tot": 6
+    },
+    "cgstbal": {
+      "intr": 1,
+      "oth": 1,
+      "tx": 1,
+      "fee": 1,
+      "pen": 1,
+      "tot": 6
+    },
+    "cessbal": {
+      "intr": 1,
+      "oth": 1,
+      "tx": 1,
+      "fee": 1,
+      "pen": 1,
+      "tot": 6
+    }
+  }
+}

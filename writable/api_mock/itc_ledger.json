@@ -1,0 +1,91 @@
+{
+  "itcLdgDtls": {
+    "gstin": "24FNHPM5444R1Z9",
+    "fr_dt": "31/05/2020",
+    "to_dt": "01/06/2020",
+    "op_bal": {
+      "desc": "Opening Balance",
+      "igstTaxBal": 395,
+      "cgstTaxBal": 50,
+      "sgstTaxBal": 497,
+      "cessTaxBal": 4997,
+      "tot_rng_bal": 5939
+    },
+    "tr": [
+      {
+        "dt": "31/05/2020",
+        "desc": "Transitional  Cenvat Credit/ VAT credit ",
+        "ref_no": "AA0520-1000008D",
+        "ret_period": "052020",
+        "sgstTaxAmt": 100,
+        "cgstTaxAmt": 100,
+        "igstTaxAmt": 500,
+        "cessTaxAmt": 0,
+        "igstTaxBal": 98,
+        "cgstTaxBal": 99,
+        "sgstTaxBal": 0,
+        "cessTaxBal": 4990,
+        "tot_rng_bal": 5187,
+        "tot_tr_amt": 700,
+        "tr_typ": "Cr"
+      },
+      {
+        "dt": "01/06/2020",
+        "desc": "Other than reverse charge",
+        "ref_no": "DI0506170000005",
+        "ret_period": "052020",
+        "sgstTaxAmt": 1,
+        "cgstTaxAmt": 0,
+        "igstTaxAmt": 0,
+        "cessTaxAmt": 0,
+        "igstTaxBal": 94,
+        "cgstTaxBal": 0,
+        "sgstTaxBal": 96,
+        "cessTaxBal": 4983,
+        "tot_rng_bal": 5173,
+        "tot_tr_amt": 1,
+        "tr_typ": "Dr"
+      },
+      {
+        "cessTaxAmt": 0,
+        "taxOffDesg": "Authorized Officer",
+        "igstTaxBal": 9998.5,
+        "cgstTaxBal": 9998.5,
+        "ref_no": "BL2905200000004",
+        "cgstTaxAmt": 1,
+        "taxOffNam": "Gaurav Kumar",
+        "tot_rng_bal": 29997.5,
+        "taxOffJursd": "LVO 010 - BENGALURU",
+        "tr_typ": "Dr",
+        "dt": "13/05/2020",
+        "ret_period": "052020",
+        "sgstTaxBal": 9998.5,
+        "sgstTaxAmt": 1,
+        "igstTaxAmt": 1,
+        "cessTaxBal": 2,
+        "tot_tr_amt": 3,
+        "taxOffAdmn": "STATE"
+      }
+    ],
+    "cl_bal": {
+      "desc": "Closing Balance",
+      "igstTaxBal": 94,
+      "cgstTaxBal": 0,
+      "sgstTaxBal": 96,
+      "cessTaxBal": 4983,
+      "tot_rng_bal": 5173
+    },
+    "provCrdBalList": {
+      "provCrdBal": [
+        {
+          "ret_period": "122016",
+          "cgstProCrBal": 0,
+          "igstProCrBal": 34,
+          "sgstProCrBal": 46,
+          "cessProCrBal": 82,
+          "totProCrBal": 162
+        }
+      ]
+    }
+  }
+}
