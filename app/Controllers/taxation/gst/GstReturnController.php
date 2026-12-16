@@ -513,20 +513,10 @@ class GstReturnController extends BaseController
             'offset_calculation' => $snapshot['offset_calculation'] ?? [],
             'final_retsum' => $snapshot['final_retsum'] ?? [],
             'no_offset_required' => (bool) ($snapshot['no_offset_required'] ?? false),
-            'challan_payload' => $snapshot['challan_payload'] ?? [],
-            'challan_response' => $snapshot['challan_response'] ?? [],
-            'challan_status' => $snapshot['challan_status'] ?? '',
-            'challan_cpin' => $snapshot['challan_cpin'] ?? '',
-            'challan_selection' => $snapshot['challan_selection'] ?? [],
-            'challan_error_response' => $section === 'payment'
-                ? (session()->getFlashdata('gst_gstr3b_challan_error') ?? [])
-                : [],
-            'challan_history' => $section === 'payment'
-                ? (session()->getFlashdata('gst_gstr3b_challan_history') ?? [])
-                : [],
+            'local_challan' => $snapshot['local_challan'] ?? [],
             'offset_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/offset'),
             'challan_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/challan'),
-            'challan_history_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/challan/history'),
+            'challan_download_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/challan/download'),
             'official_summary_fetch_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary/fetch'),
             'official_summary_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'),
         ];
@@ -544,7 +534,8 @@ class GstReturnController extends BaseController
                 $providerPayment['preview'] = $preview['data']['offset_calculation'] ?? [];
             } else {
                 $providerPayment['preview'] = [];
-                $providerPayment['preview_error'] = (string) ($preview['error'] ?? 'Unable to calculate current payment requirements.');
+                log_message('error', 'GSTR-3B payment preview failed: {reason}', ['reason' => (string) ($preview['error'] ?? 'unknown')]);
+                $providerPayment['preview_error'] = 'Payment information is temporarily unavailable.';
             }
             $providerPayment['payment_details'] = [
                 'email_id' => (string) ($partyState['party']['email'] ?? ''),
@@ -646,7 +637,7 @@ class GstReturnController extends BaseController
         );
         if (! ($result['ok'] ?? false)) {
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
-                ->with('error', (string) ($result['error'] ?? 'WhiteBooks could not retrieve the official GSTR-3B summary.'));
+                ->with('error', 'Unable to retrieve the official GSTR-3B summary. Please try again.');
         }
 
         $responseData = is_array($result['data'] ?? null) ? $result['data'] : [];
@@ -814,14 +805,14 @@ class GstReturnController extends BaseController
         $result = (new GstApiAuthService())->requestEvcOtp($ctx, (int) ($filing['id'] ?? 0));
         if (! ($result['ok'] ?? $result['success'] ?? false)) {
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
-                ->with('error', (string) ($result['message'] ?? $result['error'] ?? 'WhiteBooks EVC OTP request failed.'));
+                ->with('error', 'Unable to request the EVC OTP. Please try again.');
         }
 
         $snapshot['gstr3b_evc'] = [
             'otp_requested_at' => date('Y-m-d H:i:s'),
             'form_type' => 'R3B',
             'summary_checksum' => $officialState['checksum'],
-            'message' => (string) ($result['message'] ?? 'EVC OTP request accepted by WhiteBooks.'),
+            'message' => 'EVC OTP request accepted.',
             'response' => is_array($result['data'] ?? null) ? $result['data'] : [],
         ];
         if (! $this->persistGstr3bPaymentSnapshot(
@@ -831,11 +822,11 @@ class GstReturnController extends BaseController
             ['provider_status' => 'otp_required']
         )) {
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
-                ->with('error', 'WhiteBooks accepted the EVC OTP request, but the request state could not be saved. Do not file until the OTP request is recorded.');
+                ->with('error', 'The EVC OTP request could not be recorded. Do not file until the request state is confirmed.');
         }
 
         return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
-            ->with('success', (string) ($result['message'] ?? 'EVC OTP request accepted by WhiteBooks.'));
+            ->with('success', 'EVC OTP request accepted.');
     }
 
     private function gstr3bPaymentSummaryIsReady(array $filing, array $snapshot): bool
@@ -969,6 +960,7 @@ class GstReturnController extends BaseController
 
         if (! ($result['ok'] ?? false)) {
             $message = (string) ($result['error'] ?? 'Unable to save GSTR-3B to GSTCafe.');
+            log_message('error', 'GSTR-3B save failed: {reason}', ['reason' => $message]);
             $failureStatus = match (strtoupper((string) ($result['step'] ?? ''))) {
                 'AUTOLIAB' => 'autoliab_failed',
                 'RETSAVE' => 'retsave_failed',
@@ -983,12 +975,12 @@ class GstReturnController extends BaseController
                     ? (string) $result['raw']
                     : json_encode($providerData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'provider_error_code' => (string) ($result['error_code'] ?? ''),
-                'provider_error_message' => $message,
+                'provider_error_message' => 'Filing information is temporarily unavailable.',
                 'provider_synced_at' => date('Y-m-d H:i:s'),
             ]);
             session()->remove('gst_gstr3b_saved_snapshot_' . (int) $partyId);
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
-                ->with('error', $message);
+                ->with('error', 'Unable to save GSTR-3B. Please try again.');
         }
 
         $filingModel->updateProviderState((int) ($filing['id'] ?? 0), [
@@ -1049,139 +1041,78 @@ class GstReturnController extends BaseController
         $preview = $service->previewOffsetAllocation($ctx, $firstRetsum, $sources[0], $sources[1]);
         if (! ($preview['ok'] ?? false)) {
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
-                ->with('error', (string) ($preview['error'] ?? 'Unable to calculate the actual challan requirement.'));
+                ->with('error', 'Payment information is temporarily unavailable.');
         }
 
         $calculation = is_array($preview['data']['offset_calculation'] ?? null)
             ? $preview['data']['offset_calculation']
             : [];
-        $paymentModes = [
-            'e_payment' => 'E-Payment',
-            'over_the_counter' => 'Over The Counter',
-            'neft_rtgs' => 'NEFT/RTGS',
+        $amount = max(0.0, (float) ($calculation['challan_required_total'] ?? 0));
+        if ($amount <= 0) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))->with('error', 'There is no additional cash payment required.');
+        }
+        $rounding = $service->roundPaymentDocumentAmount(number_format($amount, 2, '.', ''));
+        $roundedRupees = $rounding['rounded_rupees'];
+        $components = (array) ($calculation['liability_tax_components'] ?? []);
+        $rcmComponents = (array) ($calculation['liability_rcm_components'] ?? []);
+        foreach (['igst', 'cgst', 'sgst', 'cess'] as $head) {
+            $components[$head] = (float) ($components[$head] ?? 0) + (float) ($rcmComponents[$head] ?? 0);
+        }
+        $cashComponents = (array) ($calculation['challan_required_components'] ?? []);
+        $liabilityTotal = (float) ($calculation['output_tax_liability'] ?? 0) + (float) ($calculation['rcm_liability'] ?? 0);
+        $documentNo = '1TC-G3B-' . strtoupper(bin2hex(random_bytes(6)));
+        $words = $this->amountInIndianWords($roundedRupees);
+        $document = [
+            'document_no' => $documentNo, 'generated_at' => date('d-m-Y H:i:s T'),
+            'taxpayer_name' => (string) ($partyState['party']['party_name'] ?? $partyState['party']['contact_name'] ?? ''),
+            'gstin' => $gstin, 'address' => (string) ($partyState['party']['address'] ?? 'Not available'),
+            'period' => $returnPeriod, 'components' => $components, 'cash_components' => array_map(static fn ($v): float => array_sum(array_map('floatval', (array) $v)), $cashComponents),
+            'total_liability' => $liabilityTotal, 'itc_utilized' => array_sum(array_map('floatval', (array) ($calculation['itc_utilization'] ?? []))),
+            'cash_liability' => (float) ($calculation['cash_required_total'] ?? 0), 'cash_balance' => (float) ($calculation['cash_ledger_available_total'] ?? 0),
+            'additional_exact' => $amount, 'rounding' => $rounding['adjustment_cents'] / 100, 'rounded_total' => $roundedRupees, 'amount_words' => $words,
         ];
-        $providerPaymentModes = [
-            'e_payment' => 'IMP',
-            'over_the_counter' => 'OTC',
-            'neft_rtgs' => 'NER',
-        ];
-        $providerChallanReasons = [
-            'any_other_payment' => 'AOP',
-        ];
-        $paymentMode = trim((string) $this->request->getPost('payment_mode'));
-        $challanReason = trim((string) $this->request->getPost('challan_reason'));
-        if (! array_key_exists($paymentMode, $paymentModes) || ! array_key_exists($challanReason, $providerChallanReasons)) {
-            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
-                ->withInput()
-                ->with('error', 'Select a valid payment mode and challan reason.');
+        try {
+            $pdfBytes = $service->renderLocalPaymentDocument($document);
+            $dir = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . 'gstr3b-challans' . DIRECTORY_SEPARATOR . (int) $partyId;
+            if (! is_dir($dir) && ! mkdir($dir, 0700, true) && ! is_dir($dir)) { throw new \RuntimeException('Unable to create document directory'); }
+            $fileName = bin2hex(random_bytes(16)) . '.pdf';
+            if (file_put_contents($dir . DIRECTORY_SEPARATOR . $fileName, $pdfBytes, LOCK_EX) === false) { throw new \RuntimeException('Unable to save document'); }
+            @chmod($dir . DIRECTORY_SEPARATOR . $fileName, 0600);
+            $snapshot['local_challan'] = [
+                'file' => $fileName, 'period' => $returnPeriod, 'document_no' => $documentNo,
+                'user_id' => (int) session()->get('user_id'), 'party_id' => (int) $partyId, 'gstin' => $gstin,
+            ];
+            session()->set('gst_gstr3b_saved_snapshot_' . (int) $partyId, $snapshot);
+        } catch (\Throwable $e) {
+            log_message('error', 'Local GSTR-3B payment document generation failed: {message}', ['message' => $e->getMessage()]);
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))->with('error', 'Unable to generate the payment document. Please try again.');
         }
-
-        $details = [];
-        foreach (['email_id', 'mobile_num', 'tp_name', 'address'] as $field) {
-            $details[$field] = trim((string) $this->request->getPost($field));
-        }
-        $details['payment_mod'] = $providerPaymentModes[$paymentMode];
-        $details['bank_cd'] = strtoupper(trim((string) $this->request->getPost('bank_cd')));
-        $details['sub_pay_mod'] = strtoupper(trim((string) $this->request->getPost('sub_pay_mod')));
-        $details['chln_rsn'] = $providerChallanReasons[$challanReason];
-        $missingDetails = array_keys(array_filter($details, static fn (string $value): bool => $value === ''));
-        if ($missingDetails !== []) {
-            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
-                ->withInput()
-                ->with('error', 'Complete the taxpayer contact details: ' . implode(', ', $missingDetails) . '.');
-        }
-
-        if (! empty($snapshot['challan_response'])) {
-            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
-                ->with('error', 'A challan response is already recorded. Complete payment and verify the fresh cash ledger before continuing.');
-        }
-
-        $built = $service->buildGenerateChallanPayload($ctx, $calculation, $details);
-        if (! ($built['ok'] ?? false)) {
-            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
-                ->withInput()
-                ->with('error', (string) ($built['error'] ?? 'Unable to build the calculated Generate Challan request.'));
-        }
-
-        $challan = $service->generateChallan($ctx, $built['payload']);
-        if (! ($challan['ok'] ?? false)) {
-            $message = (string) ($challan['error'] ?? 'WhiteBooks Generate Challan failed.');
-            session()->setFlashdata('gst_gstr3b_challan_error', [
-                'error' => $message,
-                'status_code' => (int) ($challan['status_code'] ?? 0),
-                'data' => is_array($challan['data'] ?? null) ? $challan['data'] : [],
-            ]);
-            (new GstFilingModel())->updateProviderState((int) ($filing['id'] ?? 0), [
-                'provider_status' => 'challan_failed',
-                'provider_error_code' => (string) ($challan['error_code'] ?? ''),
-                'provider_error_message' => $message,
-                'provider_response' => (string) ($challan['raw'] ?? ''),
-                'provider_synced_at' => date('Y-m-d H:i:s'),
-            ]);
-
-            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
-                ->with('error', $message);
-        }
-
-        $challanData = is_array($challan['data'] ?? null) ? $challan['data'] : [];
-        $challanCpin = $this->findFirstStringByKeys($challanData, ['cpin', 'challan_id', 'challan_no', 'challan_number']);
-        $challanStatus = $this->findFirstStringByKeys($challanData, ['status_desc', 'status_cd']);
-        $selection = [
-            'payment_mode' => $paymentMode,
-            'payment_mode_label' => $paymentModes[$paymentMode],
-            'challan_reason' => $challanReason,
-            'challan_reason_label' => 'Any Other Payment',
-            'bank_cd' => (string) ($details['bank_cd'] ?? ''),
-            'sub_pay_mod' => (string) ($details['sub_pay_mod'] ?? ''),
-            'taxpayer_details' => $details,
-        ];
-        $snapshot = array_merge($snapshot, [
-            'challan_selection' => $selection,
-            'challan_payload' => $built['payload'],
-            'challan_response' => $challanData,
-            'challan_raw' => (string) ($challan['raw'] ?? ''),
-            'challan_cpin' => $challanCpin,
-            'challan_status' => $challanStatus,
-            'offset_calculation' => $calculation,
-        ]);
-        session()->set('gst_gstr3b_saved_snapshot_' . (int) $partyId, $snapshot);
-        (new GstFilingModel())->updateProviderState((int) ($filing['id'] ?? 0), [
-            'provider_status' => 'challan_generated',
-            'provider_response' => json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            'provider_error_code' => '',
-            'provider_error_message' => '',
-            'provider_synced_at' => date('Y-m-d H:i:s'),
-        ]);
-
-        return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
-            ->with('success', 'WhiteBooks returned a challan response. Complete payment, then verify the fresh cash ledger before RETOFFSET.');
+        return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))->with('success', 'Payment challan PDF generated successfully.');
     }
 
-    public function fetchGstr3bChallanHistory(string $partyId)
+    public function downloadGstr3bChallan(string $partyId)
     {
         $partyState = $this->resolveAuthenticatedParty($partyId);
-        if ($partyState instanceof RedirectResponse) {
-            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
-                ->with('error', 'GST party authentication is required.');
+        if ($partyState instanceof RedirectResponse) return $partyState;
+        [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
+        $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
+        $metadata = is_array($snapshot['local_challan'] ?? null) ? $snapshot['local_challan'] : [];
+        $name = (string) ($metadata['file'] ?? '');
+        if (! (new Gstr3bManagedService())->localPaymentDocumentMatches(
+            $metadata,
+            (int) session()->get('user_id'),
+            (int) $partyId,
+            $gstin,
+            $returnPeriod
+        )) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))->with('error', 'Payment document is unavailable.');
         }
-
-        [, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
-        $ctx = $this->buildManagedApiContext($partyState['party'], $gstin, $returnPeriod, $partyState['auth']);
-        $fromDate = trim((string) $this->request->getPost('fromdate'));
-        $toDate = trim((string) $this->request->getPost('todate'));
-        $result = (new Gstr3bManagedService())->fetchChallanHistory($ctx, $fromDate, $toDate);
-
-        session()->setFlashdata('gst_gstr3b_challan_history', [
-            'ok' => (bool) ($result['ok'] ?? false),
-            'status_code' => (int) ($result['status_code'] ?? 0),
-            'data' => is_array($result['data'] ?? null) ? $result['data'] : [],
-            'raw' => (string) ($result['raw'] ?? ''),
-            'error' => (string) ($result['error'] ?? ''),
-            'fromdate' => $fromDate,
-            'todate' => $toDate,
-        ]);
-
-        return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'));
+        if ($name === '' || basename($name) !== $name || ! preg_match('/^[a-f0-9]{32}\.pdf$/D', $name)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))->with('error', 'Payment document is unavailable.');
+        }
+        $path = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . 'gstr3b-challans' . DIRECTORY_SEPARATOR . (int) $partyId . DIRECTORY_SEPARATOR . $name;
+        if (! is_file($path)) return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))->with('error', 'Payment document is unavailable.');
+        return $this->response->download($path, null)->setFileName('GSTR3B-Payment-' . (string) ($snapshot['local_challan']['period'] ?? 'return') . '.pdf');
     }
 
     public function offsetGstr3b(string $partyId)
@@ -1216,16 +1147,12 @@ class GstReturnController extends BaseController
         );
         if (! ($preview['ok'] ?? false)) {
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
-                ->with('error', (string) ($preview['error'] ?? 'Unable to verify the fresh cash ledger.'));
+                ->with('error', 'Payment information is temporarily unavailable.');
         }
 
         $previewCalculation = is_array($preview['data']['offset_calculation'] ?? null)
             ? $preview['data']['offset_calculation']
             : [];
-        if (($previewCalculation['challan_required_total'] ?? 0) > 0 && empty($snapshot['challan_response'])) {
-            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
-                ->with('error', 'Generate the calculated challan, complete its payment, then verify the fresh cash ledger before RETOFFSET.');
-        }
         if (($previewCalculation['challan_required_total'] ?? 0) > 0) {
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
                 ->with('error', 'The fresh cash ledger does not yet cover the calculated payment requirement. Complete challan payment and verify again.');
@@ -1243,15 +1170,16 @@ class GstReturnController extends BaseController
 
         if (! ($result['ok'] ?? false)) {
             $message = (string) ($result['error'] ?? 'GSTR-3B payment offset failed.');
+            log_message('error', 'GSTR-3B payment offset failed: {reason}', ['reason' => $message]);
             $filingModel->updateProviderState((int) ($filing['id'] ?? 0), [
                 'provider_status' => 'offset_failed',
                 'provider_error_code' => (string) ($result['error_code'] ?? ''),
-                'provider_error_message' => $message,
+                'provider_error_message' => 'Payment information is temporarily unavailable.',
                 'provider_synced_at' => date('Y-m-d H:i:s'),
             ]);
 
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
-                ->with('error', $message);
+                ->with('error', 'Unable to continue with payment. Please try again.');
         }
 
         $noOffsetRequired = (bool) ($result['no_offset_required'] ?? false);
@@ -1357,12 +1285,13 @@ class GstReturnController extends BaseController
 
         if (! ($result['ok'] ?? false) || $arn === '') {
             $message = (string) ($result['error'] ?? 'GSTR-3B filing failed or ARN was not returned by the provider.');
+            log_message('error', 'GSTR-3B filing failed: {reason}', ['reason' => $message]);
             $alreadyFiled = str_contains(strtolower($message), 'already filed')
                 || str_contains(strtolower($message), 'already been filed');
             $filingModel->updateProviderState((int) ($filing['id'] ?? 0), [
                 'provider_status' => $alreadyFiled ? 'filing_status_check_required' : 'file_failed',
                 'provider_error_code' => (string) ($result['error_code'] ?? 'ARN_MISSING'),
-                'provider_error_message' => $message,
+                'provider_error_message' => 'Unable to complete filing. Please try again.',
                 'provider_synced_at' => date('Y-m-d H:i:s'),
             ]);
 
@@ -1463,6 +1392,7 @@ class GstReturnController extends BaseController
 
         if (! ($result['ok'] ?? false)) {
             $message = trim((string) ($result['error'] ?? 'Unable to save GSTR-3B to GSTCafe.'));
+            log_message('error', 'GSTR-3B table save failed: {reason}', ['reason' => $message]);
             $failureStatus = match (strtoupper((string) ($result['step'] ?? ''))) {
                 'AUTOLIAB' => 'autoliab_failed',
                 'RETSAVE' => 'retsave_failed',
@@ -1477,21 +1407,19 @@ class GstReturnController extends BaseController
                     ? (string) $result['raw']
                     : json_encode($providerData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'provider_error_code' => (string) ($result['error_code'] ?? ''),
-                'provider_error_message' => $message,
+                'provider_error_message' => 'Filing information is temporarily unavailable.',
                 'provider_synced_at' => date('Y-m-d H:i:s'),
             ]);
 
-            return $this->response->setStatusCode((int) (($result['status_code'] ?? 0) > 0 ? $result['status_code'] : 502))->setJSON([
+            return $this->response->setStatusCode(502)->setJSON([
                 'success' => false,
-                'message' => 'Data saved in database, but GST portal upload failed. ' . $message,
+                'message' => 'Data is saved, but filing information is temporarily unavailable. Please try again.',
                 'count' => count($sanitizedRows),
-                'provider_error_code' => (string) ($result['error_code'] ?? ''),
             ]);
         }
 
         $filingModel->updateProviderState((int) ($filing['id'] ?? 0), [
             'provider_status' => 'ready_for_payment',
-            'provider_reference' => $reference,
             'provider_response' => json_encode($providerData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             'provider_error_code' => '',
             'provider_error_message' => '',
@@ -1502,7 +1430,6 @@ class GstReturnController extends BaseController
             'success' => true,
             'message' => 'Data saved successfully',
             'count' => count($sanitizedRows),
-            'provider_reference' => $reference,
         ]);
     }
 
@@ -3727,6 +3654,29 @@ class GstReturnController extends BaseController
         session()->set('gst_active_gstr3b_filing_id', (int) ($filing['id'] ?? 0));
 
         return [$filing, $gstin, $returnPeriod];
+    }
+
+    private function amountInIndianWords(int $amount): string
+    {
+        if ($amount === 0) return 'Zero';
+        $ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        $tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+        $underThousand = static function (int $n) use ($ones, $tens): string {
+            $out = [];
+            if ($n >= 100) { $out[] = $ones[intdiv($n, 100)] . ' Hundred'; $n %= 100; }
+            if ($n >= 20) { $out[] = $tens[intdiv($n, 10)]; $n %= 10; }
+            if ($n > 0) $out[] = $ones[$n];
+            return implode(' ', $out);
+        };
+        $parts = [];
+        foreach ([10000000 => 'Crore', 100000 => 'Lakh', 1000 => 'Thousand', 1 => ''] as $divisor => $label) {
+            if ($amount >= $divisor) {
+                $value = intdiv($amount, $divisor);
+                $parts[] = $underThousand($value) . ($label !== '' ? ' ' . $label : '');
+                $amount %= $divisor;
+            }
+        }
+        return implode(' ', $parts);
     }
 
     private function loadGstr3bPaymentSnapshot(string $partyId, array $filing): array

@@ -21,74 +21,9 @@ $offsetCalculation = is_array($providerPayment['preview'] ?? null)
     ? $providerPayment['preview']
     : (is_array($providerPayment['offset_calculation'] ?? null) ? $providerPayment['offset_calculation'] : []);
 $finalRetsum = is_array($providerPayment['final_retsum'] ?? null) ? $providerPayment['final_retsum'] : [];
-$challanResponse = is_array($providerPayment['challan_response'] ?? null) ? $providerPayment['challan_response'] : [];
-$challanErrorResponse = is_array($providerPayment['challan_error_response'] ?? null) ? $providerPayment['challan_error_response'] : [];
-$challanErrorData = is_array($challanErrorResponse['data'] ?? null) ? $challanErrorResponse['data'] : [];
-$challanHistory = is_array($providerPayment['challan_history'] ?? null) ? $providerPayment['challan_history'] : [];
-$challanHistoryData = is_array($challanHistory['data'] ?? null) ? $challanHistory['data'] : [];
-$historyFieldKeys = [
-  ['cpin', 'challan_id', 'challan_no', 'challan_number'],
-  ['creation_date', 'created_at', 'challan_date', 'chln_dt', 'chln_cr_dt', 'cr_dt'],
-  ['expiry_date', 'expires_at', 'chln_exp_dt', 'chln_expiry_dt', 'expiry_dt'],
-  ['amount', 'challan_amount', 'total_amt', 'tot_amt', 'chln_amt'],
-];
-$findHistoryValue = static function (array $row, array $keys) use (&$findHistoryValue): string {
-  $normalizedKeys = array_map(static fn (string $key): string => strtolower(str_replace(['_', '-'], '', $key)), $keys);
-  foreach ($row as $key => $value) {
-    $normalized = strtolower(str_replace(['_', '-'], '', (string) $key));
-    if (in_array($normalized, $normalizedKeys, true) && is_scalar($value)) {
-      return trim((string) $value);
-    }
-    if (is_array($value)) {
-      $found = $findHistoryValue($value, $keys);
-      if ($found !== '') {
-        return $found;
-      }
-    }
-  }
-
-  return '';
-};
-$collectChallanHistoryRows = static function (array $value) use (&$collectChallanHistoryRows, &$findHistoryValue, $historyFieldKeys): array {
-  if (array_is_list($value)) {
-    $rows = array_values(array_filter($value, static function ($row) use (&$findHistoryValue, $historyFieldKeys): bool {
-      return is_array($row) && $findHistoryValue($row, array_merge(...$historyFieldKeys)) !== '';
-    }));
-    if ($rows !== []) {
-      return $rows;
-    }
-  }
-  foreach ($value as $item) {
-    if (is_array($item)) {
-      $rows = $collectChallanHistoryRows($item);
-      if ($rows !== []) {
-        return $rows;
-      }
-    }
-  }
-
-  return [];
-};
-$challanHistoryRows = $collectChallanHistoryRows($challanHistoryData);
-$sanitizeChallanResponse = static function ($value) use (&$sanitizeChallanResponse) {
-    if (! is_array($value)) {
-        return $value;
-    }
-    $safe = [];
-    foreach ($value as $key => $item) {
-        if (preg_match('/gstin|email|mobile|phone|address|token|secret|password|auth|cookie|otp|credential|txn|client|state_cd|ip_address/i', (string) $key)) {
-            $safe[$key] = '[redacted]';
-        } else {
-            $safe[$key] = $sanitizeChallanResponse($item);
-        }
-    }
-    return $safe;
-};
-$safeChallanErrorJson = json_encode($sanitizeChallanResponse($challanErrorData), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-  $safeChallanHistoryJson = json_encode($sanitizeChallanResponse($challanHistoryData), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-$safeChallanResponseJson = json_encode($sanitizeChallanResponse($challanResponse), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+$localChallan = is_array($providerPayment['local_challan'] ?? null) ? $providerPayment['local_challan'] : [];
 $paymentDetails = is_array($providerPayment['payment_details'] ?? null) ? $providerPayment['payment_details'] : [];
-$challanSelection = is_array($providerPayment['challan_selection'] ?? null) ? $providerPayment['challan_selection'] : [];
+
 $challanRequired = (float) ($offsetCalculation['challan_required_total'] ?? 0);
 $itcUtilized = array_sum((array) ($offsetCalculation['itc_utilization'] ?? []));
 $hasOffsetCalculation = $offsetCalculation !== [];
@@ -357,138 +292,29 @@ foreach ($liabilityRows as $row) {
       <?php if (! empty($providerPayment['preview_error'])): ?>
         <div class="alert alert-warning mt-3"><?= esc((string) $providerPayment['preview_error']) ?></div>
       <?php endif; ?>
-      <?php if ($challanResponse !== []): ?>
-        <div class="alert alert-info mt-3">
-          <?php if (trim((string) ($providerPayment['challan_cpin'] ?? '')) !== ''): ?>
-            <div><strong>CPIN / Challan ID:</strong> <?= esc((string) $providerPayment['challan_cpin']) ?></div>
-          <?php endif; ?>
-          <strong>Challan status:</strong>
-          <?= esc((string) ($providerPayment['challan_status'] ?? '') !== '' ? (string) $providerPayment['challan_status'] : 'Status not supplied by provider') ?>
-          <div>Complete the challan payment with the provider/bank, then verify the fresh cash ledger below.</div>
-          <details class="mt-2">
-            <summary>Challan response details</summary>
-            <pre class="mt-2 mb-0"><?= esc(is_string($safeChallanResponseJson) ? $safeChallanResponseJson : '') ?></pre>
-          </details>
-        </div>
-      <?php endif; ?>
-      <?php if ($challanErrorResponse !== []): ?>
-        <div class="alert alert-danger mt-3">
-          <strong>WhiteBooks Generate Challan response</strong>
-          <div><?= esc((string) ($challanErrorResponse['error'] ?? 'Provider request failed.')) ?></div>
-          <?php if ((int) ($challanErrorResponse['status_code'] ?? 0) > 0): ?>
-            <div>HTTP status: <?= esc((string) $challanErrorResponse['status_code']) ?></div>
-          <?php endif; ?>
-          <?php if ($challanErrorData !== []): ?>
-            <details class="mt-2">
-              <summary>Provider response details</summary>
-              <pre class="mt-2 mb-0"><?= esc(is_string($safeChallanErrorJson) ? $safeChallanErrorJson : '') ?></pre>
-            </details>
-          <?php endif; ?>
-        </div>
-      <?php endif; ?>
       <?php if ($finalRetsum !== []): ?>
         <form method="post" action="<?= esc((string) ($providerPayment['official_summary_fetch_url'] ?? ''), 'attr') ?>" class="mt-3">
           <?= csrf_field() ?>
           <button type="submit" class="gst-btn"><i class="bi bi-clipboard2-check"></i> Review Final GSTR-3B Summary</button>
         </form>
       <?php endif; ?>
-      <?php if ($finalRetsum === [] && $challanRequired > 0 && $challanResponse === [] && empty($providerPayment['preview_error'])): ?>
-        <form method="post" action="<?= esc((string) ($providerPayment['challan_url'] ?? ''), 'attr') ?>" class="mt-3">
-          <?= csrf_field() ?>
-          <div class="row g-3">
-            <?php foreach ([
-              'email_id' => ['Email', $paymentDetails['email_id'] ?? '', 'email'],
-              'mobile_num' => ['Mobile number', $paymentDetails['mobile_num'] ?? '', 'text'],
-              'tp_name' => ['Taxpayer name', $paymentDetails['tp_name'] ?? '', 'text'],
-              'address' => ['Address', $paymentDetails['address'] ?? '', 'text'],
-            ] as $field => [$label, $default, $type]): ?>
-              <div class="col-md-6">
-                <label class="form-label" for="gstr3b-challan-<?= esc($field, 'attr') ?>"><?= esc($label) ?></label>
-                <input class="form-control" id="gstr3b-challan-<?= esc($field, 'attr') ?>" name="<?= esc($field, 'attr') ?>" type="<?= esc($type, 'attr') ?>" value="<?= esc((string) old($field, $default), 'attr') ?>" required>
-              </div>
-            <?php endforeach; ?>
-          </div>
-          <h4 class="mt-4">Reason For Challan</h4>
-          <label class="form-label" for="gstr3b-challan-reason">Reason for Challan</label>
-          <select class="form-select" id="gstr3b-challan-reason" name="challan_reason" required>
-            <option value="any_other_payment" <?= old('challan_reason', $challanSelection['challan_reason'] ?? '') === 'any_other_payment' ? 'selected' : '' ?>>Any Other Payment</option>
-          </select>
-          <h4 class="mt-4">Details of Deposit</h4>
-          <div class="table-responsive">
-            <table class="table table-bordered align-middle">
-              <thead>
-                <tr>
-                  <th>Head</th>
-                  <th>Tax</th>
-                  <th>Interest</th>
-                  <th>Penalty</th>
-                  <th>Fees</th>
-                  <th>Others</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                <?php foreach (['cgst' => 'CGST', 'igst' => 'IGST', 'cess' => 'CESS', 'sgst' => 'SGST'] as $head => $label): ?>
-                  <?php $components = is_array($challanComponents[$head] ?? null) ? $challanComponents[$head] : []; ?>
-                  <?php
-                    $displayAmounts = [
-                      'tax' => $components['tax'] ?? null,
-                      'interest' => $components['interest'] ?? null,
-                      'penalty' => $components['penalty'] ?? null,
-                      'fee' => $components['fee'] ?? null,
-                      'other' => $components['other'] ?? null,
-                    ];
-                    $rowTotal = array_sum(array_map(static fn ($value): float => is_numeric($value) ? (float) $value : 0.0, $displayAmounts));
-                  ?>
-                  <tr>
-                    <th scope="row"><?= esc($label) ?></th>
-                    <?php foreach ($displayAmounts as $value): ?>
-                      <td class="text-end"><?= $value === null ? '—' : '₹' . esc(gst_ui_money((float) $value)) ?></td>
-                    <?php endforeach; ?>
-                    <td class="text-end fw-bold">₹<?= esc(gst_ui_money($rowTotal)) ?></td>
-                  </tr>
-                <?php endforeach; ?>
-              </tbody>
-            </table>
-          </div>
-          <div class="g3b-payment-summary-band">
-            <strong>Total Challan Amount</strong>
-            <span>₹<?= esc(gst_ui_money($challanRequired)) ?></span>
-          </div>
-          <p class="gst-panel-copy mt-2"><strong>Total Challan Amount in Words:</strong> <?= esc($amountInWords($challanRequired)) ?></p>
-          <fieldset class="mt-4">
-            <legend class="fs-6 fw-bold">Payment Mode</legend>
-            <?php foreach ([
-              'e_payment' => 'E-Payment',
-              'over_the_counter' => 'Over The Counter',
-              'neft_rtgs' => 'NEFT/RTGS',
-            ] as $mode => $label): ?>
-              <div class="form-check form-check-inline">
-                <input class="form-check-input" id="gstr3b-payment-mode-<?= esc($mode, 'attr') ?>" name="payment_mode" type="radio" value="<?= esc($mode, 'attr') ?>" <?= old('payment_mode', $challanSelection['payment_mode'] ?? '') === $mode ? 'checked' : '' ?> required>
-                <label class="form-check-label" for="gstr3b-payment-mode-<?= esc($mode, 'attr') ?>"><?= esc($label) ?></label>
-              </div>
-            <?php endforeach; ?>
-          </fieldset>
-            <div class="row g-3 mt-2">
-              <div class="col-md-6">
-                <label class="form-label" for="gstr3b-challan-bank-code">Bank code</label>
-                <input class="form-control" id="gstr3b-challan-bank-code" name="bank_cd" type="text" maxlength="4" pattern="[A-Za-z0-9]{1,4}" value="<?= esc((string) old('bank_cd', $challanSelection['bank_cd'] ?? ''), 'attr') ?>">
-              </div>
-              <div class="col-md-6">
-                <label class="form-label" for="gstr3b-challan-sub-payment-mode">OTC sub-payment mode</label>
-                <select class="form-select" id="gstr3b-challan-sub-payment-mode" name="sub_pay_mod">
-                  <option value="">Select sub-payment mode</option>
-                  <?php foreach (['CA' => 'Cash', 'CQ' => 'Cheque', 'DD' => 'Demand draft'] as $value => $label): ?>
-                    <option value="<?= esc($value, 'attr') ?>" <?= old('sub_pay_mod', $challanSelection['sub_pay_mod'] ?? '') === $value ? 'selected' : '' ?>><?= esc($label) ?></option>
-                  <?php endforeach; ?>
-                </select>
-              </div>
-            </div>
-          <p class="gst-panel-copy mt-3">The challan amount is calculated server-side from the remaining liability after lawful ITC utilization and actual cash ledger balances. No ITC amount is sent as challan cash.</p>
-          <button type="submit" class="gst-btn"><i class="bi bi-receipt"></i> Generate Challan</button>
-        </form>
+      <?php if ($finalRetsum === [] && $challanRequired > 0 && empty($providerPayment['preview_error'])): ?>
+        <div class="gst-panel mt-3">
+          <h4 class="gst-panel-title">Local Payment Document</h4>
+          <p class="gst-panel-copy">Taxpayer: <?= esc((string) ($paymentDetails['tp_name'] ?? $party['party_name'] ?? '-')) ?> &middot; GSTIN: <?= esc((string) ($party['party_gstin'] ?? '-')) ?> &middot; Return period: <?= esc((string) ($party['return_period'] ?? '-')) ?></p>
+          <p class="gst-panel-copy">Additional payment required: <strong>&#8377;<?= esc(gst_ui_money($challanRequired)) ?></strong>. The generated document rounds this displayed amount upward to the next whole rupee. No payment is made or confirmed.</p>
+          <form method="post" action="<?= site_url('tax/gst-return/' . (int) ($party['id'] ?? 0) . '/gstr3b/payment/challan') ?>">
+            <?= csrf_field() ?>
+            <button type="submit" class="gst-btn"><i class="bi bi-file-earmark-pdf"></i> Generate Challan PDF</button>
+          </form>
+          <?php if (! empty($localChallan['file'])): ?>
+            <a class="gst-btn mt-2" href="<?= esc((string) ($providerPayment['challan_download_url'] ?? ''), 'attr') ?>" target="_blank"><i class="bi bi-download"></i> Preview / Download Challan PDF</a>
+          <?php endif; ?>
+          <a class="gst-btn mt-2" href="<?= site_url('tax/gst-return/' . (int) ($party['id'] ?? 0) . '/gstr3b') ?>"><i class="bi bi-arrow-right-circle"></i> Continue to GSTR-3B EVC Filing</a>
+          <p class="gst-panel-copy mt-2">APPLICATION-GENERATED PAYMENT DOCUMENT &#8212; NOT AN OFFICIAL GST PORTAL CHALLAN</p>
+        </div>
       <?php endif; ?>
-      <?php if ($finalRetsum === [] && empty($providerPayment['preview_error']) && ($challanRequired <= 0 || $challanResponse !== [])): ?>
+      <?php if ($finalRetsum === [] && empty($providerPayment['preview_error']) && ($challanRequired <= 0 || ! empty($localChallan['file']))): ?>
         <form method="post" action="<?= esc((string) ($providerPayment['offset_url'] ?? ''), 'attr') ?>" class="mt-3">
           <?= csrf_field() ?>
           <button type="submit" class="gst-btn"><i class="bi bi-arrow-repeat"></i> <?= $noOffsetRequired ? 'Verify Cash Ledger &amp; Complete Payment Step' : 'Verify Cash Ledger &amp; Continue to RETOFFSET' ?></button>
@@ -500,62 +326,6 @@ foreach ($liabilityRows as $row) {
       <?php endif; ?>
     </section>
   <?php endif; ?>
-  <section class="gst-panel">
-    <h3 class="gst-panel-title">Challan History</h3>
-    <form method="post" action="<?= esc((string) ($providerPayment['challan_history_url'] ?? ''), 'attr') ?>" class="row g-3 align-items-end">
-      <?= csrf_field() ?>
-      <div class="col-md-4">
-        <label class="form-label" for="gstr3b-challan-fromdate">From date</label>
-        <input class="form-control" id="gstr3b-challan-fromdate" name="fromdate" type="text" inputmode="numeric" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" placeholder="DD-MM-YYYY" value="<?= esc((string) ($challanHistory['fromdate'] ?? date('d-m-Y', strtotime('-30 days'))), 'attr') ?>" required>
-      </div>
-      <div class="col-md-4">
-        <label class="form-label" for="gstr3b-challan-todate">To date</label>
-        <input class="form-control" id="gstr3b-challan-todate" name="todate" type="text" inputmode="numeric" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" placeholder="DD-MM-YYYY" value="<?= esc((string) ($challanHistory['todate'] ?? date('d-m-Y')), 'attr') ?>" required>
-      </div>
-      <div class="col-md-4">
-        <button type="submit" class="gst-btn"><i class="bi bi-clock-history"></i> Fetch Challan History</button>
-      </div>
-    </form>
-    <?php if (array_key_exists('ok', $challanHistory) && ! $challanHistory['ok']): ?>
-      <div class="alert alert-danger mt-3">
-        <div><?= esc((string) ($challanHistory['error'] ?? 'WhiteBooks Challan History request failed.')) ?></div>
-        <?php if ($challanHistoryData !== []): ?>
-          <details class="mt-2">
-            <summary>Provider response details</summary>
-            <pre class="mt-2 mb-0"><?= esc(is_string($safeChallanHistoryJson) ? $safeChallanHistoryJson : '') ?></pre>
-          </details>
-        <?php endif; ?>
-      </div>
-    <?php elseif (array_key_exists('ok', $challanHistory)): ?>
-      <?php if ($challanHistoryRows === []): ?>
-        <div class="alert alert-info mt-3">No challans were returned for the selected dates.</div>
-      <?php else: ?>
-        <div class="table-responsive mt-3">
-          <table class="table table-striped align-middle">
-            <thead>
-              <tr><th>CPIN</th><th>Creation date</th><th>Expiry date</th><th class="text-end">Amount</th></tr>
-            </thead>
-            <tbody>
-              <?php foreach ($challanHistoryRows as $historyRow): ?>
-                <tr>
-                  <?php foreach ($historyFieldKeys as $index => $fieldKeys): ?>
-                    <?php $value = $findHistoryValue($historyRow, $fieldKeys); ?>
-                    <td<?= $index === 3 ? ' class="text-end"' : '' ?>><?= esc($value !== '' ? $value : 'Not supplied') ?></td>
-                  <?php endforeach; ?>
-                </tr>
-              <?php endforeach; ?>
-            </tbody>
-          </table>
-        </div>
-      <?php endif; ?>
-      <?php if ($challanHistoryData !== []): ?>
-        <details class="mt-2">
-          <summary>Provider response details</summary>
-          <pre class="mt-2 mb-0"><?= esc(is_string($safeChallanHistoryJson) ? $safeChallanHistoryJson : '') ?></pre>
-        </details>
-      <?php endif; ?>
-    <?php endif; ?>
-  </section>
   <section class="g3b-payment-strip">
     <article class="g3b-payment-card">
       <h3>Total Output Tax</h3>

@@ -9,6 +9,64 @@ use Config\Services;
 
 final class Gstr3bManagedServiceTest extends CIUnitTestCase
 {
+    public function testLocalPaymentDocumentRoundingUsesExactDecimalCents(): void
+    {
+        $service = new Gstr3bManagedService();
+        foreach ([
+            '927.30' => [92730, 928, 70],
+            '929.30' => [92930, 930, 70],
+            '927.00' => [92700, 927, 0],
+            '927.01' => [92701, 928, 99],
+            '1250.75' => [125075, 1251, 25],
+        ] as $input => $expected) {
+            $actual = $service->roundPaymentDocumentAmount($input);
+            $this->assertSame($expected[0], $actual['cents']);
+            $this->assertSame($expected[1], $actual['rounded_rupees']);
+            $this->assertSame($expected[2], $actual['adjustment_cents']);
+        }
+        $this->assertSame(92730, $service->roundPaymentDocumentAmount('927.30')['cents']);
+    }
+
+    public function testLocalPaymentDocumentRejectsDifferentUserPartyGstinOrPeriod(): void
+    {
+        $service = new Gstr3bManagedService();
+        $metadata = ['user_id' => 7, 'party_id' => 12, 'gstin' => '27ABCDE1234F1Z5', 'period' => '112026'];
+        $this->assertTrue($service->localPaymentDocumentMatches($metadata, 7, 12, '27ABCDE1234F1Z5', '112026'));
+        $this->assertFalse($service->localPaymentDocumentMatches($metadata, 8, 12, '27ABCDE1234F1Z5', '112026'));
+        $this->assertFalse($service->localPaymentDocumentMatches($metadata, 7, 13, '27ABCDE1234F1Z5', '112026'));
+        $this->assertFalse($service->localPaymentDocumentMatches($metadata, 7, 12, '29ABCDE1234F1Z5', '112026'));
+        $this->assertFalse($service->localPaymentDocumentMatches($metadata, 7, 12, '27ABCDE1234F1Z5', '122026'));
+    }
+
+    public function testLocalPaymentDocumentContainsTaxpayerAndNonOfficialNotice(): void
+    {
+        $service = new Gstr3bManagedService();
+        $pdf = $service->renderLocalPaymentDocument([
+            'document_no' => '1TC-G3B-TEST', 'generated_at' => '16-12-2026 12:00:00 IST',
+            'taxpayer_name' => 'Test Taxpayer', 'gstin' => '27ABCDE1234F1Z5', 'address' => 'Test address',
+            'period' => '112026', 'components' => ['igst' => 1.25, 'cgst' => 2, 'sgst' => 3, 'cess' => 4],
+            'total_liability' => 10.25, 'itc_utilized' => 2, 'cash_liability' => 8.25, 'cash_balance' => 1,
+            'additional_exact' => 7.25, 'rounding' => .75, 'rounded_total' => 8, 'amount_words' => 'Eight',
+        ]);
+        $this->assertStringStartsWith('%PDF', $pdf);
+        $this->assertStringNotContainsString('CPIN', $pdf);
+    }
+
+    public function testWhitebooksChallanEndpointsAndHistoryAreAbsentFromWorkflow(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $routes = file_get_contents($root . '/app/Config/Routes.php');
+        $controller = file_get_contents($root . '/app/Controllers/taxation/gst/GstReturnController.php');
+        $service = file_get_contents($root . '/app/Services/Gstr3bManagedService.php');
+        $view = file_get_contents($root . '/app/Views/taxation/gst/partials/gstr3b_payment_overview.php');
+        $this->assertStringNotContainsString('payment/challan/history', $routes);
+        $this->assertStringNotContainsString('fetchGstr3bChallanHistory', $controller);
+        $this->assertStringNotContainsString('fetchChallanHistory', $service);
+        $this->assertStringNotContainsString('generateChallan(', $service);
+        $this->assertStringNotContainsString('WhiteBooks Generate Challan response', $view);
+        $this->assertStringNotContainsString('Challan History', $view);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -983,190 +1041,6 @@ final class Gstr3bManagedServiceTest extends CIUnitTestCase
         $this->assertCount(2, $mock->calls);
     }
 
-    public function testGenerateChallanUsesOnlyCalculatedCashAndDocumentedRequestFields(): void
-    {
-        $mock = $this->injectResponses([
-            ['status' => 200, 'body' => '{"status_cd":"1","status_desc":"Challan generated"}'],
-        ]);
-        $config = $this->config();
-        $config->generateChallanEndpoint = 'https://api.whitebooks.in/payment/generateChallan';
-        $config->email = 'whitebooks-account@example.com';
-        $service = new Gstr3bManagedService($config);
-        $details = [
-            'email_id' => 'taxpayer@example.com',
-            'mobile_num' => '9999999999',
-            'tp_name' => 'Taxpayer',
-            'address' => 'Taxpayer address',
-            'payment_mod' => 'OTC',
-            'bank_cd' => 'B001',
-            'sub_pay_mod' => 'CQ',
-            'chln_rsn' => 'AOP',
-        ];
-        $calculation = [
-            'challan_required_components' => [
-                'cgst' => ['tax' => 188689.15, 'interest' => 0, 'fee' => 0],
-                'igst' => ['tax' => 0, 'interest' => 0, 'fee' => 0],
-                'sgst' => ['tax' => 188689.15, 'interest' => 0, 'fee' => 0],
-                'cess' => ['tax' => 0, 'interest' => 0, 'fee' => 0],
-            ],
-        ];
-
-        $built = $service->buildGenerateChallanPayload($this->context(), $calculation, $details);
-        $this->assertTrue($built['ok']);
-        $payload = $built['payload'];
-        $this->assertSame(188689.15, $payload['cgst_tax_amt']);
-        $this->assertSame(0.0, $payload['cgst_int_amt']);
-        $this->assertSame(188689.15, $payload['cgst_tot_amt']);
-        $this->assertSame(0.0, $payload['igst_tax_amt']);
-        $this->assertSame(188689.15, $payload['sgst_tax_amt']);
-        $this->assertSame(188689.15, $payload['sgst_tot_amt']);
-        $this->assertSame(377378.3, $payload['total_amt']);
-        $this->assertSame('OTC', $payload['payment_mod']);
-        $this->assertSame('B001', $payload['bank_cd']);
-        $this->assertSame('CQ', $payload['sub_pay_mod']);
-        $this->assertSame('AOP', $payload['chln_rsn']);
-        $this->assertSame($this->context()['ip_address'], $payload['ipAddr']);
-        $this->assertArrayNotHasKey('pditc', $payload);
-        $this->assertSame('092026', $payload['chln_prd']);
-
-        $result = $service->generateChallan($this->context(), $payload);
-        $this->assertTrue($result['ok']);
-        $this->assertSame('POST', $mock->calls[0]['method']);
-        $this->assertSame(
-            'https://api.whitebooks.in/payment/generateChallan?email=whitebooks-account%40example.com',
-            $mock->calls[0]['url']
-        );
-        $this->assertSame($payload, $mock->calls[0]['options']['json']);
-        $this->assertArrayNotHasKey('form_params', $mock->calls[0]['options']);
-        $this->assertArrayNotHasKey('body', $mock->calls[0]['options']);
-        $headers = $mock->calls[0]['options']['headers'];
-        $this->assertSame('application/json', $headers['Content-Type']);
-        foreach (['gstin', 'ret_period', 'gst_username', 'state_cd', 'ip_address', 'txn', 'client_id', 'client_secret'] as $header) {
-            $this->assertSame($this->context()[$header], $headers[$header]);
-        }
-        $this->assertArrayNotHasKey('email', $headers);
-        $expectedFields = [
-            'gstin', 'email_id', 'mobile_num', 'tp_name', 'address', 'payment_mod', 'bank_cd', 'sub_pay_mod', 'ipAddr',
-            'cgst_tax_amt', 'cgst_int_amt', 'cgst_fee_amt', 'cgst_oth_amt', 'cgst_pen_amt',
-            'igst_tax_amt', 'igst_int_amt', 'igst_fee_amt', 'igst_oth_amt', 'igst_pen_amt',
-            'sgst_tax_amt', 'sgst_int_amt', 'sgst_fee_amt', 'sgst_oth_amt', 'sgst_pen_amt',
-            'cess_tax_amt', 'cess_int_amt', 'cess_fee_amt', 'cess_oth_amt', 'cess_pen_amt',
-            'cgst_tot_amt', 'igst_tot_amt', 'sgst_tot_amt', 'cess_tot_amt',
-            'total_amt', 'chln_rsn', 'chln_prd',
-        ];
-        $this->assertSame($expectedFields, array_keys($payload));
-    }
-
-    public function testGenerateChallanLoadsConfiguredCredentialsWhenContextValuesAreBlank(): void
-    {
-        $mock = $this->injectResponses([
-            ['status' => 200, 'body' => '{"status_cd":"1","data":{"cpin":"CPIN-1"}}'],
-        ]);
-        $config = $this->config();
-        $config->email = 'whitebooks-account@example.com';
-        $config->clientId = 'configured-client-id';
-        $config->clientSecret = 'configured-client-secret';
-        $context = $this->context();
-        $context['client_id'] = '';
-        $context['client_secret'] = '';
-
-        $result = (new Gstr3bManagedService($config))->generateChallan($context, $this->challanPayload());
-
-        $this->assertTrue($result['ok']);
-        $this->assertSame('configured-client-id', $mock->calls[0]['options']['headers']['client_id']);
-        $this->assertSame('configured-client-secret', $mock->calls[0]['options']['headers']['client_secret']);
-        $this->assertStringContainsString('email=whitebooks-account%40example.com', $mock->calls[0]['url']);
-    }
-
-    public function testAutoLiabilityAndGenerateChallanUseTheSameConfiguredAuthPairAndDeveloperEmail(): void
-    {
-        $mock = $this->injectResponses([
-            ['status' => 200, 'body' => '{"status_cd":"1","r3bautopop":{}}'],
-            ['status' => 200, 'body' => '{"status_cd":"1","data":{"cpin":"CPIN-1"}}'],
-        ]);
-        $config = $this->config();
-        $config->email = 'whitebooks-account@example.com';
-        $config->clientId = 'common-production-client';
-        $config->clientSecret = 'common-production-secret';
-        $service = new Gstr3bManagedService($config);
-        $context = $this->context();
-        $context['email'] = 'party-contact@example.com';
-        $context['client_id'] = 'party-context-client';
-        $context['client_secret'] = 'party-context-secret';
-
-        $autoLiability = $service->fetchAutoLiability($context);
-        $challan = $service->generateChallan($context, $this->challanPayload());
-
-        $this->assertTrue($autoLiability['ok']);
-        $this->assertTrue($challan['ok']);
-        $this->assertSame(
-            'https://api.whitebooks.in/gstr3b/autoliab?gstin=27ABCDE1234F1Z5&retperiod=092026&email=whitebooks-account%40example.com',
-            $mock->calls[0]['url']
-        );
-        $this->assertSame(
-            'https://api.whitebooks.in/payment/generateChallan?email=whitebooks-account%40example.com',
-            $mock->calls[1]['url']
-        );
-        foreach ($mock->calls as $call) {
-            $headers = $call['options']['headers'];
-            $this->assertSame('common-production-client', $headers['client_id']);
-            $this->assertSame('common-production-secret', $headers['client_secret']);
-        }
-    }
-
-    public function testGenerateChallanPreservesInvalidClientIdProviderResponse(): void
-    {
-        $this->injectResponses([
-            ['status' => 200, 'body' => '{"status_cd":"0","error":{"error_cd":"AUTH001","message":"Invalid Client ID"}}'],
-        ]);
-        $config = $this->config();
-        $config->email = 'whitebooks-account@example.com';
-        $result = (new Gstr3bManagedService($config))
-            ->generateChallan($this->context(), $this->challanPayload());
-
-        $this->assertFalse($result['ok']);
-        $this->assertSame('AUTH001', $result['error_code']);
-        $this->assertSame('Invalid Client ID', $result['error']);
-    }
-
-    public function testGenerateChallanDoesNotSendRequestWhenCredentialsAreMissing(): void
-    {
-        $mock = $this->injectResponses([]);
-        $config = $this->config();
-        $config->clientId = '';
-        $config->clientSecret = '';
-        $config->email = 'whitebooks-account@example.com';
-        $context = $this->context();
-        $context['client_id'] = '';
-        $context['client_secret'] = '';
-
-        $result = (new Gstr3bManagedService($config))->generateChallan($context, $this->challanPayload());
-
-        $this->assertFalse($result['ok']);
-        $this->assertSame('INVALID_CONTEXT', $result['error_code']);
-        $this->assertContains('client_id', $result['data']['missing_headers']);
-        $this->assertContains('client_secret', $result['data']['missing_headers']);
-        $this->assertCount(0, $mock->calls);
-    }
-
-    public function testGenerateChallanRejectsHttp200WithoutExplicitProviderSuccessStatus(): void
-    {
-        $mock = $this->injectResponses([
-            ['status' => 200, 'body' => '{"message":"No status returned"}'],
-        ]);
-        $config = $this->config();
-        $config->email = 'whitebooks-account@example.com';
-
-        $result = (new Gstr3bManagedService($config))
-            ->generateChallan($this->context(), $this->challanPayload());
-
-        $this->assertFalse($result['ok']);
-        $this->assertSame(200, $result['status_code']);
-        $this->assertSame('CHALLAN_STATUS_UNCONFIRMED', $result['error_code']);
-        $this->assertSame('No status returned', $result['error']);
-        $this->assertCount(1, $mock->calls);
-    }
-
     public function testAutoLiabilityBlocksExpiredResolvedContextBeforeHttp(): void
     {
         $mock = $this->injectResponses([]);
@@ -1182,78 +1056,6 @@ final class Gstr3bManagedServiceTest extends CIUnitTestCase
         $this->assertSame(401, $result['status_code']);
         $this->assertSame('GST_AUTH_EXPIRED', $result['error_code']);
         $this->assertSame('GST authentication has expired.', $result['error']);
-        $this->assertCount(0, $mock->calls);
-    }
-
-    public function testChallanHistoryUsesDocumentedEndpointQueryDatesAndHeaders(): void
-    {
-        $mock = $this->injectResponses([
-            ['status' => 200, 'body' => '{"status_cd":"1","data":{"chllnlst":[{"cpin":"CPIN-42","cr_dt":"16-12-2026","expiry_dt":"20-12-2026","tot_amt":125.5}]}}'],
-        ]);
-        $config = $this->config();
-        $config->email = 'whitebooks-account@example.com';
-        $config->challanHistoryEndpoint = 'https://api.whitebooks.in/payment/chllnlst';
-        $result = (new Gstr3bManagedService($config))->fetchChallanHistory(
-            $this->context(),
-            '01-12-2026',
-            '16-12-2026'
-        );
-
-        $this->assertTrue($result['ok']);
-        $this->assertSame('GET', $mock->calls[0]['method']);
-        $this->assertSame(
-            'https://api.whitebooks.in/payment/chllnlst?gstin=27ABCDE1234F1Z5&fromdate=01-12-2026&todate=16-12-2026&email=whitebooks-account%40example.com',
-            $mock->calls[0]['url']
-        );
-        $headers = $mock->calls[0]['options']['headers'];
-        foreach (['gst_username', 'state_cd', 'ip_address', 'txn', 'client_id', 'client_secret'] as $header) {
-            $this->assertSame($this->context()[$header], $headers[$header]);
-        }
-        $this->assertArrayNotHasKey('gstin', $headers);
-        $this->assertArrayNotHasKey('ret_period', $headers);
-        $this->assertSame('CPIN-42', $result['data']['data']['chllnlst'][0]['cpin']);
-    }
-
-    public function testChallanHistoryRejectsInvalidDateFormatWithoutRequest(): void
-    {
-        $mock = $this->injectResponses([]);
-        $result = (new Gstr3bManagedService($this->config()))
-            ->fetchChallanHistory($this->context(), '2026-12-01', '2026-12-16');
-
-        $this->assertFalse($result['ok']);
-        $this->assertSame('INVALID_DATES', $result['error_code']);
-        $this->assertCount(0, $mock->calls);
-    }
-
-    public function testChallanHistoryTreatsAnEmptyProviderListAsSuccess(): void
-    {
-        $mock = $this->injectResponses([
-            ['status' => 200, 'body' => '{"status_cd":"1","data":{"chllnlst":[]}}'],
-        ]);
-        $config = $this->config();
-        $config->email = 'whitebooks-account@example.com';
-        $result = (new Gstr3bManagedService($config))
-            ->fetchChallanHistory($this->context(), '01-12-2026', '16-12-2026');
-
-        $this->assertTrue($result['ok']);
-        $this->assertSame([], $result['data']['data']['chllnlst']);
-        $this->assertCount(1, $mock->calls);
-    }
-
-    public function testChallanHistoryRequiresConfiguredAccountEmail(): void
-    {
-        $mock = $this->injectResponses([]);
-        $config = $this->config();
-        $config->email = '';
-        $context = $this->context();
-        $context['email'] = 'taxpayer@example.com';
-
-        $result = (new Gstr3bManagedService($config))
-            ->fetchChallanHistory($context, '01-12-2026', '16-12-2026');
-
-        $this->assertFalse($result['ok']);
-        $this->assertSame('INVALID_CONTEXT', $result['error_code']);
-        $this->assertSame('Challan History email is missing.', $result['error']);
         $this->assertCount(0, $mock->calls);
     }
 
@@ -1351,41 +1153,6 @@ final class Gstr3bManagedServiceTest extends CIUnitTestCase
         $this->assertFalse($result['ok']);
         $this->assertSame('INVALID_CONTEXT', $result['error_code']);
         $this->assertCount(0, $mock->calls);
-    }
-
-    public function testGenerateChallanTotalsMatchActualPositiveComponentsOnly(): void
-    {
-        $service = new Gstr3bManagedService($this->config());
-        $calculation = [
-            'challan_required_components' => [
-                'cgst' => ['tax' => 100.10, 'interest' => 2.25, 'fee' => 1.05, 'other' => 0, 'penalty' => 0],
-                'igst' => ['tax' => 0, 'interest' => 0, 'fee' => 0, 'other' => 0, 'penalty' => 0],
-                'sgst' => ['tax' => 50.50, 'interest' => 0, 'fee' => 0, 'other' => 0, 'penalty' => 0],
-                'cess' => ['tax' => 0, 'interest' => 0, 'fee' => 0, 'other' => 0, 'penalty' => 0],
-            ],
-        ];
-        $details = [
-            'email_id' => 'taxpayer@example.com',
-            'mobile_num' => '9999999999',
-            'tp_name' => 'Taxpayer',
-            'address' => 'Taxpayer address',
-            'payment_mod' => 'IMP',
-            'bank_cd' => '',
-            'sub_pay_mod' => '',
-            'chln_rsn' => 'AOP',
-        ];
-
-        $result = $service->buildGenerateChallanPayload($this->context(), $calculation, $details);
-
-        $this->assertTrue($result['ok']);
-        $payload = $result['payload'];
-        $this->assertSame(103.4, $payload['cgst_tot_amt']);
-        $this->assertSame(50.5, $payload['sgst_tot_amt']);
-        $this->assertSame(153.9, $payload['total_amt']);
-        $this->assertSame(0.0, $payload['cgst_oth_amt']);
-        $this->assertSame(0.0, $payload['cgst_pen_amt']);
-        $this->assertSame(0.0, $payload['igst_tax_amt']);
-        $this->assertSame(0.0, $payload['cess_tot_amt']);
     }
 
     public function testCompleteOffsetDoesNotRequireOptionalLedgerIdentifiers(): void

@@ -42,8 +42,6 @@ class GstApi extends BaseConfig
 	public string $saveGstr3bEndpoint;
 	public string $submitGstr3bEndpoint;
 	public string $offsetGstr3bEndpoint;
-	public string $generateChallanEndpoint;
-	public string $challanHistoryEndpoint;
 	public string $fileGstr3bEndpoint;
 	public string $gstr2bEndpoint;
 	public string $noticesEndpoint;
@@ -141,8 +139,6 @@ class GstApi extends BaseConfig
 			? 'https://gstapi.mygstcafe.com/managed/sandbox/taxpayerapi/v0.3/returns/gstr3b/submit'
 			: 'https://gstapi.mygstcafe.com/managed/taxpayerapi/v0.3/returns/gstr3b/submit';
 		$defaultOffsetGstr3bEndpoint = 'https://api.whitebooks.in/gstr3b/retoffset';
-		$defaultGenerateChallanEndpoint = 'https://api.whitebooks.in/payment/generateChallan';
-		$defaultChallanHistoryEndpoint = 'https://api.whitebooks.in/payment/chllnlst';
 		$defaultFileGstr3bEndpoint = 'https://api.whitebooks.in/gstr3b/retevcfile';
 		$defaultGstr2bEndpoint = rtrim((string) $this->baseUrl(), '/') . '/gstr2b/all';
 
@@ -158,8 +154,6 @@ class GstApi extends BaseConfig
 		$this->saveGstr3bEndpoint = $defaultSaveGstr3bEndpoint;
 		$this->submitGstr3bEndpoint = trim((string) env('gstApi.submitGstr3bEndpoint', $defaultSubmitGstr3bEndpoint));
 		$this->offsetGstr3bEndpoint = $defaultOffsetGstr3bEndpoint;
-		$this->generateChallanEndpoint = $defaultGenerateChallanEndpoint;
-		$this->challanHistoryEndpoint = $defaultChallanHistoryEndpoint;
 		$this->fileGstr3bEndpoint = $defaultFileGstr3bEndpoint;
 		$this->gstr2bEndpoint = trim((string) env('gstApi.gstr2bEndpoint', $defaultGstr2bEndpoint));
 		$this->noticesEndpoint = trim((string) env(
