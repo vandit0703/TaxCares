@@ -945,6 +945,7 @@ final class Gstr3bManagedServiceTest extends CIUnitTestCase
         ]);
         $config = $this->config();
         $config->generateChallanEndpoint = 'https://api.whitebooks.in/payment/generateChallan';
+        $config->email = 'whitebooks-account@example.com';
         $service = new Gstr3bManagedService($config);
         $details = [
             'email_id' => 'taxpayer@example.com',
@@ -981,7 +982,7 @@ final class Gstr3bManagedServiceTest extends CIUnitTestCase
         $this->assertTrue($result['ok']);
         $this->assertSame('POST', $mock->calls[0]['method']);
         $this->assertSame(
-            'https://api.whitebooks.in/payment/generateChallan?email=user%40example.com',
+            'https://api.whitebooks.in/payment/generateChallan?email=whitebooks-account%40example.com',
             $mock->calls[0]['url']
         );
         $this->assertSame($payload, $mock->calls[0]['options']['json']);
@@ -1000,6 +1001,134 @@ final class Gstr3bManagedServiceTest extends CIUnitTestCase
             'total_amt', 'chln_rsn', 'chln_prd',
         ];
         $this->assertSame([], array_diff(array_keys($payload), $allowedFields));
+    }
+
+    public function testGenerateChallanLoadsConfiguredCredentialsWhenContextValuesAreBlank(): void
+    {
+        $mock = $this->injectResponses([
+            ['status' => 200, 'body' => '{"status_cd":"1","data":{"cpin":"CPIN-1"}}'],
+        ]);
+        $config = $this->config();
+        $config->email = 'whitebooks-account@example.com';
+        $config->clientId = 'configured-client-id';
+        $config->clientSecret = 'configured-client-secret';
+        $context = $this->context();
+        $context['client_id'] = '';
+        $context['client_secret'] = '';
+
+        $result = (new Gstr3bManagedService($config))->generateChallan($context, ['gstin' => $context['gstin']]);
+
+        $this->assertTrue($result['ok']);
+        $this->assertSame('configured-client-id', $mock->calls[0]['options']['headers']['client_id']);
+        $this->assertSame('configured-client-secret', $mock->calls[0]['options']['headers']['client_secret']);
+        $this->assertStringContainsString('email=whitebooks-account%40example.com', $mock->calls[0]['url']);
+    }
+
+    public function testGenerateChallanPreservesInvalidClientIdProviderResponse(): void
+    {
+        $this->injectResponses([
+            ['status' => 200, 'body' => '{"status_cd":"0","error":{"error_cd":"AUTH001","message":"Invalid Client ID"}}'],
+        ]);
+        $config = $this->config();
+        $config->email = 'whitebooks-account@example.com';
+        $result = (new Gstr3bManagedService($config))
+            ->generateChallan($this->context(), ['gstin' => $this->context()['gstin']]);
+
+        $this->assertFalse($result['ok']);
+        $this->assertSame('AUTH001', $result['error_code']);
+        $this->assertSame('Invalid Client ID', $result['error']);
+    }
+
+    public function testGenerateChallanDoesNotSendRequestWhenCredentialsAreMissing(): void
+    {
+        $mock = $this->injectResponses([]);
+        $config = $this->config();
+        $config->clientId = '';
+        $config->clientSecret = '';
+        $config->email = 'whitebooks-account@example.com';
+        $context = $this->context();
+        $context['client_id'] = '';
+        $context['client_secret'] = '';
+
+        $result = (new Gstr3bManagedService($config))->generateChallan($context, ['gstin' => $context['gstin']]);
+
+        $this->assertFalse($result['ok']);
+        $this->assertSame('INVALID_CONTEXT', $result['error_code']);
+        $this->assertContains('client_id', $result['data']['missing_headers']);
+        $this->assertContains('client_secret', $result['data']['missing_headers']);
+        $this->assertCount(0, $mock->calls);
+    }
+
+    public function testChallanHistoryUsesDocumentedEndpointQueryDatesAndHeaders(): void
+    {
+        $mock = $this->injectResponses([
+            ['status' => 200, 'body' => '{"status_cd":"1","data":{"chllnlst":[{"cpin":"CPIN-42","cr_dt":"16-12-2026","expiry_dt":"20-12-2026","tot_amt":125.5}]}}'],
+        ]);
+        $config = $this->config();
+        $config->email = 'whitebooks-account@example.com';
+        $config->challanHistoryEndpoint = 'https://api.whitebooks.in/payment/chllnlst';
+        $result = (new Gstr3bManagedService($config))->fetchChallanHistory(
+            $this->context(),
+            '01-12-2026',
+            '16-12-2026'
+        );
+
+        $this->assertTrue($result['ok']);
+        $this->assertSame('GET', $mock->calls[0]['method']);
+        $this->assertSame(
+            'https://api.whitebooks.in/payment/chllnlst?gstin=27ABCDE1234F1Z5&fromdate=01-12-2026&todate=16-12-2026&email=whitebooks-account%40example.com',
+            $mock->calls[0]['url']
+        );
+        $headers = $mock->calls[0]['options']['headers'];
+        foreach (['gst_username', 'state_cd', 'ip_address', 'txn', 'client_id', 'client_secret'] as $header) {
+            $this->assertSame($this->context()[$header], $headers[$header]);
+        }
+        $this->assertArrayNotHasKey('gstin', $headers);
+        $this->assertArrayNotHasKey('ret_period', $headers);
+        $this->assertSame('CPIN-42', $result['data']['data']['chllnlst'][0]['cpin']);
+    }
+
+    public function testChallanHistoryRejectsInvalidDateFormatWithoutRequest(): void
+    {
+        $mock = $this->injectResponses([]);
+        $result = (new Gstr3bManagedService($this->config()))
+            ->fetchChallanHistory($this->context(), '2026-12-01', '2026-12-16');
+
+        $this->assertFalse($result['ok']);
+        $this->assertSame('INVALID_DATES', $result['error_code']);
+        $this->assertCount(0, $mock->calls);
+    }
+
+    public function testChallanHistoryTreatsAnEmptyProviderListAsSuccess(): void
+    {
+        $mock = $this->injectResponses([
+            ['status' => 200, 'body' => '{"status_cd":"1","data":{"chllnlst":[]}}'],
+        ]);
+        $config = $this->config();
+        $config->email = 'whitebooks-account@example.com';
+        $result = (new Gstr3bManagedService($config))
+            ->fetchChallanHistory($this->context(), '01-12-2026', '16-12-2026');
+
+        $this->assertTrue($result['ok']);
+        $this->assertSame([], $result['data']['data']['chllnlst']);
+        $this->assertCount(1, $mock->calls);
+    }
+
+    public function testChallanHistoryRequiresConfiguredAccountEmail(): void
+    {
+        $mock = $this->injectResponses([]);
+        $config = $this->config();
+        $config->email = '';
+        $context = $this->context();
+        $context['email'] = 'taxpayer@example.com';
+
+        $result = (new Gstr3bManagedService($config))
+            ->fetchChallanHistory($context, '01-12-2026', '16-12-2026');
+
+        $this->assertFalse($result['ok']);
+        $this->assertSame('INVALID_CONTEXT', $result['error_code']);
+        $this->assertSame('Challan History email is missing.', $result['error']);
+        $this->assertCount(0, $mock->calls);
     }
 
     public function testFileReturnRejectsMissingRetsumBeforeProviderRequest(): void

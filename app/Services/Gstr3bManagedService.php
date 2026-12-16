@@ -761,7 +761,8 @@ class Gstr3bManagedService
     public function generateChallan(array $ctx, array $payload): array
     {
         $endpoint = trim((string) $this->config->generateChallanEndpoint);
-        $email = trim((string) ($ctx['email'] ?? $this->config->email));
+        $ctx = $this->normalizeChallanContext($ctx);
+        $email = trim($this->config->email);
         if ($endpoint === '' || $email === '') {
             return [
                 'ok' => false,
@@ -769,6 +770,28 @@ class Gstr3bManagedService
                 'data' => [],
                 'raw' => '',
                 'error' => $endpoint === '' ? 'Generate Challan endpoint is not configured.' : 'Generate Challan email is missing.',
+                'error_code' => 'INVALID_CONTEXT',
+            ];
+        }
+
+        $missingHeaders = $this->missingChallanHeaders($ctx, true);
+        if ($missingHeaders !== []) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => ['missing_headers' => $missingHeaders],
+                'raw' => '',
+                'error' => 'Generate Challan requires populated headers: ' . implode(', ', $missingHeaders) . '.',
+                'error_code' => 'INVALID_CONTEXT',
+            ];
+        }
+        if (preg_match('/^(0[1-9]|1[0-2])[0-9]{4}$/D', trim((string) ($ctx['ret_period'] ?? ''))) !== 1) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'Generate Challan return period must use MMYYYY format.',
                 'error_code' => 'INVALID_CONTEXT',
             ];
         }
@@ -815,6 +838,115 @@ class Gstr3bManagedService
         }
 
         return $result;
+    }
+
+    public function fetchChallanHistory(array $ctx, string $fromDate, string $toDate): array
+    {
+        $endpoint = trim((string) $this->config->challanHistoryEndpoint);
+        $ctx = $this->normalizeChallanContext($ctx);
+        $email = trim($this->config->email);
+        if ($endpoint === '' || $email === '') {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => $endpoint === '' ? 'Challan History endpoint is not configured.' : 'Challan History email is missing.',
+                'error_code' => 'INVALID_CONTEXT',
+            ];
+        }
+        if (trim((string) ($ctx['gstin'] ?? '')) === '') {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'Challan History GSTIN is missing.',
+                'error_code' => 'INVALID_CONTEXT',
+            ];
+        }
+
+        $missingHeaders = $this->missingChallanHeaders($ctx, false);
+        if ($missingHeaders !== []) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => ['missing_headers' => $missingHeaders],
+                'raw' => '',
+                'error' => 'Challan History requires populated headers: ' . implode(', ', $missingHeaders) . '.',
+                'error_code' => 'INVALID_CONTEXT',
+            ];
+        }
+
+        $from = $this->parseWhitebooksDate($fromDate);
+        $to = $this->parseWhitebooksDate($toDate);
+        if ($from === null || $to === null || $from > $to) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'Challan History dates must be valid DD-MM-YYYY dates with fromdate not after todate.',
+                'error_code' => 'INVALID_DATES',
+            ];
+        }
+
+        $query = http_build_query([
+            'gstin' => strtoupper(trim((string) ($ctx['gstin'] ?? ''))),
+            'fromdate' => $fromDate,
+            'todate' => $toDate,
+            'email' => $email,
+        ]);
+
+        return $this->requestWhitebooksJson(
+            'GET',
+            $endpoint . (str_contains($endpoint, '?') ? '&' : '?') . $query,
+            $ctx,
+            [],
+            'GSTR-3B CHALLAN HISTORY'
+        );
+    }
+
+    private function normalizeChallanContext(array $ctx): array
+    {
+        foreach (['client_id' => $this->config->clientId, 'client_secret' => $this->config->clientSecret] as $key => $configuredValue) {
+            if (trim((string) ($ctx[$key] ?? '')) === '') {
+                $ctx[$key] = $configuredValue;
+            }
+        }
+
+        return $ctx;
+    }
+
+    private function missingChallanHeaders(array $ctx, bool $includeReturnContext): array
+    {
+        $required = ['gst_username', 'state_cd', 'ip_address', 'txn', 'client_id', 'client_secret'];
+        if ($includeReturnContext) {
+            array_unshift($required, 'gstin', 'ret_period');
+        }
+
+        $missing = [];
+        foreach ($required as $name) {
+            $value = $name === 'gst_username'
+                ? ($ctx['gst_username'] ?? $ctx['username'] ?? '')
+                : ($ctx[$name] ?? '');
+            if (trim((string) $value) === '') {
+                $missing[] = $name;
+            }
+        }
+
+        return $missing;
+    }
+
+    private function parseWhitebooksDate(string $value): ?\DateTimeImmutable
+    {
+        $date = \DateTimeImmutable::createFromFormat('!d-m-Y', $value);
+        $errors = \DateTimeImmutable::getLastErrors();
+        if ($date === false || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0)) || $date->format('d-m-Y') !== $value) {
+            return null;
+        }
+
+        return $date;
     }
 
     public function completeOffset(

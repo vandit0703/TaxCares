@@ -22,6 +22,54 @@ $offsetCalculation = is_array($providerPayment['preview'] ?? null)
     : (is_array($providerPayment['offset_calculation'] ?? null) ? $providerPayment['offset_calculation'] : []);
 $finalRetsum = is_array($providerPayment['final_retsum'] ?? null) ? $providerPayment['final_retsum'] : [];
 $challanResponse = is_array($providerPayment['challan_response'] ?? null) ? $providerPayment['challan_response'] : [];
+$challanErrorResponse = is_array($providerPayment['challan_error_response'] ?? null) ? $providerPayment['challan_error_response'] : [];
+$challanErrorData = is_array($challanErrorResponse['data'] ?? null) ? $challanErrorResponse['data'] : [];
+$challanHistory = is_array($providerPayment['challan_history'] ?? null) ? $providerPayment['challan_history'] : [];
+$challanHistoryData = is_array($challanHistory['data'] ?? null) ? $challanHistory['data'] : [];
+$historyFieldKeys = [
+  ['cpin', 'challan_id', 'challan_no', 'challan_number'],
+  ['creation_date', 'created_at', 'challan_date', 'chln_dt', 'chln_cr_dt', 'cr_dt'],
+  ['expiry_date', 'expires_at', 'chln_exp_dt', 'chln_expiry_dt', 'expiry_dt'],
+  ['amount', 'challan_amount', 'total_amt', 'tot_amt', 'chln_amt'],
+];
+$findHistoryValue = static function (array $row, array $keys) use (&$findHistoryValue): string {
+  $normalizedKeys = array_map(static fn (string $key): string => strtolower(str_replace(['_', '-'], '', $key)), $keys);
+  foreach ($row as $key => $value) {
+    $normalized = strtolower(str_replace(['_', '-'], '', (string) $key));
+    if (in_array($normalized, $normalizedKeys, true) && is_scalar($value)) {
+      return trim((string) $value);
+    }
+    if (is_array($value)) {
+      $found = $findHistoryValue($value, $keys);
+      if ($found !== '') {
+        return $found;
+      }
+    }
+  }
+
+  return '';
+};
+$collectChallanHistoryRows = static function (array $value) use (&$collectChallanHistoryRows, &$findHistoryValue, $historyFieldKeys): array {
+  if (array_is_list($value)) {
+    $rows = array_values(array_filter($value, static function ($row) use (&$findHistoryValue, $historyFieldKeys): bool {
+      return is_array($row) && $findHistoryValue($row, array_merge(...$historyFieldKeys)) !== '';
+    }));
+    if ($rows !== []) {
+      return $rows;
+    }
+  }
+  foreach ($value as $item) {
+    if (is_array($item)) {
+      $rows = $collectChallanHistoryRows($item);
+      if ($rows !== []) {
+        return $rows;
+      }
+    }
+  }
+
+  return [];
+};
+$challanHistoryRows = $collectChallanHistoryRows($challanHistoryData);
 $sanitizeChallanResponse = static function ($value) use (&$sanitizeChallanResponse) {
     if (! is_array($value)) {
         return $value;
@@ -36,6 +84,8 @@ $sanitizeChallanResponse = static function ($value) use (&$sanitizeChallanRespon
     }
     return $safe;
 };
+$safeChallanErrorJson = json_encode($sanitizeChallanResponse($challanErrorData), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+  $safeChallanHistoryJson = json_encode($sanitizeChallanResponse($challanHistoryData), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 $safeChallanResponseJson = json_encode($sanitizeChallanResponse($challanResponse), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 $paymentDetails = is_array($providerPayment['payment_details'] ?? null) ? $providerPayment['payment_details'] : [];
 $challanSelection = is_array($providerPayment['challan_selection'] ?? null) ? $providerPayment['challan_selection'] : [];
@@ -321,6 +371,21 @@ foreach ($liabilityRows as $row) {
           </details>
         </div>
       <?php endif; ?>
+      <?php if ($challanErrorResponse !== []): ?>
+        <div class="alert alert-danger mt-3">
+          <strong>WhiteBooks Generate Challan response</strong>
+          <div><?= esc((string) ($challanErrorResponse['error'] ?? 'Provider request failed.')) ?></div>
+          <?php if ((int) ($challanErrorResponse['status_code'] ?? 0) > 0): ?>
+            <div>HTTP status: <?= esc((string) $challanErrorResponse['status_code']) ?></div>
+          <?php endif; ?>
+          <?php if ($challanErrorData !== []): ?>
+            <details class="mt-2">
+              <summary>Provider response details</summary>
+              <pre class="mt-2 mb-0"><?= esc(is_string($safeChallanErrorJson) ? $safeChallanErrorJson : '') ?></pre>
+            </details>
+          <?php endif; ?>
+        </div>
+      <?php endif; ?>
       <?php if ($finalRetsum !== []): ?>
         <form method="post" action="<?= esc((string) ($providerPayment['official_summary_fetch_url'] ?? ''), 'attr') ?>" class="mt-3">
           <?= csrf_field() ?>
@@ -420,6 +485,62 @@ foreach ($liabilityRows as $row) {
       <?php endif; ?>
     </section>
   <?php endif; ?>
+  <section class="gst-panel">
+    <h3 class="gst-panel-title">Challan History</h3>
+    <form method="post" action="<?= esc((string) ($providerPayment['challan_history_url'] ?? ''), 'attr') ?>" class="row g-3 align-items-end">
+      <?= csrf_field() ?>
+      <div class="col-md-4">
+        <label class="form-label" for="gstr3b-challan-fromdate">From date</label>
+        <input class="form-control" id="gstr3b-challan-fromdate" name="fromdate" type="text" inputmode="numeric" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" placeholder="DD-MM-YYYY" value="<?= esc((string) ($challanHistory['fromdate'] ?? date('d-m-Y', strtotime('-30 days'))), 'attr') ?>" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="gstr3b-challan-todate">To date</label>
+        <input class="form-control" id="gstr3b-challan-todate" name="todate" type="text" inputmode="numeric" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" placeholder="DD-MM-YYYY" value="<?= esc((string) ($challanHistory['todate'] ?? date('d-m-Y')), 'attr') ?>" required>
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="gst-btn"><i class="bi bi-clock-history"></i> Fetch Challan History</button>
+      </div>
+    </form>
+    <?php if (array_key_exists('ok', $challanHistory) && ! $challanHistory['ok']): ?>
+      <div class="alert alert-danger mt-3">
+        <div><?= esc((string) ($challanHistory['error'] ?? 'WhiteBooks Challan History request failed.')) ?></div>
+        <?php if ($challanHistoryData !== []): ?>
+          <details class="mt-2">
+            <summary>Provider response details</summary>
+            <pre class="mt-2 mb-0"><?= esc(is_string($safeChallanHistoryJson) ? $safeChallanHistoryJson : '') ?></pre>
+          </details>
+        <?php endif; ?>
+      </div>
+    <?php elseif (array_key_exists('ok', $challanHistory)): ?>
+      <?php if ($challanHistoryRows === []): ?>
+        <div class="alert alert-info mt-3">No challans were returned for the selected dates.</div>
+      <?php else: ?>
+        <div class="table-responsive mt-3">
+          <table class="table table-striped align-middle">
+            <thead>
+              <tr><th>CPIN</th><th>Creation date</th><th>Expiry date</th><th class="text-end">Amount</th></tr>
+            </thead>
+            <tbody>
+              <?php foreach ($challanHistoryRows as $historyRow): ?>
+                <tr>
+                  <?php foreach ($historyFieldKeys as $index => $fieldKeys): ?>
+                    <?php $value = $findHistoryValue($historyRow, $fieldKeys); ?>
+                    <td<?= $index === 3 ? ' class="text-end"' : '' ?>><?= esc($value !== '' ? $value : 'Not supplied') ?></td>
+                  <?php endforeach; ?>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+      <?php endif; ?>
+      <?php if ($challanHistoryData !== []): ?>
+        <details class="mt-2">
+          <summary>Provider response details</summary>
+          <pre class="mt-2 mb-0"><?= esc(is_string($safeChallanHistoryJson) ? $safeChallanHistoryJson : '') ?></pre>
+        </details>
+      <?php endif; ?>
+    <?php endif; ?>
+  </section>
   <section class="g3b-payment-strip">
     <article class="g3b-payment-card">
       <h3>Total Output Tax</h3>

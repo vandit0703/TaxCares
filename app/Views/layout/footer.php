@@ -186,6 +186,20 @@
     font-weight: 600
   }
 
+  .developer-credit {
+    color: #aab8cb;
+    font-weight: 600
+  }
+
+  .developer-credit a {
+    color: inherit;
+    text-decoration: none
+  }
+
+  .developer-credit a:hover {
+    color: #e8eef7
+  }
+
   .mini-links {
     color: #aab8cb;
     font-weight: 600
@@ -683,6 +697,10 @@
     <div class="d-flex flex-column flex-lg-row align-items-center justify-content-between py-3">
       <div class="copyright">
         &copy; <?= date('Y') ?> 1TaxCAres. All rights reserved.
+      </div>
+      <div class="developer-credit mt-2 mt-lg-0">
+        Developed by
+        <a href="https://www.vandiit.me" target="_blank" rel="noopener noreferrer">Vandit Katbamna</a>
       </div>
       <div class="mini-links mt-2 mt-lg-0">
         <a href="<?= site_url('terms') ?>">Terms &amp; Conditions</a>

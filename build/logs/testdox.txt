@@ -1,32 +1,12 @@
-Gst Return Status Service
- [x] Fetch gstr 1 status uses reference return type and period
- [x] Fetch gstr 3b status uses its own reference and period
- [x] Fetch by return type uses the distinct endpoint and exact configured type
- [x] Gstr 3b by return type uses its independent configured type
- [x] Gstr 1a by return type uses its own reference and configured type
- [x] By return type http 404 and 500 remain provider errors
- [x] Public tracking uses documented query and headers without assuming response fields
- [x] Public tracking can pass the documented optional type
- [x] Public tracking rejects invalid financial year and handles 404 and 500
- [x] Public tracking requires dedicated credentials
- [x] By return type requires an explicit provider type
- [x] Recorded retstatus proceed to file response becomes not filed
- [x] Fetch accepts only explicit provider status labels
- [x] Calendar classification requires provider confirmation
- [x] Five periods are validated independently for each return type
- [x] Filing association requires matching user party and gstin
- [x] Temporary refresh failure preserves previously verified status
- [x] Missing rett type configuration remains unverified
- [x] Calendar classification only maps confirmed nonfiled states
- [x] Draft and failed local submissions remain externally unverified
- [x] Missing refid does not call white books
- [x] Provider error and http 500 remain errors
- [x] Invalid provider reference does not become not filed
- [x] Different gstin and period are sent as requested
- [x] Malformed and unmapped status responses remain errors
- [x] Unrelated upload status does not mark return as filed
- [x] Processing status codes do not become filing statuses
- [x] Calendar uses dynamic status cells and refresh action
- [x] Ledger balance view renders without periods and uses safe json encoding
- [x] Gstr 1 reference extraction rejects auth transaction ack and arn
+Gst Ledger Balance Service
+ [x] Fetch uses official endpoints dates headers and closing balance paths
+ [x] Cash start uses registration date when it is after financial year start
+ [x] Registration date after selected period prevents cash request
+ [x] Fetch maps balances from white books data envelope
+ [x] Valid ledger envelopes without status code are accepted
+ [x] Valid zero balances remain zero
+ [x] Nested provider zero balances remain zero
+ [x] Missing balance fields remain null
+ [x] Confirmed empty provider response becomes zero ledger
+ [x] Http 200 provider registration date error is not success
 

@@ -105,6 +105,7 @@ $routes->get('tax/gst-return/(:segment)/gstr2b/(:segment)', 'taxation\gst\GstRet
 $routes->get('tax/gst-return/(:segment)/gstr3b', 'taxation\gst\GstReturnController::gstr3bIndex/$1');
 $routes->get('tax/gst-return/(:segment)/gstr3b/save-data', 'taxation\gst\GstReturnController::saveGstr3bData/$1');
 $routes->get('tax/gst-return/(:segment)/gstr3b/payment', 'taxation\gst\GstReturnController::gstr3bSection/$1/payment');
+$routes->post('tax/gst-return/(:segment)/gstr3b/payment/challan/history', 'taxation\gst\GstReturnController::fetchGstr3bChallanHistory/$1');
 $routes->post('tax/gst-return/(:segment)/gstr3b/payment/summary/fetch', 'taxation\gst\GstReturnController::fetchGstr3bOfficialSummary/$1');
 $routes->get('tax/gst-return/(:segment)/gstr3b/payment/summary', 'taxation\gst\GstReturnController::gstr3bOfficialSummary/$1');
 $routes->post('tax/gst-return/(:segment)/gstr3b/payment/summary/confirm', 'taxation\gst\GstReturnController::confirmGstr3bOfficialSummary/$1');

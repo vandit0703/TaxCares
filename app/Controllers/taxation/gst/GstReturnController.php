@@ -517,8 +517,15 @@ class GstReturnController extends BaseController
             'challan_status' => $snapshot['challan_status'] ?? '',
             'challan_cpin' => $snapshot['challan_cpin'] ?? '',
             'challan_selection' => $snapshot['challan_selection'] ?? [],
+            'challan_error_response' => $section === 'payment'
+                ? (session()->getFlashdata('gst_gstr3b_challan_error') ?? [])
+                : [],
+            'challan_history' => $section === 'payment'
+                ? (session()->getFlashdata('gst_gstr3b_challan_history') ?? [])
+                : [],
             'offset_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/offset'),
             'challan_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/challan'),
+            'challan_history_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/challan/history'),
             'official_summary_fetch_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary/fetch'),
             'official_summary_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'),
         ];
@@ -1086,6 +1093,11 @@ class GstReturnController extends BaseController
         $challan = $service->generateChallan($ctx, $built['payload']);
         if (! ($challan['ok'] ?? false)) {
             $message = (string) ($challan['error'] ?? 'WhiteBooks Generate Challan failed.');
+            session()->setFlashdata('gst_gstr3b_challan_error', [
+                'error' => $message,
+                'status_code' => (int) ($challan['status_code'] ?? 0),
+                'data' => is_array($challan['data'] ?? null) ? $challan['data'] : [],
+            ]);
             (new GstFilingModel())->updateProviderState((int) ($filing['id'] ?? 0), [
                 'provider_status' => 'challan_failed',
                 'provider_error_code' => (string) ($challan['error_code'] ?? ''),
@@ -1128,6 +1140,33 @@ class GstReturnController extends BaseController
 
         return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
             ->with('success', 'WhiteBooks returned a challan response. Complete payment, then verify the fresh cash ledger before RETOFFSET.');
+    }
+
+    public function fetchGstr3bChallanHistory(string $partyId)
+    {
+        $partyState = $this->resolveAuthenticatedParty($partyId);
+        if ($partyState instanceof RedirectResponse) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
+                ->with('error', 'GST party authentication is required.');
+        }
+
+        [, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
+        $ctx = $this->buildManagedApiContext($partyState['party'], $gstin, $returnPeriod, $partyState['auth']);
+        $fromDate = trim((string) $this->request->getPost('fromdate'));
+        $toDate = trim((string) $this->request->getPost('todate'));
+        $result = (new Gstr3bManagedService())->fetchChallanHistory($ctx, $fromDate, $toDate);
+
+        session()->setFlashdata('gst_gstr3b_challan_history', [
+            'ok' => (bool) ($result['ok'] ?? false),
+            'status_code' => (int) ($result['status_code'] ?? 0),
+            'data' => is_array($result['data'] ?? null) ? $result['data'] : [],
+            'raw' => (string) ($result['raw'] ?? ''),
+            'error' => (string) ($result['error'] ?? ''),
+            'fromdate' => $fromDate,
+            'todate' => $toDate,
+        ]);
+
+        return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'));
     }
 
     public function offsetGstr3b(string $partyId)

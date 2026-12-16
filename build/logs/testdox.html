@@ -51,38 +51,18 @@
         </style>
     </head>
     <body>
-        <h2>Gst Return Status Service</h2>
+        <h2>Gst Ledger Balance Service</h2>
         <ul>
-            <li class="success">Fetch gstr 1 status uses reference return type and period</li>
-            <li class="success">Fetch gstr 3b status uses its own reference and period</li>
-            <li class="success">Fetch by return type uses the distinct endpoint and exact configured type</li>
-            <li class="success">Gstr 3b by return type uses its independent configured type</li>
-            <li class="success">Gstr 1a by return type uses its own reference and configured type</li>
-            <li class="success">By return type http 404 and 500 remain provider errors</li>
-            <li class="success">Public tracking uses documented query and headers without assuming response fields</li>
-            <li class="success">Public tracking can pass the documented optional type</li>
-            <li class="success">Public tracking rejects invalid financial year and handles 404 and 500</li>
-            <li class="success">Public tracking requires dedicated credentials</li>
-            <li class="success">By return type requires an explicit provider type</li>
-            <li class="success">Recorded retstatus proceed to file response becomes not filed</li>
-            <li class="success">Fetch accepts only explicit provider status labels</li>
-            <li class="success">Calendar classification requires provider confirmation</li>
-            <li class="success">Five periods are validated independently for each return type</li>
-            <li class="success">Filing association requires matching user party and gstin</li>
-            <li class="success">Temporary refresh failure preserves previously verified status</li>
-            <li class="success">Missing rett type configuration remains unverified</li>
-            <li class="success">Calendar classification only maps confirmed nonfiled states</li>
-            <li class="success">Draft and failed local submissions remain externally unverified</li>
-            <li class="success">Missing refid does not call white books</li>
-            <li class="success">Provider error and http 500 remain errors</li>
-            <li class="success">Invalid provider reference does not become not filed</li>
-            <li class="success">Different gstin and period are sent as requested</li>
-            <li class="success">Malformed and unmapped status responses remain errors</li>
-            <li class="success">Unrelated upload status does not mark return as filed</li>
-            <li class="success">Processing status codes do not become filing statuses</li>
-            <li class="success">Calendar uses dynamic status cells and refresh action</li>
-            <li class="success">Ledger balance view renders without periods and uses safe json encoding</li>
-            <li class="success">Gstr 1 reference extraction rejects auth transaction ack and arn</li>
+            <li class="success">Fetch uses official endpoints dates headers and closing balance paths</li>
+            <li class="success">Cash start uses registration date when it is after financial year start</li>
+            <li class="success">Registration date after selected period prevents cash request</li>
+            <li class="success">Fetch maps balances from white books data envelope</li>
+            <li class="success">Valid ledger envelopes without status code are accepted</li>
+            <li class="success">Valid zero balances remain zero</li>
+            <li class="success">Nested provider zero balances remain zero</li>
+            <li class="success">Missing balance fields remain null</li>
+            <li class="success">Confirmed empty provider response becomes zero ledger</li>
+            <li class="success">Http 200 provider registration date error is not success</li>
         </ul>
     </body>
 </html>
