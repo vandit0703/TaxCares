@@ -469,6 +469,21 @@ foreach ($liabilityRows as $row) {
               </div>
             <?php endforeach; ?>
           </fieldset>
+            <div class="row g-3 mt-2">
+              <div class="col-md-6">
+                <label class="form-label" for="gstr3b-challan-bank-code">Bank code</label>
+                <input class="form-control" id="gstr3b-challan-bank-code" name="bank_cd" type="text" maxlength="4" pattern="[A-Za-z0-9]{1,4}" value="<?= esc((string) old('bank_cd', $challanSelection['bank_cd'] ?? ''), 'attr') ?>">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="gstr3b-challan-sub-payment-mode">OTC sub-payment mode</label>
+                <select class="form-select" id="gstr3b-challan-sub-payment-mode" name="sub_pay_mod">
+                  <option value="">Select sub-payment mode</option>
+                  <?php foreach (['CA' => 'Cash', 'CQ' => 'Cheque', 'DD' => 'Demand draft'] as $value => $label): ?>
+                    <option value="<?= esc($value, 'attr') ?>" <?= old('sub_pay_mod', $challanSelection['sub_pay_mod'] ?? '') === $value ? 'selected' : '' ?>><?= esc($label) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+            </div>
           <p class="gst-panel-copy mt-3">The challan amount is calculated server-side from the remaining liability after lawful ITC utilization and actual cash ledger balances. No ITC amount is sent as challan cash.</p>
           <button type="submit" class="gst-btn"><i class="bi bi-receipt"></i> Generate Challan</button>
         </form>

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\GstFilingModel;
 use App\Models\GstPartyModel;
 use App\Models\GstPartyAuthModel;
+use App\Services\GstRequestContextResolver;
 use Throwable;
 
 class ManagedDocument
@@ -42,136 +43,27 @@ class ManagedDocument
      */
     protected function prepareContext(array $filing, array $party): array
     {
-        $config = config('GstApi');
-
-        $auth = $this->authModel->buildAuthStatus($party);
-
-        /*
-        * GST username
-        */
-        $gstUsername = trim((string) (
-            $party['username']
-            ?? $party['gst_username']
-            ?? ''
-        ));
-
-        /*
-        * GSTIN
-        */
-        $gstin = strtoupper(trim((string) (
-            $filing['gstin']
-            ?? $party['party_gstin']
-            ?? ''
-        )));
-
-        /*
-        * State code
-        */
-        $stateCode = trim((string) (
-            $party['state_code']
-            ?? $party['state_cd']
-            ?? ''
-        ));
-
-        /*
-        * IP address used during GST authentication.
-        *
-        * IMPORTANT:
-        * Reuse the same IP that was used for authentication.
-        */
-        $userId = (int) session()->get('user_id');
-
-        $authSessionKey =
-            'gst_party_auth_' .
-            $userId .
-            '_' .
-            $gstin;
-
-        $sessionAuth = session()->get($authSessionKey);
-
-        $ipAddress = '';
-
-        if (is_array($sessionAuth)) {
-            $ipAddress = trim((string) (
-                $sessionAuth['ip_address']
-                ?? $sessionAuth['ip_usr']
-                ?? ''
-            ));
+        $resolved = (new GstRequestContextResolver())->resolve(
+            $party,
+            $filing,
+            (int) session()->get('user_id')
+        );
+        if (! ($resolved['ok'] ?? false)) {
+            return [
+                'party_id' => (int) ($party['id'] ?? 0),
+                'user_id' => (int) ($party['user_id'] ?? 0),
+                'gstin' => strtoupper(trim((string) ($filing['gstin'] ?? $party['party_gstin'] ?? ''))),
+                'ret_period' => trim((string) ($filing['filing_period'] ?? '')),
+                'return_type' => strtoupper((string) ($filing['return_type'] ?? 'GSTR1')),
+                'whitebooks_new_api' => true,
+                'auth_valid' => false,
+                'context_error' => (string) ($resolved['error'] ?? 'GST request context is unavailable.'),
+                'context_error_code' => (string) ($resolved['error_code'] ?? 'GST_CONTEXT_INVALID'),
+            ];
         }
 
-        if ($ipAddress === '') {
-            $ipAddress = trim((string) (
-                $party['ip_address']
-                ?? session()->get('gst_ip_address')
-                ?? $auth['ip_address']
-                ?? $auth['ip_usr']
-                ?? ''
-            ));
-        }
-
-        /*
-        * Transaction returned by WhiteBooks authentication.
-        */
-        $txn = '';
-
-        if (is_array($sessionAuth)) {
-            $txn = trim((string) (
-                $sessionAuth['txn']
-                ?? ''
-            ));
-        }
-
-        if ($txn === '') {
-            $txn = trim((string) (
-                $auth['txn']
-                ?? ''
-            ));
-        }
-
-        /*
-        * Registered email.
-        */
-        $email = trim((string) (
-            $party['email']
-            ?? $party['party_email']
-            ?? $config->email
-            ?? ''
-        ));
-
-        return [
-            /*
-            * API credentials
-            */
-            'api_id'        => (string) $config->apiId,
-            'api_secret'    => (string) $config->apiSecret,
-            'customer_id'   => (string) $config->customerId,
-            'client_id'     => (string) $config->clientId,
-            'client_secret' => (string) $config->clientSecret,
-            'app_key'       => (string) ($config->appKey ?? ''),
-
-            /*
-            * New WhiteBooks authentication fields
-            */
-            'username'      => $gstUsername,
-            'gst_username'  => $gstUsername,
-            'state_cd'      => $stateCode,
-            'ip_address'    => $ipAddress,
-            'txn'           => $txn,
-
-            /*
-            * GST details
-            */
-            'gstin'         => $gstin,
-            'return_type'   => strtoupper((string) ($filing['return_type'] ?? 'GSTR1')),
-            'ret_period'    => trim((string) (
-                $filing['filing_period']
-                ?? ''
-            )),
-
-            /*
-            * EVC email
-            */
-            'email'         => $email,
+        return $resolved['context'] + [
+            'return_type' => strtoupper((string) ($filing['return_type'] ?? 'GSTR1')),
         ];
     }
 

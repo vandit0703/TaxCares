@@ -14,6 +14,7 @@ use App\Services\Gstr2bManagedService;
 use App\Services\Gstr3bManagedService;
 use App\Services\Gstr1ManagedFilingService;
 use App\Services\Gstr1ValidationService;
+use App\Services\GstRequestContextResolver;
 use App\Services\GstPublicSearchService;
 use App\Services\ManagedDocument;
 use CodeIgniter\HTTP\RedirectResponse;
@@ -1059,9 +1060,17 @@ class GstReturnController extends BaseController
             'over_the_counter' => 'Over The Counter',
             'neft_rtgs' => 'NEFT/RTGS',
         ];
+        $providerPaymentModes = [
+            'e_payment' => 'IMP',
+            'over_the_counter' => 'OTC',
+            'neft_rtgs' => 'NER',
+        ];
+        $providerChallanReasons = [
+            'any_other_payment' => 'AOP',
+        ];
         $paymentMode = trim((string) $this->request->getPost('payment_mode'));
         $challanReason = trim((string) $this->request->getPost('challan_reason'));
-        if (! array_key_exists($paymentMode, $paymentModes) || $challanReason !== 'any_other_payment') {
+        if (! array_key_exists($paymentMode, $paymentModes) || ! array_key_exists($challanReason, $providerChallanReasons)) {
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
                 ->withInput()
                 ->with('error', 'Select a valid payment mode and challan reason.');
@@ -1071,6 +1080,10 @@ class GstReturnController extends BaseController
         foreach (['email_id', 'mobile_num', 'tp_name', 'address'] as $field) {
             $details[$field] = trim((string) $this->request->getPost($field));
         }
+        $details['payment_mod'] = $providerPaymentModes[$paymentMode];
+        $details['bank_cd'] = strtoupper(trim((string) $this->request->getPost('bank_cd')));
+        $details['sub_pay_mod'] = strtoupper(trim((string) $this->request->getPost('sub_pay_mod')));
+        $details['chln_rsn'] = $providerChallanReasons[$challanReason];
         $missingDetails = array_keys(array_filter($details, static fn (string $value): bool => $value === ''));
         if ($missingDetails !== []) {
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
@@ -1118,6 +1131,8 @@ class GstReturnController extends BaseController
             'payment_mode_label' => $paymentModes[$paymentMode],
             'challan_reason' => $challanReason,
             'challan_reason_label' => 'Any Other Payment',
+            'bank_cd' => (string) ($details['bank_cd'] ?? ''),
+            'sub_pay_mod' => (string) ($details['sub_pay_mod'] ?? ''),
             'taxpayer_details' => $details,
         ];
         $snapshot = array_merge($snapshot, [
@@ -1862,183 +1877,18 @@ class GstReturnController extends BaseController
                 ]);
         }
 
-        /*
-        * ==========================================
-        * 3. GET WHITEBOOKS AUTH SESSION
-        * ==========================================
-        */
-
-        $gstinForSession = strtoupper(
-            trim((string) (
-                $filing['gstin']
-                ?? $party['party_gstin']
-                ?? ''
-            ))
-        );
-
-        /*
-        * This is the SAME session created after
-        * successful OTP verification.
-        */
-        $authSession = session()->get(
-            $this->getAuthSessionKey($gstinForSession)
-        );
-
-        $authSession = is_array($authSession)
-            ? $authSession
-            : [];
-
-        /*
-        * ==========================================
-        * 4. CONFIG
-        * ==========================================
-        */
-
-        $config = config('GstApi');
-
-        $gstin = strtoupper(
-            trim(
-                (string) (
-                    $filing['gstin']
-                    ?? $party['party_gstin']
-                    ?? ''
-                )
-            )
-        );
-
-        $returnPeriod = trim(
-            (string) (
-                $filing['filing_period']
-                ?? $party['return_period']
-                ?? ''
-            )
-        );
-
-        $gstUsername = trim(
-            (string) (
-                $party['username']
-                ?? ''
-            )
-        );
-
-        $email = trim(
-            (string) (
-                $party['email']
-                ?? $config->email
-                ?? ''
-            )
-        );
-
-        $stateCode = trim(
-            (string) (
-                $party['state_code']
-                ?? ''
-            )
-        );
-
-        /*
-        * ==========================================
-        * IMPORTANT WHITEBOOKS AUTH VALUES
-        * ==========================================
-        *
-        * These MUST come from the authentication
-        * session created after OTP verification.
-        *
-        * Do NOT generate a new txn.
-        * Do NOT resolve a new IP here.
-        */
-
-        $ipAddress = trim(
-            (string) (
-                $authSession['ip_address']
-                ?? $authSession['ip_usr']
-                ?? ''
-            )
-        );
-
-        $txn = trim(
-            (string) (
-                $authSession['txn']
-                ?? ''
-            )
-        );
-        /*
-        * ==========================================
-        * 5. VALIDATE WHITEBOOKS REQUIRED FIELDS
-        * ==========================================
-        */
-        $missing = [];
-
-        if ($gstin === '') {
-            $missing[] = 'GSTIN';
-        }
-
-        if ($returnPeriod === '') {
-            $missing[] = 'Return Period';
-        }
-
-        if ($email === '') {
-            $missing[] = 'Email';
-        }
-
-        if ($gstUsername === '') {
-            $missing[] = 'GST Username';
-        }
-
-        if ($stateCode === '') {
-            $missing[] = 'State Code';
-        }
-
-        if ($ipAddress === '') {
-            $missing[] = 'IP Address';
-        }
-
-        if ($txn === '') {
-            $missing[] = 'Transaction ID';
-        }
-
-        if ($missing) {
+        $resolvedContext = (new GstRequestContextResolver())->resolve($party, $filing, $userId);
+        if (! ($resolvedContext['ok'] ?? false)) {
             return $this->response
-                ->setStatusCode(422)
+                ->setStatusCode(401)
                 ->setJSON([
                     'success' => false,
-                    'message' =>
-                        'Required WhiteBooks authentication fields are missing: '
-                        . implode(', ', $missing),
+                    'message' => (string) ($resolvedContext['error'] ?? 'GST authentication is missing or expired.'),
+                    'error_code' => (string) ($resolvedContext['error_code'] ?? 'GST_AUTH_REQUIRED'),
                 ]);
         }
-
-        /*
-        * ==========================================
-        * 6. WHITEBOOKS GSTR-1 CONTEXT
-        *
-        * NO auth_token
-        * NO sek
-        * ==========================================
-        */
-        $ctx = [
-
-            'gst_username' => $gstUsername,
-
-            'username' => $gstUsername,
-
-            'state_cd' => $stateCode,
-
-            'ip_address' => $ipAddress,
-
-            'txn' => $txn,
-
-            'client_id' => (string) $config->clientId,
-
-            'client_secret' => (string) $config->clientSecret,
-
-            'email' => $email,
-
-            'gstin' => $gstin,
-
-            'ret_period' => $returnPeriod,
-            'return_type' => $returnType,
-        ];
+        $ctx = $resolvedContext['context'];
+        $ctx['return_type'] = $returnType;
 
         /*
         * ==========================================
@@ -2275,89 +2125,24 @@ class GstReturnController extends BaseController
             )
         );
 
-        /*
-        * ==========================================
-        * 6. WHITEBOOKS AUTH SESSION
-        * ==========================================
-        */
-        $authSessionKey =
-            'gst_party_auth_' .
-            $userId .
-            '_' .
-            $gstin;
-
-        $authSession = session()->get($authSessionKey);
-
-        $authSession = is_array($authSession)
-            ? $authSession
-            : [];
-
-        /*
-        * ==========================================
-        * 7. GST USERNAME
-        * ==========================================
-        */
-        $gstUsername = trim(
-            (string) (
-                $party['username']
-                ?? $party['gst_username']
-                ?? $authSession['username']
-                ?? ''
-            )
-        );
-
-        /*
-        * ==========================================
-        * 8. STATE CODE
-        * ==========================================
-        */
-        $stateCode = trim(
-            (string) (
-                $party['state_code']
-                ?? $authSession['state_code']
-                ?? ''
-            )
-        );
-
-        /*
-        * ==========================================
-        * 9. EMAIL
-        * ==========================================
-        */
-        $email = trim(
-            (string) (
-                $party['email']
-                ?? $config->email
-                ?? ''
-            )
-        );
-
-        /*
-        * ==========================================
-        * 10. IP ADDRESS
-        * ==========================================
-        */
-        $ipAddress = trim(
-            (string) (
-                $authSession['ip_address']
-                ?? $authSession['ip_usr']
-                ?? $party['ip_address']
-                ?? session()->get('gst_ip_address')
-                ?? ''
-            )
-        );
-
-        /*
-        * ==========================================
-        * 11. TRANSACTION ID
-        * ==========================================
-        */
-        $txn = trim(
-            (string) (
-                $authSession['txn']
-                ?? ''
-            )
-        );
+        $resolvedContext = (new GstRequestContextResolver())->resolve($party, $filing, $userId);
+        if (! ($resolvedContext['ok'] ?? false)) {
+            return $this->response
+                ->setStatusCode(401)
+                ->setJSON([
+                    'success' => false,
+                    'message' => (string) ($resolvedContext['error'] ?? 'GST authentication is missing or expired.'),
+                    'error_code' => (string) ($resolvedContext['error_code'] ?? 'GST_AUTH_REQUIRED'),
+                ]);
+        }
+        $ctx = $resolvedContext['context'];
+        $gstin = $ctx['gstin'];
+        $returnPeriod = $ctx['ret_period'];
+        $gstUsername = $ctx['gst_username'];
+        $stateCode = $ctx['state_cd'];
+        $email = $ctx['email'];
+        $ipAddress = $ctx['ip_address'];
+        $txn = $ctx['txn'];
 
         /*
         * ==========================================
@@ -2422,19 +2207,7 @@ class GstReturnController extends BaseController
         * NO auth_token
         * NO sek
         */
-        $ctx = [
-            'gstin'         => $gstin,
-            'ret_period'    => $returnPeriod,
-            'gst_username'  => $gstUsername,
-            'username'      => $gstUsername,
-            'state_cd'      => $stateCode,
-            'ip_address'    => $ipAddress,
-            'ip_usr'        => $ipAddress,
-            'txn'           => $txn,
-            'client_id'     => (string) $config->clientId,
-            'client_secret' => (string) $config->clientSecret,
-            'email'         => $email,
-        ];
+        $ctx['return_type'] = $returnType;
 
         /*
         * ==========================================
@@ -2638,119 +2411,25 @@ class GstReturnController extends BaseController
             ?? ''
         ));
 
-        /*
-        * =====================================================
-        * AUTH SESSION
-        *
-        * txn + ip_address MUST come from the same
-        * authentication session created after OTP verification.
-        * =====================================================
-        */
-        $authSessionKey =
-            'gst_party_auth_' .
-            $userId .
-            '_' .
-            $gstin;
-
-        $sessionAuth = session()->get($authSessionKey);
-
-        if (!is_array($sessionAuth)) {
-            $sessionAuth = [];
+        $resolvedContext = (new GstRequestContextResolver())->resolve($party, $filing, $userId);
+        if (! ($resolvedContext['ok'] ?? false)) {
+            return $this->response
+                ->setStatusCode(401)
+                ->setJSON([
+                    'success' => false,
+                    'message' => (string) ($resolvedContext['error'] ?? 'GST authentication is missing or expired.'),
+                    'error_code' => (string) ($resolvedContext['error_code'] ?? 'GST_AUTH_REQUIRED'),
+                ]);
         }
-
-        /*
-        * =====================================================
-        * TRANSACTION ID
-        * =====================================================
-        */
-        $txn = trim((string) (
-            $sessionAuth['txn']
-            ?? ''
-        ));
-
-        /*
-        * Fallback only if available
-        */
-        if ($txn === '') {
-            $authModel = new \App\Models\GstPartyAuthModel();
-
-            $auth = $authModel->buildAuthStatus($party);
-
-            $txn = trim((string) (
-                $auth['txn']
-                ?? ''
-            ));
-        }
-
-        /*
-        * =====================================================
-        * IP ADDRESS
-        * =====================================================
-        */
-        $ipAddress = trim((string) (
-            $sessionAuth['ip_address']
-            ?? $sessionAuth['ip_usr']
-            ?? ''
-        ));
-
-        /*
-        * Fallback
-        */
-        if ($ipAddress === '') {
-            $ipAddress = trim((string) (
-                $party['ip_address']
-                ?? session()->get('gst_ip_address')
-                ?? ''
-            ));
-        }
-
-        /*
-        * =====================================================
-        * EMAIL
-        * =====================================================
-        */
-        $email = trim((string) (
-            $party['email']
-            ?? $party['party_email']
-            ?? $config->email
-            ?? ''
-        ));
-
-        /*
-        * =====================================================
-        * RETURN PERIOD
-        * =====================================================
-        */
-        $returnPeriod = trim((string) (
-            $filing['filing_period']
-            ?? $party['return_period']
-            ?? ''
-        ));
-
-        /*
-        * =====================================================
-        * BUILD WHITEBOOKS CONTEXT
-        *
-        * NO auth_token
-        * NO sek
-        * =====================================================
-        */
-        $ctx = [
-            'gst_username'  => $gstUsername,
-            'username'      => $gstUsername,
-
-            'state_cd'      => $stateCode,
-            'ip_address'    => $ipAddress,
-            'txn'           => $txn,
-
-            'client_id'     => (string) $config->clientId,
-            'client_secret' => (string) $config->clientSecret,
-
-            'email'         => $email,
-            'gstin'         => $gstin,
-            'ret_period'    => $returnPeriod,
-            'return_type'   => $returnType,
-        ];
+        $ctx = $resolvedContext['context'];
+        $ctx['return_type'] = $returnType;
+        $gstin = $ctx['gstin'];
+        $gstUsername = $ctx['gst_username'];
+        $stateCode = $ctx['state_cd'];
+        $txn = $ctx['txn'];
+        $ipAddress = $ctx['ip_address'];
+        $email = $ctx['email'];
+        $returnPeriod = $ctx['ret_period'];
 
         /*
         * =====================================================
@@ -3143,37 +2822,23 @@ class GstReturnController extends BaseController
 
     private function buildManagedApiContext(array $party, string $gstin, string $filingPeriod, ?array $auth = null): array
     {
-        $config = config('GstApi');
-        $authContext = is_array($auth) ? $auth : [];
-
-        $ipAddress = trim((string) (
-            $party['ip_address']
-            ?? session()->get('gst_ip_address')
-            ?? ($authContext['ip_address'] ?? '')
-            ?? ($authContext['party']['ip_address'] ?? '')
-            ?? ''
-        ));
+        $resolved = (new GstRequestContextResolver())->resolve(
+            $party,
+            ['filing_period' => $filingPeriod, 'gstin' => $gstin],
+            (int) session()->get('user_id')
+        );
+        if ($resolved['ok'] ?? false) {
+            return $resolved['context'];
+        }
 
         return [
-            'api_id' => $config->apiId,
-            'api_secret' => $config->apiSecret,
-            'customer_id' => $config->customerId,
-            'client_id' => $config->clientId,
-            'client_secret' => $config->clientSecret,
-            'app_key' => $config->appKey,
-            'username' => (string) ($party['username'] ?? ''),
-            'gst_username' => (string) ($party['username'] ?? ''),
-            'gstin' => $gstin,
-            'user_id' => (int) session()->get('user_id'),
             'party_id' => (int) ($party['id'] ?? 0),
+            'user_id' => (int) ($party['user_id'] ?? 0),
+            'gstin' => $gstin,
             'ret_period' => $filingPeriod,
-            'email' => trim((string) ($party['email'] ?? $config->email ?? '')),
-            'state_cd' => (string) ($party['state_code'] ?? ''),
-            'ip_address' => $ipAddress,
-            'ip_usr' => $ipAddress,
-            'txn' => trim((string) ($authContext['txn'] ?? $party['txn'] ?? '')),
-            'auth_token' => (string) ($party['auth_token'] ?? ''),
-            'sek' => (string) ($party['sek'] ?? ''),
+            'auth_valid' => false,
+            'context_error' => (string) ($resolved['error'] ?? 'GST request context is unavailable.'),
+            'context_error_code' => (string) ($resolved['error_code'] ?? 'GST_CONTEXT_INVALID'),
             'whitebooks_new_api' => true,
         ];
     }
@@ -3407,178 +3072,28 @@ class GstReturnController extends BaseController
 
     private function getPartyAuthStatus(array $party): array
     {
-        $gstin = strtoupper(
-            trim((string) ($party['party_gstin'] ?? ''))
+        $status = (new GstPartyAuthModel())->buildAuthStatus($party);
+        $resolved = (new GstRequestContextResolver())->resolve(
+            $party,
+            [],
+            (int) session()->get('user_id')
         );
+        $authValid = (bool) ($status['is_authenticated'] ?? false) && (bool) ($resolved['ok'] ?? false);
+        $isExpired = (bool) ($status['is_expired'] ?? false) || ($resolved['error_code'] ?? '') === 'GST_AUTH_EXPIRED';
+        $formattedReturnPeriod = (string) ($status['return_period_label'] ?? '');
 
-        $sessionAuth = session()->get(
-            $this->getAuthSessionKey($gstin)
-        );
-
-        $txn = '';
-        $ipAddress = '';
-        $expiresAt = null;
-
-        /*
-        * ------------------------------------------
-        * NEW WHITEBOOKS API AUTH
-        * Authentication is based on status_cd = 1.
-        * auth_token / sek are NOT required.
-        * ------------------------------------------
-        */
-
-        if (is_array($sessionAuth)) {
-
-            $party['username'] = (string) (
-                $sessionAuth['username']
-                ?? ($party['username'] ?? '')
-            );
-
-            $party['return_period'] = (string) (
-                $sessionAuth['ret_period']
-                ?? ($party['return_period'] ?? '')
-            );
-
-            $party['state_code'] = (string) (
-                $sessionAuth['state_code']
-                ?? ($party['state_code'] ?? '')
-            );
-
-            $txn = trim((string) (
-                $sessionAuth['txn'] ?? ''
-            ));
-            $ipAddress = trim((string) ($sessionAuth['ip_address'] ?? $sessionAuth['ip_usr'] ?? ''));
-
-            $expiresAt = $sessionAuth['expires_at'] ?? null;
-
-        } else {
-
-            $authModel = new GstPartyAuthModel();
-
-            $auth = $authModel->getLatestAuth(
-                (int) ($party['id'] ?? 0)
-            );
-
-            if (is_array($auth)) {
-
-                $party['return_period'] = (string) (
-                    $auth['return_period']
-                    ?? ($party['return_period'] ?? '')
-                );
-
-                $expiresAt = ! empty($auth['expires_at'])
-                    ? strtotime((string) $auth['expires_at'])
-                    : null;
-
-                $rawResponse = json_decode(
-                    (string) ($auth['raw_response'] ?? ''),
-                    true
-                );
-
-                if (is_array($rawResponse)) {
-                    $txn = trim((string) (
-                        $rawResponse['txn'] ?? ''
-                    ));
-                }
-
-                if ($txn === '') {
-                    $txn = trim((string) (
-                        $auth['txn'] ?? ''
-                    ));
-                }
-                $ipAddress = trim((string) ($auth['ip_usr'] ?? ''));
-            }
+        if ($resolved['ok'] ?? false) {
+            $status['txn'] = $resolved['context']['txn'];
+            $status['ip_address'] = $resolved['context']['ip_address'];
         }
 
-        $expiresAt = is_numeric($expiresAt)
-            ? (int) $expiresAt
-            : null;
+        $status['is_authenticated'] = $authValid;
+        $status['is_expired'] = $isExpired;
+        $status['message'] = $authValid
+            ? 'GST authentication is active.'
+            : (string) ($resolved['error'] ?? $this->buildAuthFailureMessage($isExpired, $formattedReturnPeriod));
 
-        $isExpired = $expiresAt !== null
-            && $expiresAt <= time();
-
-        /*
-        * Read API authentication status
-        */
-        $authModel = new GstPartyAuthModel();
-
-        $latestAuth = $authModel->getLatestAuth(
-            (int) ($party['id'] ?? 0)
-        );
-
-        $statusCd = '';
-
-        if (is_array($latestAuth)) {
-
-            $rawResponse = json_decode(
-                (string) ($latestAuth['raw_response'] ?? ''),
-                true
-            );
-
-            if (is_array($rawResponse)) {
-                $statusCd = (string) (
-                    $rawResponse['status_cd'] ?? ''
-                );
-            }
-        }
-
-        /*
-        * NEW API:
-        * status_cd = 1 means authenticated.
-        */
-        $isAuthenticated =
-            $statusCd === '1'
-            && ! $isExpired;
-
-        $returnPeriod = (string) (
-            $party['return_period'] ?? ''
-        );
-
-        $formattedReturnPeriod =
-            $this->formatReturnPeriod($returnPeriod);
-
-        return [
-            'party' => $party,
-
-            // Kept only for compatibility with existing code.
-            // They are NOT used for authentication.
-            'auth_token' => '',
-            'sek' => '',
-
-            'txn' => $txn,
-            'ip_address' => $ipAddress,
-
-            'expires_at' => $expiresAt,
-
-            'expires_at_label' =>
-                $expiresAt !== null
-                    ? date(
-                        'd M Y, h:i A',
-                        $expiresAt
-                    )
-                    : 'Not provided',
-
-            'return_period' => $returnPeriod,
-
-            'return_period_label' =>
-                $formattedReturnPeriod,
-
-            'status_cd' => $statusCd,
-
-            'is_authenticated' =>
-                $isAuthenticated,
-
-            'is_expired' =>
-                $isExpired,
-
-            'message' =>
-                $isAuthenticated
-                    ? 'GST authentication is active.'
-                    : $this->buildAuthFailureMessage(
-                        $isExpired,
-                        $formattedReturnPeriod
-                    ),
-        ];
+        return $status;
     }
 
     private function buildAuthFailureMessage(bool $isExpired, string $formattedReturnPeriod): string
@@ -3596,13 +3111,6 @@ class GstReturnController extends BaseController
         }
 
         return 'GST authentication is required for this party. Click Authenticate to continue.';
-    }
-
-    private function getAuthSessionKey(string $gstin): string
-    {
-        $userId = (int) session()->get('user_id');
-
-        return 'gst_party_auth_' . $userId . '_' . strtoupper($gstin);
     }
 
     private function formatReturnPeriod(string $returnPeriod): string
@@ -4714,13 +4222,7 @@ class GstReturnController extends BaseController
             )
         );
 
-        $email = trim(
-            (string) (
-                $party['email']
-                ?? $config->email
-                ?? ''
-            )
-        );
+        $email = trim((string) $config->email);
 
         $stateCode = trim(
             (string) (
@@ -4729,50 +4231,7 @@ class GstReturnController extends BaseController
             )
         );
 
-        $ipAddress = trim(
-            (string) (
-                $party['ip_address']
-                ?? session()->get('gst_ip_address')
-                ?? ($auth['ip_usr'] ?? '')
-                ?? ''
-            )
-        );
-
-        /*
-        * Get IP from the same GST authentication session
-        * that was created during OTP verification.
-        */
-        if ($ipAddress === '') {
-
-            $gstinForSession = strtoupper(
-                trim(
-                    (string) (
-                        $party['party_gstin']
-                        ?? $gstin
-                        ?? ''
-                    )
-                )
-            );
-
-            $authSessionKey =
-                'gst_party_auth_' .
-                $userId .
-                '_' .
-                $gstinForSession;
-
-            $sessionAuth = session()->get($authSessionKey);
-
-            if (is_array($sessionAuth)) {
-
-                $ipAddress = trim(
-                    (string) (
-                        $sessionAuth['ip_address']
-                        ?? $sessionAuth['ip_usr']
-                        ?? ''
-                    )
-                );
-            }
-        }
+        $ipAddress = trim((string) ($auth['ip_usr'] ?? ''));
 
         /*
         * ==========================================
@@ -4786,40 +4245,6 @@ class GstReturnController extends BaseController
             )
         );
 
-        /*
-        * Get transaction ID from the same GST
-        * authentication session if not available in auth status.
-        */
-        if ($txn === '') {
-
-            $gstinForSession = strtoupper(
-                trim(
-                    (string) (
-                        $party['party_gstin']
-                        ?? $gstin
-                        ?? ''
-                    )
-                )
-            );
-
-            $authSessionKey =
-                'gst_party_auth_' .
-                $userId .
-                '_' .
-                $gstinForSession;
-
-            $sessionAuth = session()->get($authSessionKey);
-
-            if (is_array($sessionAuth)) {
-
-                $txn = trim(
-                    (string) (
-                        $sessionAuth['txn']
-                        ?? ''
-                    )
-                );
-            }
-        }
 
         /*
         * ==========================================
@@ -4902,6 +4327,19 @@ class GstReturnController extends BaseController
             'ret_period' => $returnPeriod,
             'return_type' => $returnType,
         ];
+
+        $resolvedContext = (new GstRequestContextResolver())->resolve($party, $filing, $userId);
+        if (! ($resolvedContext['ok'] ?? false)) {
+            return $this->response
+                ->setStatusCode(401)
+                ->setJSON([
+                    'success' => false,
+                    'message' => (string) ($resolvedContext['error'] ?? 'GST authentication is missing or expired.'),
+                    'error_code' => (string) ($resolvedContext['error_code'] ?? 'GST_AUTH_REQUIRED'),
+                ]);
+        }
+        $ctx = $resolvedContext['context'];
+        $ctx['return_type'] = $returnType;
 
         /*
         * ==========================================

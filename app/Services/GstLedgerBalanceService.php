@@ -22,6 +22,18 @@ class GstLedgerBalanceService
         $gstin = strtoupper(trim($gstin));
         $email = trim($email);
 
+        if (array_key_exists('auth_valid', $authHeaders) && $authHeaders['auth_valid'] !== true) {
+            return [
+                'ok' => false,
+                'status_code' => 401,
+                'error' => (string) ($authHeaders['context_error'] ?? 'GST authentication is missing or expired. Re-authenticate this party.'),
+                'error_code' => (string) ($authHeaders['context_error_code'] ?? 'GST_AUTH_REQUIRED'),
+                'cash' => $this->emptyResponse(),
+                'itc' => $this->emptyResponse(),
+                'balances' => $this->emptyBalances(),
+            ];
+        }
+
         if (
             $gstin === ''
             || $email === ''
@@ -71,6 +83,19 @@ class GstLedgerBalanceService
             'client_id' => (string) ($authHeaders['client_id'] ?? $this->config->clientId),
             'client_secret' => (string) ($authHeaders['client_secret'] ?? $this->config->clientSecret),
         ];
+        foreach (['gst_username', 'state_cd', 'ip_address', 'txn', 'client_id', 'client_secret'] as $name) {
+            if (trim((string) $headers[$name]) === '') {
+                return [
+                    'ok' => false,
+                    'status_code' => 422,
+                    'error' => 'GST authentication request context is incomplete.',
+                    'error_code' => 'GST_AUTH_CONTEXT_INCOMPLETE',
+                    'cash' => $this->emptyResponse(),
+                    'itc' => $this->emptyResponse(),
+                    'balances' => $this->emptyBalances(),
+                ];
+            }
+        }
         $baseUrl = rtrim($this->config->productionBaseUrl, '/');
 
         $cash = ! ($registrationDateResult['ok'] ?? false)

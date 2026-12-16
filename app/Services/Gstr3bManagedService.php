@@ -666,7 +666,7 @@ class Gstr3bManagedService
     public function buildGenerateChallanPayload(array $ctx, array $calculationSummary, array $details): array
     {
         $requiredDetails = [
-            'email_id', 'mobile_num', 'tp_name', 'address',
+            'email_id', 'mobile_num', 'tp_name', 'address', 'payment_mod', 'chln_rsn',
         ];
         $missing = [];
         foreach ($requiredDetails as $field) {
@@ -680,6 +680,22 @@ class Gstr3bManagedService
         if (trim((string) ($ctx['ip_address'] ?? '')) === '') {
             $missing[] = 'ipAddr';
         }
+        $returnPeriod = trim((string) ($ctx['ret_period'] ?? ''));
+        if (preg_match('/^(0[1-9]|1[0-2])[0-9]{4}$/D', $returnPeriod) !== 1) {
+            $missing[] = 'ret_period';
+        }
+        $paymentMode = strtoupper(trim((string) ($details['payment_mod'] ?? '')));
+        if (! in_array($paymentMode, ['OTC', 'NER', 'IMP'], true)) {
+            $missing[] = 'payment_mod';
+        }
+        $subPaymentMode = strtoupper(trim((string) ($details['sub_pay_mod'] ?? '')));
+        if ($paymentMode === 'OTC' && ! in_array($subPaymentMode, ['CA', 'CQ', 'DD'], true)) {
+            $missing[] = 'sub_pay_mod';
+        }
+        $bankCode = strtoupper(trim((string) ($details['bank_cd'] ?? '')));
+        if (strlen($bankCode) > 4 || ($bankCode !== '' && preg_match('/^[A-Z0-9]{1,4}$/D', $bankCode) !== 1)) {
+            $missing[] = 'bank_cd';
+        }
         if ($missing !== []) {
             return [
                 'ok' => false,
@@ -691,7 +707,13 @@ class Gstr3bManagedService
         $components = is_array($calculationSummary['challan_required_components'] ?? null)
             ? $calculationSummary['challan_required_components']
             : [];
-        $amounts = [];
+        $amounts = [
+            'cgst_tax_amt' => 0.0, 'cgst_int_amt' => 0.0, 'cgst_fee_amt' => 0.0, 'cgst_oth_amt' => 0.0, 'cgst_pen_amt' => 0.0,
+            'igst_tax_amt' => 0.0, 'igst_int_amt' => 0.0, 'igst_fee_amt' => 0.0, 'igst_oth_amt' => 0.0, 'igst_pen_amt' => 0.0,
+            'sgst_tax_amt' => 0.0, 'sgst_int_amt' => 0.0, 'sgst_fee_amt' => 0.0, 'sgst_oth_amt' => 0.0, 'sgst_pen_amt' => 0.0,
+            'cess_tax_amt' => 0.0, 'cess_int_amt' => 0.0, 'cess_fee_amt' => 0.0, 'cess_oth_amt' => 0.0, 'cess_pen_amt' => 0.0,
+            'cgst_tot_amt' => 0.0, 'igst_tot_amt' => 0.0, 'sgst_tot_amt' => 0.0, 'cess_tot_amt' => 0.0,
+        ];
         $total = 0.0;
         foreach ([
             'cgst' => 'cgst',
@@ -716,11 +738,9 @@ class Gstr3bManagedService
                 $amounts[$field] = $amount;
                 $headTotal += $amount;
             }
-            if ($headTotal > 0) {
-                $headTotal = round($headTotal, 2);
-                $amounts[$prefix . '_tot_amt'] = $headTotal;
-                $total += $headTotal;
-            }
+            $headTotal = round($headTotal, 2);
+            $amounts[$prefix . '_tot_amt'] = $headTotal;
+            $total += $headTotal;
         }
         if ($total <= 0) {
             return [
@@ -736,21 +756,15 @@ class Gstr3bManagedService
             'mobile_num' => trim((string) $details['mobile_num']),
             'tp_name' => trim((string) $details['tp_name']),
             'address' => trim((string) $details['address']),
+            'payment_mod' => $paymentMode,
+            'bank_cd' => $bankCode,
+            'sub_pay_mod' => $subPaymentMode,
             'ipAddr' => trim((string) $ctx['ip_address']),
         ] + $amounts + [
             'total_amt' => round($total, 2),
+            'chln_rsn' => strtoupper(trim((string) $details['chln_rsn'])),
+            'chln_prd' => $returnPeriod,
         ];
-
-        foreach (['payment_mod', 'bank_cd', 'sub_pay_mod', 'chln_rsn'] as $optionalField) {
-            $value = trim((string) ($details[$optionalField] ?? ''));
-            if ($value !== '') {
-                $payload[$optionalField] = $value;
-            }
-        }
-        $returnPeriod = trim((string) ($ctx['ret_period'] ?? ''));
-        if ($returnPeriod !== '') {
-            $payload['chln_prd'] = $returnPeriod;
-        }
 
         return [
             'ok' => true,
@@ -761,8 +775,9 @@ class Gstr3bManagedService
     public function generateChallan(array $ctx, array $payload): array
     {
         $endpoint = trim((string) $this->config->generateChallanEndpoint);
-        $ctx = $this->normalizeChallanContext($ctx);
+        $ctx = $this->normalizeWhitebooksAuthContext($ctx);
         $email = trim($this->config->email);
+        $this->logWhitebooksAuthDiagnostic('GENERATE_CHALLAN', 'POST', $endpoint, $ctx, null, $email, $payload);
         if ($endpoint === '' || $email === '') {
             return [
                 'ok' => false,
@@ -796,15 +811,16 @@ class Gstr3bManagedService
             ];
         }
 
-        $allowedFields = [
+        $requiredBodyFields = [
             'gstin', 'email_id', 'mobile_num', 'tp_name', 'address', 'payment_mod', 'bank_cd', 'sub_pay_mod', 'ipAddr',
-            'cgst_tax_amt', 'cgst_int_amt', 'cgst_fee_amt', 'cgst_oth_amt', 'cgst_pen_amt', 'cgst_tot_amt',
-            'igst_tax_amt', 'igst_int_amt', 'igst_fee_amt', 'igst_oth_amt', 'igst_pen_amt', 'igst_tot_amt',
-            'sgst_tax_amt', 'sgst_int_amt', 'sgst_fee_amt', 'sgst_oth_amt', 'sgst_pen_amt', 'sgst_tot_amt',
-            'cess_tax_amt', 'cess_int_amt', 'cess_fee_amt', 'cess_oth_amt', 'cess_pen_amt', 'cess_tot_amt',
+            'cgst_tax_amt', 'cgst_int_amt', 'cgst_fee_amt', 'cgst_oth_amt', 'cgst_pen_amt',
+            'igst_tax_amt', 'igst_int_amt', 'igst_fee_amt', 'igst_oth_amt', 'igst_pen_amt',
+            'sgst_tax_amt', 'sgst_int_amt', 'sgst_fee_amt', 'sgst_oth_amt', 'sgst_pen_amt',
+            'cess_tax_amt', 'cess_int_amt', 'cess_fee_amt', 'cess_oth_amt', 'cess_pen_amt',
+            'cgst_tot_amt', 'igst_tot_amt', 'sgst_tot_amt', 'cess_tot_amt',
             'total_amt', 'chln_rsn', 'chln_prd',
         ];
-        if (array_diff(array_keys($payload), $allowedFields) !== []) {
+        if (array_keys($payload) !== $requiredBodyFields) {
             return [
                 'ok' => false,
                 'status_code' => 422,
@@ -826,6 +842,17 @@ class Gstr3bManagedService
             'GSTR-3B GENERATE CHALLAN',
             true
         );
+        $this->logWhitebooksAuthDiagnostic('GENERATE_CHALLAN', 'POST', $endpoint, $ctx, $result, $email, $payload);
+        if (($result['ok'] ?? false) && (string) ($result['data']['status_cd'] ?? '') !== '1') {
+            return [
+                'ok' => false,
+                'status_code' => (int) ($result['status_code'] ?? 502),
+                'data' => $result['data'] ?? [],
+                'raw' => $result['raw'] ?? '',
+                'error' => $this->extractErrorMessage($result['data'] ?? [], 'WhiteBooks Generate Challan did not return status_cd=1.'),
+                'error_code' => $this->extractProviderErrorCode($result['data'] ?? []) ?: 'CHALLAN_STATUS_UNCONFIRMED',
+            ];
+        }
         if (($result['ok'] ?? false) && ($result['data'] ?? []) === []) {
             return [
                 'ok' => false,
@@ -843,8 +870,9 @@ class Gstr3bManagedService
     public function fetchChallanHistory(array $ctx, string $fromDate, string $toDate): array
     {
         $endpoint = trim((string) $this->config->challanHistoryEndpoint);
-        $ctx = $this->normalizeChallanContext($ctx);
+        $ctx = $this->normalizeWhitebooksAuthContext($ctx);
         $email = trim($this->config->email);
+        $this->logWhitebooksAuthDiagnostic('CHALLAN_HISTORY', 'GET', $endpoint, $ctx, null, $email);
         if ($endpoint === '' || $email === '') {
             return [
                 'ok' => false,
@@ -898,22 +926,22 @@ class Gstr3bManagedService
             'email' => $email,
         ]);
 
-        return $this->requestWhitebooksJson(
+        $result = $this->requestWhitebooksJson(
             'GET',
             $endpoint . (str_contains($endpoint, '?') ? '&' : '?') . $query,
             $ctx,
             [],
             'GSTR-3B CHALLAN HISTORY'
         );
+        $this->logWhitebooksAuthDiagnostic('CHALLAN_HISTORY', 'GET', $endpoint, $ctx, $result, $email);
+
+        return $result;
     }
 
-    private function normalizeChallanContext(array $ctx): array
+    private function normalizeWhitebooksAuthContext(array $ctx): array
     {
-        foreach (['client_id' => $this->config->clientId, 'client_secret' => $this->config->clientSecret] as $key => $configuredValue) {
-            if (trim((string) ($ctx[$key] ?? '')) === '') {
-                $ctx[$key] = $configuredValue;
-            }
-        }
+        $ctx['client_id'] = $this->config->clientId;
+        $ctx['client_secret'] = $this->config->clientSecret;
 
         return $ctx;
     }
@@ -947,6 +975,62 @@ class Gstr3bManagedService
         }
 
         return $date;
+    }
+
+    private function logWhitebooksAuthDiagnostic(string $operation, string $method, string $endpoint, array $ctx, ?array $result = null, string $queryEmail = '', array $jsonBody = []): void
+    {
+        $clientId = (string) ($ctx['client_id'] ?? '');
+        $clientSecret = (string) ($ctx['client_secret'] ?? '');
+        $configClientId = (string) $this->config->clientId;
+        $configClientSecret = (string) $this->config->clientSecret;
+        $matchesConfig = $configClientId !== ''
+            && $configClientSecret !== ''
+            && hash_equals($configClientId, $clientId)
+            && hash_equals($configClientSecret, $clientSecret);
+        $parts = parse_url($endpoint);
+        $responseData = is_array($result['data'] ?? null) ? $result['data'] : [];
+        $responseMessage = $result === null
+            ? ''
+            : $this->extractErrorMessage($responseData, (string) ($result['error'] ?? ''));
+        $maskedClientId = $clientId === ''
+            ? '[empty]'
+            : (strlen($clientId) <= 6
+                ? str_repeat('*', strlen($clientId))
+                : substr($clientId, 0, 3) . str_repeat('*', strlen($clientId) - 6) . substr($clientId, -3));
+
+        $diagnostic = [
+            'operation' => $operation,
+            'method' => $method,
+            'endpoint' => (string) ($parts['scheme'] ?? '') . '://' . (string) ($parts['host'] ?? '') . (string) ($parts['path'] ?? ''),
+            'mode' => $this->config->useSandbox ? 'sandbox' : 'production',
+            'credential_source' => $matchesConfig ? $this->config->clientCredentialSource : 'request_context_override_or_mismatch',
+            'credentials_complete' => $this->config->clientCredentialsComplete,
+            'client_id_present' => $clientId !== '',
+            'client_id_masked' => $maskedClientId,
+            'client_secret_present' => $clientSecret !== '',
+            'context_matches_configured_pair' => $matchesConfig,
+            'email_source' => $this->config->emailCredentialSource,
+            'email_present' => trim($this->config->email) !== '',
+            'query_email_source' => $this->config->emailCredentialSource,
+            'query_email_matches_config' => $queryEmail !== '' && hash_equals(trim($this->config->email), $queryEmail),
+            'query_parameter_names' => ['email'],
+            'header_names' => $operation === 'GENERATE_CHALLAN'
+                ? ['gstin', 'ret_period', 'gst_username', 'state_cd', 'ip_address', 'txn', 'client_id', 'client_secret']
+                : ['gst_username', 'state_cd', 'ip_address', 'txn', 'client_id', 'client_secret'],
+            'json_body_field_names' => array_keys($jsonBody),
+        ];
+        if ($result !== null) {
+            $diagnostic['response'] = [
+                'http_status' => (int) ($result['status_code'] ?? 0),
+                'status_cd' => (string) ($responseData['status_cd'] ?? ''),
+                'error_code' => $this->sanitizeProviderDiagnostic((string) ($result['error_code'] ?? '')),
+                'message' => $this->sanitizeProviderDiagnostic($responseMessage),
+            ];
+        }
+
+        log_message(($result !== null && ! ($result['ok'] ?? false)) ? 'error' : 'info', 'WhiteBooks challan auth diagnostic: {diagnostic}', [
+            'diagnostic' => json_encode($diagnostic, JSON_UNESCAPED_SLASHES),
+        ]);
     }
 
     public function completeOffset(
@@ -1562,9 +1646,15 @@ class Gstr3bManagedService
     public function fetchAutoLiability(array $ctx): array
     {
         $endpoint = trim((string) $this->config->gstr3bAutoLiabilityEndpoint);
+        $ctx = $this->normalizeWhitebooksAuthContext($ctx);
+        $blocked = $this->invalidAuthContextResult($ctx, 'GSTR-3B AUTOLIAB');
+        if ($blocked !== null) {
+            return $blocked;
+        }
         $gstin = strtoupper(trim((string) ($ctx['gstin'] ?? '')));
         $returnPeriod = trim((string) ($ctx['ret_period'] ?? ''));
-        $email = trim((string) ($ctx['email'] ?? $this->config->email));
+        $email = trim($this->config->email);
+        $this->logWhitebooksAuthDiagnostic('AUTOLIAB', 'GET', $endpoint, $ctx, null, $email);
         $missing = [];
 
         foreach ([
@@ -1602,7 +1692,7 @@ class Gstr3bManagedService
             'email' => $email,
         ]);
 
-        return $this->requestWhitebooksJson(
+        $result = $this->requestWhitebooksJson(
             'GET',
             $endpoint . (str_contains($endpoint, '?') ? '&' : '?') . $query,
             [
@@ -1616,10 +1706,18 @@ class Gstr3bManagedService
             [],
             'GSTR-3B AUTOLIAB'
         );
+        $this->logWhitebooksAuthDiagnostic('AUTOLIAB', 'GET', $endpoint, $ctx, $result, $email);
+
+        return $result;
     }
 
     private function requestWhitebooksJson(string $method, string $endpoint, array $ctx, array $jsonBody, string $label, bool $includeReturnContextHeaders = false): array
     {
+        $blocked = $this->invalidAuthContextResult($ctx, $label);
+        if ($blocked !== null) {
+            return $blocked;
+        }
+
         try {
             $client = Services::curlrequest();
             $headers = [
@@ -1654,6 +1752,7 @@ class Gstr3bManagedService
             $data = is_array($data) ? $data : [];
             $statusCd = (string) ($data['status_cd'] ?? '');
             $ok = ($statusCode >= 200 && $statusCode < 300) && ($statusCd === '' || $statusCd === '1');
+            $this->logWhitebooksRequestDiagnostic($label, $method, $endpoint, $ctx, $statusCode, $statusCd, $data);
 
             if (! $ok) {
                 log_message('error', 'WhiteBooks {label} API [{method}] {url} => HTTP {status}, status_cd={statusCd}, error={error}', [
@@ -1695,6 +1794,11 @@ class Gstr3bManagedService
 
     private function requestRetSave(string $endpoint, array $ctx, array $payload): array
     {
+        $blocked = $this->invalidAuthContextResult($ctx, 'GSTR-3B RETSAVE');
+        if ($blocked !== null) {
+            return $blocked;
+        }
+
         try {
             $client = Services::curlrequest();
             $headers = [
@@ -1725,6 +1829,7 @@ class Gstr3bManagedService
             $data = is_array($data) ? $data : [];
             $statusCd = (string) ($data['status_cd'] ?? '');
             $ok = ($statusCode >= 200 && $statusCode < 300) && $statusCd === '1';
+            $this->logWhitebooksRequestDiagnostic('GSTR-3B RETSAVE', 'PUT', $endpoint, $ctx, $statusCode, $statusCd, $data);
             $decodedRaw = json_decode($raw, true);
             $providerRequestId = method_exists($response, 'getHeaderLine')
                 ? (string) $response->getHeaderLine('uid')
@@ -1883,6 +1988,11 @@ class Gstr3bManagedService
 
     private function requestWhitebooksGet(string $endpoint, array $ctx, string $label): array
     {
+        $blocked = $this->invalidAuthContextResult($ctx, $label);
+        if ($blocked !== null) {
+            return $blocked;
+        }
+
         try {
             $client = Services::curlrequest();
             $response = $client->request('GET', $endpoint, [
@@ -1905,6 +2015,7 @@ class Gstr3bManagedService
             $data = is_array($data) ? $data : [];
             $statusCd = (string) ($data['status_cd'] ?? '');
             $ok = ($statusCode >= 200 && $statusCode < 300) && ($statusCd === '' || $statusCd === '1');
+            $this->logWhitebooksRequestDiagnostic($label, 'GET', $endpoint, $ctx, $statusCode, $statusCd, $data);
 
             if (! $ok) {
                 log_message('error', 'WhiteBooks {label} API [GET] {url} => HTTP {status}, status_cd={statusCd}, error={error}', [
@@ -2363,6 +2474,11 @@ class Gstr3bManagedService
 
     private function requestWhitebooksRetEvcFile(string $endpoint, array $ctx, array $payload): array
     {
+        $blocked = $this->invalidAuthContextResult($ctx, 'GSTR-3B EVC FILE');
+        if ($blocked !== null) {
+            return $blocked;
+        }
+
         try {
             $client = Services::curlrequest();
             $response = $client->request('POST', $endpoint, [
@@ -2771,6 +2887,11 @@ class Gstr3bManagedService
 
     private function requestConfiguredEndpoint(string $method, string $endpoint, array $ctx, array $payload, string $missingMessage, string $label): array
     {
+        $blocked = $this->invalidAuthContextResult($ctx, $label);
+        if ($blocked !== null) {
+            return $blocked;
+        }
+
         $endpoint = trim($endpoint);
         if ($endpoint === '') {
             return [
@@ -2786,8 +2907,80 @@ class Gstr3bManagedService
         return $this->requestJson($method, $endpoint, $ctx, $payload, $label);
     }
 
+    private function invalidAuthContextResult(array $ctx, string $label): ?array
+    {
+        if (! array_key_exists('auth_valid', $ctx) || $ctx['auth_valid'] === true) {
+            return null;
+        }
+
+        return [
+            'ok' => false,
+            'status_code' => 401,
+            'data' => [],
+            'raw' => '',
+            'error' => (string) ($ctx['context_error'] ?? 'GST authentication is missing or expired. Re-authenticate this party.'),
+            'error_code' => (string) ($ctx['context_error_code'] ?? 'GST_AUTH_REQUIRED'),
+            'step' => $label,
+        ];
+    }
+
+    private function logWhitebooksRequestDiagnostic(string $label, string $method, string $endpoint, array $ctx, int $statusCode, string $statusCd, array $data): void
+    {
+        $clientId = (string) ($ctx['client_id'] ?? $this->config->clientId);
+        $clientSecret = (string) ($ctx['client_secret'] ?? $this->config->clientSecret);
+        $matchesConfiguredPair = $clientId !== ''
+            && $clientSecret !== ''
+            && hash_equals($this->config->clientId, $clientId)
+            && hash_equals($this->config->clientSecret, $clientSecret);
+        $maskedClientId = $clientId === ''
+            ? '[empty]'
+            : (strlen($clientId) <= 6
+                ? str_repeat('*', strlen($clientId))
+                : substr($clientId, 0, 3) . str_repeat('*', strlen($clientId) - 6) . substr($clientId, -3));
+        $parts = parse_url($endpoint);
+        $isSuccess = $statusCode >= 200 && $statusCode < 300 && ($statusCd === '' || $statusCd === '1');
+
+        log_message($isSuccess ? 'info' : 'error', 'WhiteBooks request context/result: {diagnostic}', [
+            'diagnostic' => json_encode([
+                'label' => $label,
+                'method' => strtoupper($method),
+                'endpoint' => (string) ($parts['scheme'] ?? '') . '://' . (string) ($parts['host'] ?? '') . (string) ($parts['path'] ?? ''),
+                'party_id' => (int) ($ctx['party_id'] ?? 0),
+                'gstin_masked' => $this->maskGstin((string) ($ctx['gstin'] ?? '')),
+                'context_source' => (string) ($ctx['context_source'] ?? 'caller_context'),
+                'auth_valid' => $ctx['auth_valid'] ?? null,
+                'credential_source' => $matchesConfiguredPair ? $this->config->clientCredentialSource : 'request_context_override_or_mismatch',
+                'client_id_masked' => $maskedClientId,
+                'client_secret_present' => $clientSecret !== '',
+                'developer_email_source' => $this->config->emailCredentialSource,
+                'developer_email_present' => trim($this->config->email) !== '',
+                'response' => [
+                    'http_status' => $statusCode,
+                    'status_cd' => $statusCd,
+                    'error_code' => $this->sanitizeProviderDiagnostic($this->extractProviderErrorCode($data)),
+                    'message' => $this->sanitizeProviderDiagnostic($this->extractErrorMessage($data, '')),
+                ],
+            ], JSON_UNESCAPED_SLASHES),
+        ]);
+    }
+
+    private function maskGstin(string $gstin): string
+    {
+        $gstin = strtoupper(trim($gstin));
+        if ($gstin === '') {
+            return '[empty]';
+        }
+
+        return substr($gstin, 0, 2) . '**********' . substr($gstin, -3);
+    }
+
     private function requestJson(string $method, string $endpoint, array $ctx, array $jsonBody, string $label): array
     {
+        $blocked = $this->invalidAuthContextResult($ctx, $label);
+        if ($blocked !== null) {
+            return $blocked;
+        }
+
         try {
             $client = Services::curlrequest();
             $response = $client->request($method, $endpoint, [

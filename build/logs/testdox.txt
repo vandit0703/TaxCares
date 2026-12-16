@@ -1,3 +1,25 @@
+Ca Assistance Request Service
+ [x] Valid request persists the selected practice and customer availability
+ [x] Invalid fields are reported and not persisted
+ [x] Service catalog contains all nine requested practice areas
+
+Example Database
+ [x] Model find all
+ [x] Soft delete leaves row
+
+Example Session
+ [x] Session simple
+
+Gst Api Auth Service
+ [x] Request otp success uses exact white books headers and stores txn
+ [x] Request auth token success uses stored txn ip and cookie replay
+ [x] Request auth token wrong otp fails cleanly
+ [x] Request evc otp supports gstr 3b form type
+ [x] Request evc otp uses gstr 1a form type
+
+Gst Filing Model Period
+ [x] Period specific draft does not reuse another period
+
 Gst Ledger Balance Service
  [x] Fetch uses official endpoints dates headers and closing balance paths
  [x] Cash start uses registration date when it is after financial year start
@@ -9,4 +31,142 @@ Gst Ledger Balance Service
  [x] Missing balance fields remain null
  [x] Confirmed empty provider response becomes zero ledger
  [x] Http 200 provider registration date error is not success
+
+Gst Notices Controller
+ [x] Selected party must belong to signed in user
+ [x] Notices dashboard contains the requested empty state
+
+Gst Notices Service
+ [x] Fetch returns provider notice fields and uses required request data
+ [x] Fetch accepts an explicit empty notices list
+ [x] Notc 010 is successful empty notices response
+ [x] Other status zero provider errors remain errors
+ [x] Notc 010 with different message remains an error
+ [x] Fetch rejects missing gstin without calling provider
+ [x] Fetch rejects missing email without calling provider
+ [x] Fetch rejects missing gst credentials without calling provider
+ [x] Fetch rejects missing transaction id
+ [x] Fetch handles provider not found
+ [x] Fetch handles invalid credentials response
+ [x] Fetch handles provider bad request
+ [x] Fetch handles provider forbidden response
+ [x] Fetch handles provider server error
+ [x] Fetch handles network timeout
+ [x] Fetch handles dns failure
+ [x] Fetch handles empty response
+ [x] Fetch rejects malformed json response
+
+Gst Party Auth Model Context
+ [x] Successful auth persists party context and builds status from its record
+ [x] Expired auth record is not authenticated
+ [x] Resolver uses only the selected party auth record
+ [x] Resolver rejects authentication without provider transaction
+ [x] Resolver rejects expired party authentication
+
+Gst Return Status Service
+ [x] Fetch gstr 1 status uses reference return type and period
+ [x] Fetch gstr 3b status uses its own reference and period
+ [x] Fetch by return type uses the distinct endpoint and exact configured type
+ [x] Gstr 3b by return type uses its independent configured type
+ [x] Gstr 1a by return type uses its own reference and configured type
+ [x] By return type http 404 and 500 remain provider errors
+ [x] Public tracking uses documented query and headers without assuming response fields
+ [x] Public tracking can pass the documented optional type
+ [x] Public tracking rejects invalid financial year and handles 404 and 500
+ [x] Public tracking requires dedicated credentials
+ [x] By return type requires an explicit provider type
+ [x] Recorded retstatus proceed to file response becomes not filed
+ [x] Fetch accepts only explicit provider status labels
+ [x] Calendar classification requires provider confirmation
+ [x] Five periods are validated independently for each return type
+ [x] Filing association requires matching user party and gstin
+ [x] Temporary refresh failure preserves previously verified status
+ [x] Missing rett type configuration remains unverified
+ [x] Calendar classification only maps confirmed nonfiled states
+ [x] Draft and failed local submissions remain externally unverified
+ [x] Missing refid does not call white books
+ [x] Provider error and http 500 remain errors
+ [x] Invalid provider reference does not become not filed
+ [x] Different gstin and period are sent as requested
+ [x] Malformed and unmapped status responses remain errors
+ [x] Unrelated upload status does not mark return as filed
+ [x] Processing status codes do not become filing statuses
+ [x] Calendar uses dynamic status cells and refresh action
+ [x] Ledger balance view renders without periods and uses safe json encoding
+ [x] Gstr 1 reference extraction rejects auth transaction ack and arn
+
+Gstr1Api Endpoint
+ [x] Proceed to file sends the correct return type for both returns
+ [x] Final status uses shared reference endpoint for gstr 1a
+ [x] Legacy evc auth service uses r 1a form type when given gstr 1a
+ [x] Retsum uses configured sandbox host and corresponding return path
+ [x] Managed hsn summary uses return specific path and headers
+ [x] Managed return status keeps shared path but sends gstr 1a type headers
+ [x] Managed upload maps the configured path and retains payload
+ [x] Final file uses the return specific path with same query headers and payload
+
+Gstr1Managed Filing Service
+ [x] Save return uses return specific path and preserves payload
+ [x] Unsupported return type is rejected
+ [x] Default gstr 1 path still validates its required context
+ [x] Summary and final file use gstr 1a paths with shared parameters
+ [x] Proceed to file uses gstr 1a return type on shared endpoint
+ [x] Return type endpoint mapping preserves environment host
+
+Gstr3b Managed Service
+ [x] Gst api loads selected production credential pair and email
+ [x] Gst api does not mix partial production pair with legacy credentials
+ [x] Build save payload maps eco details from provider snapshot
+ [x] Build save payload uses only documented interest and late fee tax heads
+ [x] Build save payload uses documented supply tax heads without changing amounts
+ [x] Prepare filing preserves retsave error and stops after failure
+ [x] Save prepared payload preserves the observed retsave failure
+ [x] Save prepared payload accepts successful retsave response
+ [x] Save prepared payload requires explicit provider success status
+ [x] Save prepared payload rejects invalid period and mismatched context before request
+ [x] Ret save diagnostic redacts sensitive fields and values
+ [x] Retsave failure does not show saved status from stale summary
+ [x] Retsave failure blocks offset even when old snapshot exists
+ [x] Save return omits eco details when provider snapshot has no source
+ [x] Missing provider eco details are omitted and retsave continues to retstatus
+ [x] Missing required retsave section still blocks save
+ [x] Retsum without offset fields uses autoliability and fresh ledgers
+ [x] Complete offset completes without submission when zero liability needs no allocation
+ [x] Complete offset uses current period net itc alongside fresh opening ledger
+ [x] Payment uses closing cash and adds current period itc to opening credit only once
+ [x] Payment cash ledger starts at actual registration date within selected period
+ [x] Nested retsum charges preserve confirmed zero interest and late fee
+ [x] Official retsum summary normalization preserves zero and missing fields
+ [x] Positive return tax ledger charges flow into challan calculation
+ [x] Return tax ledger provider failure does not become zero charges
+ [x] Fresh persisted ledgers are reused without calling cash or credit endpoints
+ [x] Ledger fetch uses the existing production ledger endpoint when sandbox mode is enabled
+ [x] Zero ledger amounts are available but missing amounts block payment calculation
+ [x] Missing itc opening balance fails even when closing balance exists
+ [x] Provider ledger failure blocks payment balance verification
+ [x] Payment preview shows challan amount after current period itc and opening cash
+ [x] Complete offset waits until fresh cash ledger covers the cash requirement
+ [x] Generate challan uses only calculated cash and documented request fields
+ [x] Generate challan loads configured credentials when context values are blank
+ [x] Auto liability and generate challan use the same configured auth pair and developer email
+ [x] Generate challan preserves invalid client id provider response
+ [x] Generate challan does not send request when credentials are missing
+ [x] Generate challan rejects http 200 without explicit provider success status
+ [x] Auto liability blocks expired resolved context before http
+ [x] Challan history uses documented endpoint query dates and headers
+ [x] Challan history rejects invalid date format without request
+ [x] Challan history treats an empty provider list as success
+ [x] Challan history requires configured account email
+ [x] File return rejects missing retsum before provider request
+ [x] File return transport failure does not leak evc otp
+ [x] File return uses documented headers and parses successful arn
+ [x] File return propagates provider otp rejection
+ [x] File return rejects blank otp without provider request
+ [x] Generate challan totals match actual positive components only
+ [x] Complete offset does not require optional ledger identifiers
+ [x] Complete offset preserves white books response errors
+
+Health
+ [x] Is defined app path
+ [x] Base url has been set
 

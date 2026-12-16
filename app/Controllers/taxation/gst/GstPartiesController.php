@@ -9,6 +9,7 @@ use App\Services\GstApiAuthService;
 use App\Services\GstLedgerBalanceService;
 use App\Services\GstIpResolver;
 use App\Services\GstPublicSearchService;
+use App\Services\GstRequestContextResolver;
 use Config\GstApi;
 use Config\Services;
 use Throwable;
@@ -52,9 +53,11 @@ class GstPartiesController extends BaseController
 
             $isExpired = $party['auth_expiry'] !== null
                 && $party['auth_expiry'] <= time();
+            $hasTxn = trim((string) ($raw['txn'] ?? '')) !== '';
+            $hasIp = trim((string) ($raw['ip_usr'] ?? '')) !== '';
 
             $party['is_authenticated'] =
-                $statusCd === '1' && ! $isExpired;
+                $statusCd === '1' && ! $isExpired && $hasTxn && $hasIp;
 
             $party['auth_status_cd'] = $statusCd;
         }
@@ -267,7 +270,7 @@ class GstPartiesController extends BaseController
         if ($txn === '') {
             log_message('error', sprintf(
                 'GST OTP request succeeded but returned no txn (gstin=%s, user_id=%d). Auth-token cannot proceed.',
-                $gstin,
+                substr($gstin, 0, 2) . '**********' . substr($gstin, -3),
                 $userId
             ));
 
@@ -443,8 +446,6 @@ class GstPartiesController extends BaseController
             . ' expiry_present=' . ((isset($authData['expiry']) || isset($authData['data']['z'])) ? '1' : '0'));
         $authToken = trim((string) ($authData['auth_token'] ?? ''));
         $sek = trim((string) ($authData['sek'] ?? ''));
-        $sessionAuthData = $authData;
-        unset($sessionAuthData['auth_token'], $sessionAuthData['sek']);
         $expiryMinutes = max(0, (int) ($authData['expiry'] ?? ($authData['data']['z'] ?? 0)));
         if ($expiryMinutes > 0 && $expiryMinutes < 20) {
             $expiryMinutes = $expiryMinutes * 60;
@@ -494,15 +495,18 @@ class GstPartiesController extends BaseController
 
         // Save auth record to DB
         $authModel->saveAuth($partyId, [
-            // New API does not return auth_token / sek
-            'auth_token' => '',
-            'sek' => '',
+            'auth_token' => $authToken,
+            'sek' => $sek,
 
             // New API authentication result
             'status_cd' => (string) ($authData['status_cd'] ?? ''),
              
             'status_desc' => (string) ($authData['status_desc'] ?? ''),
             'txn' => (string) ($authData['txn'] ?? $txn),
+            'gstin' => $gstin,
+            'username' => $username,
+            'state_cd' => $stateCode,
+            'authenticated_at' => date('Y-m-d H:i:s'),
 
             'return_period' => $returnPeriod,
             'expiry' => $expiryMinutes,
@@ -510,10 +514,13 @@ class GstPartiesController extends BaseController
         ]); 
 
         // Keep session mirror for active API calls
-        session()->set($this->getAuthSessionKey($gstin), [
-            // New WhiteBooks API does NOT use auth_token / sek
-            'auth_token'  => '',
-            'sek'         => '',
+        session()->set($this->getAuthSessionKey($gstin, $partyId), [
+            'user_id' => $userId,
+            'party_id' => $partyId,
+            'status_cd' => (string) ($authData['status_cd'] ?? ''),
+            'authenticated_at' => date('Y-m-d H:i:s'),
+            'auth_token'  => $authToken,
+            'sek'         => $sek,
 
             'expiry'      => $expiryMinutes,
             'expires_at'  => $expiresAt,
@@ -533,7 +540,6 @@ class GstPartiesController extends BaseController
             // Transaction ID generated during OTP authentication
             'txn'         => $txn,
 
-            'raw'         => $sessionAuthData,
         ]);
         session()->remove($this->getOtpSessionKey());
 
@@ -613,7 +619,7 @@ class GstPartiesController extends BaseController
         $authModel = new GstPartyAuthModel();
         $authModel->clearAuth($partyId);
 
-        session()->remove($this->getAuthSessionKey((string) ($party['party_gstin'] ?? '')));
+        session()->remove($this->getAuthSessionKey((string) ($party['party_gstin'] ?? ''), $partyId));
         session()->remove(['gst_active_party_id', 'gst_active_party_gstin', 'gst_active_filing_id']);
 
         return redirect()->to(site_url('tax/gst-parties'))->with('success', 'Logged out from GST portal for ' . ((string) ($party['party_gstin'] ?? 'selected party')) . '.');
@@ -626,11 +632,11 @@ class GstPartiesController extends BaseController
         return 'gst_party_otp_' . $userId;
     }
 
-    private function getAuthSessionKey(string $gstin): string
+    private function getAuthSessionKey(string $gstin, int $partyId): string
     {
         $userId = (int) session()->get('user_id');
 
-        return 'gst_party_auth_' . $userId . '_' . strtoupper($gstin);
+        return 'gst_party_auth_' . $userId . '_' . $partyId . '_' . strtoupper($gstin);
     }
 
     private function shouldReuseExistingAuthSession(array $result): bool
@@ -665,10 +671,13 @@ class GstPartiesController extends BaseController
         }
 
         // Check local authentication expiry.
-        if (
-            !empty($authRecord['expires_at']) &&
-            strtotime($authRecord['expires_at']) <= time()
-        ) {
+        $expiresAt = strtotime((string) ($authRecord['expires_at'] ?? ''));
+        if ($expiresAt === false || $expiresAt <= time()) {
+            return false;
+        }
+
+        if (trim((string) ($raw['txn'] ?? $authRecord['txn'] ?? '')) === ''
+            || trim((string) ($raw['ip_usr'] ?? $authRecord['ip_usr'] ?? '')) === '') {
             return false;
         }
 
@@ -731,12 +740,13 @@ class GstPartiesController extends BaseController
         /*
         * Keep local GST authentication session alive for 30 minutes.
         */
-        $expiresAt = date(
-            'Y-m-d H:i:s',
-            time() + 1800
-        );
-
+        $expiresAt = (string) ($authRecord['expires_at'] ?? '');
         $expiresAtTs = strtotime($expiresAt);
+        $ipAddress = '';
+        if (is_array($authRecord)) {
+            $rawResponse = json_decode((string) ($authRecord['raw_response'] ?? ''), true);
+            $ipAddress = is_array($rawResponse) ? trim((string) ($rawResponse['ip_usr'] ?? '')) : '';
+        }
 
         if ($partyId > 0) {
 
@@ -748,14 +758,17 @@ class GstPartiesController extends BaseController
                     (int) $authRecord['id'],
                     [
                         'return_period' => $effectiveReturnPeriod,
-                        'expires_at' => $expiresAt,
                     ]
                 );
             }
 
             session()->set(
-                $this->getAuthSessionKey($gstin),
+                $this->getAuthSessionKey($gstin, $partyId),
                 [
+                    'user_id' => (int) session()->get('user_id'),
+                    'party_id' => $partyId,
+                    'status_cd' => '1',
+                    'authenticated_at' => (string) ($rawResponse['authenticated_at'] ?? $authRecord['created_at'] ?? ''),
                     /*
                     * New API: no auth_token / sek.
                     */
@@ -781,12 +794,13 @@ class GstPartiesController extends BaseController
                         ? $stateCode
                         : (string) ($party['state_code'] ?? ''),
                     'email' => $email !== '' ? $email : (string) config('GstApi')->email,
+                    'ip_address' => $ipAddress,
+                    'ip_usr' => $ipAddress,
+                    'txn' => $txn,
 
                     /*
                     * Required by the new Ledger APIs.
                     */
-                    'txn' => $txn,
-
                     /*
                     * Keep the original auth record for reference.
                     */
@@ -1043,66 +1057,25 @@ class GstPartiesController extends BaseController
         */
 
         try {
-            $config = config('GstApi');
-
-            $username = trim((string) ($party['username'] ?? ''));
-            $gstin = strtoupper(trim((string) ($party['party_gstin'] ?? '')));
-
-            $stateCode = trim((string) ($party['state_code'] ?? ''));
-
-            if ($stateCode === '') {
-                $stateCode = substr($gstin, 0, 2);
+            $resolved = (new GstRequestContextResolver($config = config('GstApi')))->resolve(
+                $party,
+                ['party_id' => $partyId, 'gstin' => (string) ($party['party_gstin'] ?? ''), 'filing_period' => $periodCode],
+                $userId
+            );
+            if (! ($resolved['ok'] ?? false)) {
+                return $this->jsonResponse([
+                    'ok' => false,
+                    'error' => (string) ($resolved['error'] ?? 'GST authentication is missing or expired.'),
+                    'error_code' => (string) ($resolved['error_code'] ?? 'GST_AUTH_REQUIRED'),
+                ], 401);
             }
-
-            /*
-            * Get IP address used during GST authentication.
-            */
-            $ip = $this->request->getIPAddress();
-
-            /*
-            * Get txn saved during OTP verification.
-            */
-            $txn = '';
-
-            $authModel = new GstPartyAuthModel();
-            $auth = $authModel->getLatestAuth($partyId);
-
-            if (is_array($auth)) {
-                $raw = json_decode(
-                    (string) ($auth['raw_response'] ?? ''),
-                    true
-                );
-
-                if (is_array($raw)) {
-                    $ip = (string) ($raw['ip_usr'] ?? $ip);
-                    $txn = (string) ($raw['txn'] ?? '');
-                }
-            }
-
-            /*
-            * If txn is not available in raw_response,
-            * try the current GST auth session.
-            */
-            if ($txn === '') {
-                $sessionKey = $this->getAuthSessionKey($gstin);
-                $authSession = session()->get($sessionKey);
-
-                if (is_array($authSession)) {
-                    $txn = (string) ($authSession['txn'] ?? '');
-                }
-            }
-
-            /*
-            * Email is required by the new WhiteBooks Ledger APIs.
-            */
-            $email = trim((string) ($party['email'] ?? ''));
-
-            /*
-            * If party email is not available, use logged-in user's email.
-            */
-            if ($email === '') {
-                $email = trim((string) session()->get('email'));
-            }
+            $context = $resolved['context'];
+            $username = $context['gst_username'];
+            $gstin = $context['gstin'];
+            $stateCode = $context['state_cd'];
+            $ip = $context['ip_address'];
+            $txn = $context['txn'];
+            $email = $context['email'];
 
             /*
             * Validate return period.
@@ -1120,10 +1093,10 @@ class GstPartiesController extends BaseController
             /*
             * WhiteBooks configuration.
             */
-            $baseUrl = 'https://api.whitebooks.in';
+            $baseUrl = rtrim($config->productionBaseUrl, '/');
 
-            $clientId = (string) $config->clientId;
-            $clientSecret = (string) $config->clientSecret;
+            $clientId = $context['client_id'];
+            $clientSecret = $context['client_secret'];
 
             /*
             * Common headers for all three APIs.

@@ -140,6 +140,14 @@ class GstApiAuthService
      */
     public function requestEvcOtp(array $ctx, int $filingId = 0): array
     {
+        if (array_key_exists('auth_valid', $ctx) && $ctx['auth_valid'] !== true) {
+            return $this->failure(
+                401,
+                (string) ($ctx['context_error'] ?? 'GST authentication is missing or expired. Re-authenticate this party.'),
+                (string) ($ctx['context_error_code'] ?? 'GST_AUTH_REQUIRED')
+            );
+        }
+
         $email = trim((string) (
             $ctx['email']
             ?? $this->config->email
@@ -435,15 +443,17 @@ class GstApiAuthService
         $expiry = $data['expiry']
             ?? $data['expiration']
             ?? $data['expires_in']
+            ?? $data['z']
+            ?? ($data['data']['z'] ?? 0)
             ?? 0;
 
-        if ($statusCd === '0') {
+        if ($statusCd !== '1') {
             return [
                 'ok' => false,
                 'status_cd' => $statusCd,
-                'message' => $data['status_desc'] ?? 'OTP verification failed.',
-                'error' => $data['status_desc'] ?? 'OTP verification failed.',
-                'error_code' => 'OTP_VERIFICATION_FAILED',
+                'message' => (string) ($data['status_desc'] ?? 'WhiteBooks did not confirm GST authentication.'),
+                'error' => (string) ($data['status_desc'] ?? 'WhiteBooks did not confirm GST authentication.'),
+                'error_code' => $statusCd === '0' ? 'OTP_VERIFICATION_FAILED' : 'AUTH_RESPONSE_UNMAPPED',
                 'data' => $data,
             ];
         }
@@ -452,6 +462,8 @@ class GstApiAuthService
             'ok' => true,
             'status_cd' => $statusCd,
             'status_desc' => $data['status_desc'] ?? '',
+            'auth_token' => (string) ($data['auth_token'] ?? $data['authToken'] ?? ''),
+            'sek' => (string) ($data['sek'] ?? ''),
             'expiry' => $expiry,
             'data' => $data,
         ];
@@ -610,7 +622,7 @@ class GstApiAuthService
         } catch (Throwable $e) {
             log_message(
                 'error',
-                'GST AUTH API TRANSPORT FAILURE: ' . $e->getMessage()
+                'GST AUTH API TRANSPORT FAILURE: ' . $this->maskUrl($e->getMessage())
             );
 
             return [
@@ -647,6 +659,10 @@ class GstApiAuthService
                 $ctx['client_secret'] ?? $this->config->clientSecret
             ),
         ];
+
+        if ($this->cookieHeaders !== []) {
+            $headers['Cookie'] = implode('; ', $this->cookieHeaders);
+        }
 
         $txn = trim((string) ($ctx['txn'] ?? ''));
 

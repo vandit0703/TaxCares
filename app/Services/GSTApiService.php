@@ -44,14 +44,50 @@ class GSTApiService
             ? $endpoint
             : $this->config->baseUrl() . '/' . ltrim($endpoint, '/');
 
+        if (array_key_exists('auth_valid', $ctx) && $ctx['auth_valid'] !== true) {
+            $errorCode = (string) ($ctx['context_error_code'] ?? 'GST_AUTH_REQUIRED');
+            $message = (string) ($ctx['context_error'] ?? 'GST authentication is missing or expired. Re-authenticate this party.');
+            log_message('warning', 'GST API request blocked by context validation: {diagnostic}', [
+                'diagnostic' => json_encode([
+                    'step' => $step,
+                    'method' => strtoupper($method),
+                    'endpoint' => $this->maskUrl($url),
+                    'party_id' => (int) ($ctx['party_id'] ?? 0),
+                    'gstin_masked' => $this->maskGstin((string) ($ctx['gstin'] ?? '')),
+                    'auth_valid' => false,
+                    'error_code' => $errorCode,
+                ], JSON_UNESCAPED_SLASHES),
+            ]);
+            $blocked = $this->formatResponse(401, false, $message, [], [$message]);
+            $blocked['error_code'] = $errorCode;
+
+            return $blocked;
+        }
+
         $headers = $this->buildHeaders($ctx);
 
-        log_message('error', 'PROCEED DEBUG: ' . json_encode([
-            'step' => $step,
-            'endpoint' => $this->maskUrl($url),
-            'whitebooks_new_api' => $ctx['whitebooks_new_api'] ?? false,
-            'header_keys' => array_keys($headers),
-        ]));
+        $clientId = (string) ($ctx['client_id'] ?? $this->config->clientId);
+        $maskedClientId = $clientId === ''
+            ? '[empty]'
+            : (strlen($clientId) <= 6
+                ? str_repeat('*', strlen($clientId))
+                : substr($clientId, 0, 3) . str_repeat('*', strlen($clientId) - 6) . substr($clientId, -3));
+        log_message('info', 'GST API request context: {diagnostic}', [
+            'diagnostic' => json_encode([
+                'step' => $step,
+                'method' => strtoupper($method),
+                'endpoint' => $this->maskUrl($url),
+                'party_id' => (int) ($ctx['party_id'] ?? 0),
+                'gstin_masked' => $this->maskGstin((string) ($ctx['gstin'] ?? '')),
+                'context_source' => (string) ($ctx['context_source'] ?? 'caller_context'),
+                'auth_valid' => $ctx['auth_valid'] ?? null,
+                'credential_source' => $this->config->clientCredentialSource,
+                'client_id_masked' => $maskedClientId,
+                'client_secret_present' => trim((string) ($ctx['client_secret'] ?? $this->config->clientSecret)) !== '',
+                'developer_email_present' => trim((string) ($ctx['email'] ?? '')) !== '',
+                'header_keys' => array_keys($headers),
+            ], JSON_UNESCAPED_SLASHES),
+        ]);
 
         $options = [
             'headers'     => $headers,

@@ -475,6 +475,14 @@ class Gstr1ManagedFilingService
         array $jsonBody
     ): array {
 
+        if (array_key_exists('auth_valid', $ctx) && $ctx['auth_valid'] !== true) {
+            return $this->failure(
+                401,
+                (string) ($ctx['context_error'] ?? 'GST authentication is missing or expired. Re-authenticate this party.'),
+                (string) ($ctx['context_error_code'] ?? 'GST_AUTH_REQUIRED')
+            );
+        }
+
         $headers = $this->buildHeaders($ctx);
 
         $options = [

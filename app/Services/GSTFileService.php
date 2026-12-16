@@ -39,6 +39,14 @@ class GSTFileService
      */
     public function fileReturn(array $ctx, string $signId, string $evcOtp, int $filingId = 0, array $payload = []): array
     {
+        if (array_key_exists('auth_valid', $ctx) && $ctx['auth_valid'] !== true) {
+            return $this->failure(
+                401,
+                (string) ($ctx['context_error'] ?? 'GST authentication is missing or expired. Re-authenticate this party.'),
+                (string) ($ctx['context_error_code'] ?? 'GST_AUTH_REQUIRED')
+            );
+        }
+
         /*
          * Extract email from context.
          */

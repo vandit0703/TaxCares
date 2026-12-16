@@ -3,9 +3,9 @@
 namespace App\Controllers\taxation\gst;
 
 use App\Controllers\BaseController;
-use App\Models\GstPartyAuthModel;
 use App\Models\GstPartyModel;
 use App\Services\GstNoticesService;
+use App\Services\GstRequestContextResolver;
 
 class GSTNoticesController extends BaseController
 {
@@ -72,39 +72,17 @@ class GSTNoticesController extends BaseController
             return $this->noticesJson(422, ['ok' => false, 'error' => 'The selected GST customer does not have a valid GSTIN.']);
         }
 
-        $auth = (new GstPartyAuthModel())->getLatestAuth($partyId);
-        $authPayload = json_decode((string) ($auth['raw_response'] ?? ''), true);
-        $authPayload = is_array($authPayload) ? $authPayload : [];
-        $authExpiry = strtotime((string) ($auth['expires_at'] ?? ''));
-        if (
-            ! is_array($auth)
-            || (string) ($authPayload['status_cd'] ?? '') !== '1'
-            || $authExpiry === false
-            || $authExpiry <= time()
-        ) {
+        $resolved = (new GstRequestContextResolver())->resolve($party, [], $userId);
+        if (! ($resolved['ok'] ?? false)) {
             return $this->noticesJson(401, [
                 'ok' => false,
-                'error' => 'GST authentication is missing or expired. Re-authenticate this customer and try again.',
-                'error_code' => 'GST_AUTH_REQUIRED',
+                'error' => (string) ($resolved['error'] ?? 'GST authentication is missing or expired.'),
+                'error_code' => (string) ($resolved['error_code'] ?? 'GST_AUTH_REQUIRED'),
             ]);
         }
 
-        $authSession = session()->get('gst_party_auth_' . $userId . '_' . $gstin);
-        $authSession = is_array($authSession) ? $authSession : [];
-        $email = trim((string) ($authPayload['email'] ?? $authSession['email'] ?? ''));
-        if ($email === '') {
-            $email = trim((string) config('GstApi')->email);
-        }
-
-        $config = config('GstApi');
-        $result = (new GstNoticesService($config))->fetch($gstin, $email, [
-            'gst_username' => (string) ($party['username'] ?? ''),
-            'state_cd' => (string) ($party['state_code'] ?? ''),
-            'ip_address' => (string) ($authPayload['ip_usr'] ?? $authSession['ip_address'] ?? ''),
-            'txn' => (string) ($authPayload['txn'] ?? $authSession['txn'] ?? ''),
-            'client_id' => $config->clientId,
-            'client_secret' => $config->clientSecret,
-        ]);
+        $context = $resolved['context'];
+        $result = (new GstNoticesService())->fetch($gstin, $context['email'], $context);
 
         return $this->noticesJson((int) $result['status_code'], $result + ['csrfHash' => csrf_hash()]);
     }

@@ -53,7 +53,7 @@ class GstPartyAuthModel extends Model
             'party_id' => $partyId,
             'token_len_after_decrypt' => strlen($record['auth_token'] ?? ''),
             'sek_len_after_decrypt' => strlen($record['sek'] ?? ''),
-            'ip_usr' => $record['ip_usr'],
+            'ip_present' => trim((string) $record['ip_usr']) !== '',
         ]));
 
         return $record;
@@ -81,23 +81,30 @@ class GstPartyAuthModel extends Model
             time() + ($expiryMinutes * 60)
         );
 
-        // New API does not use these, but keep DB columns for compatibility.
-        $plainToken = '';
-        $plainSek   = '';
+        $plainToken = trim((string) ($authData['auth_token'] ?? ''));
+        $plainSek = trim((string) ($authData['sek'] ?? ''));
 
         // Save API response for authentication status checking.
+        $authenticatedAt = trim((string) ($authData['authenticated_at'] ?? ''));
+        if ($authenticatedAt === '') {
+            $authenticatedAt = date('Y-m-d H:i:s');
+        }
         $auditData = [
             'status_cd'     => (string) ($authData['status_cd'] ?? ''),
             'status_desc'   => (string) ($authData['status_desc'] ?? ''),
 
             // Transaction ID created during OTP/authentication
-            'txn'           => (string) ($authData['txn'] ?? $txn),
+            'txn'           => trim((string) ($authData['txn'] ?? '')),
+            'gstin'         => strtoupper(trim((string) ($authData['gstin'] ?? ''))),
+            'username'      => trim((string) ($authData['username'] ?? '')),
+            'state_cd'      => trim((string) ($authData['state_cd'] ?? '')),
 
             'return_period' => (string) ($authData['return_period'] ?? ''),
             'expiry'        => $expiryMinutes,
+            'authenticated_at' => $authenticatedAt,
 
             // Same IP address used during OTP authentication
-            'ip_usr'        => (string) ($authData['ip_usr'] ?? $ip),
+            'ip_usr'        => trim((string) ($authData['ip_usr'] ?? $authData['ip_address'] ?? '')),
         ];
 
         $this->insert([
@@ -129,15 +136,15 @@ class GstPartyAuthModel extends Model
         // not auth_token / sek.
         $raw = json_decode((string) ($auth['raw_response'] ?? ''), true);
         $statusCd = (string) ($raw['status_cd'] ?? '');
+        $txn = trim((string) ($raw['txn'] ?? $auth['txn'] ?? ''));
+        $ipAddress = trim((string) ($raw['ip_usr'] ?? $auth['ip_usr'] ?? ''));
 
-        if ($statusCd !== '1') {
+        if ($statusCd !== '1' || $txn === '' || $ipAddress === '') {
             return false;
         }
 
-        if (
-            ! empty($auth['expires_at']) &&
-            strtotime($auth['expires_at']) <= time()
-        ) {
+        $expiresAt = strtotime((string) ($auth['expires_at'] ?? ''));
+        if ($expiresAt === false || $expiresAt <= time()) {
             return false;
         }
 
@@ -150,29 +157,30 @@ class GstPartyAuthModel extends Model
     }
 
     /**
-     * Build an auth-status array compatible with the existing view expectations.
-     * auth_token and sek arrive already decrypted from getLatestAuth().
+    * Build an auth-status array compatible with existing view expectations.
+    * Decrypted provider credentials are deliberately excluded from this DTO.
      */
     public function buildAuthStatus(array $party): array
     {
-        $authToken = '';
-        $sek = '';
-
+        $auth = $this->getLatestAuth((int) ($party['id'] ?? 0)) ?? [];
         $raw = json_decode((string) ($auth['raw_response'] ?? ''), true);
         $raw = is_array($raw) ? $raw : [];
 
         $statusCd = (string) ($raw['status_cd'] ?? '');
         $isAuthenticatedByApi = $statusCd === '1';
 
-        $expiresAt   = $auth['expires_at'] ?? null;
-        $expiresAtTs = $expiresAt !== null ? strtotime($expiresAt) : null;
-        $isExpired   = $expiresAtTs !== null && $expiresAtTs <= time();
+        $expiresAt = $auth['expires_at'] ?? null;
+        $parsedExpiresAt = $expiresAt !== null ? strtotime((string) $expiresAt) : false;
+        $expiresAtTs = $parsedExpiresAt === false ? null : $parsedExpiresAt;
+        $isExpired = $expiresAtTs === null || $expiresAtTs <= time();
 
         $returnPeriod = (string) ($auth['return_period'] ?? '');
+        $txn = trim((string) ($raw['txn'] ?? $auth['txn'] ?? ''));
+        $ipAddress = trim((string) ($raw['ip_usr'] ?? $auth['ip_usr'] ?? ''));
 
         // Merge auth fields back into party array for backward compatibility
-        $party['auth_token']    = $authToken;
-        $party['sek']           = $sek;
+        $party['auth_token']    = '';
+        $party['sek']           = '';
         $party['auth_expiry']   = $expiresAtTs;
         $party['return_period'] = $returnPeriod !== '' ? $returnPeriod : ($party['return_period'] ?? '');
 
@@ -197,16 +205,21 @@ class GstPartyAuthModel extends Model
 
         return [
             'party'               => $party,
-            'auth_token'          => $authToken,
-            'sek'                 => $sek,
+            'auth_token'          => '',
+            'sek'                 => '',
             'expires_at'          => $expiresAtTs,
             'expires_at_label'    => $expiresAtTs !== null ? date("d M Y, h:i A", $expiresAtTs) : 'Not provided by API',
             'return_period'       => $returnPeriod,
             'return_period_label' => $formattedReturnPeriod,
-            'is_authenticated'    => $isAuthenticatedByApi && ! $isExpired,
+            'is_authenticated'    => $isAuthenticatedByApi && ! $isExpired && $txn !== '' && $ipAddress !== '',
             'is_expired'          => $isExpired,
             'message'             => $this->buildAuthMessage($isExpired, $formattedReturnPeriod),
-            'ip_usr'              => $auth['ip_usr'] ?? '',
+            'ip_usr'              => $ipAddress,
+            'txn'                 => $txn,
+            'authenticated_at'    => (string) ($raw['authenticated_at'] ?? $auth['created_at'] ?? ''),
+            'gstin'               => (string) ($raw['gstin'] ?? $party['party_gstin'] ?? ''),
+            'username'            => (string) ($raw['username'] ?? $party['username'] ?? ''),
+            'state_cd'            => (string) ($raw['state_cd'] ?? $party['state_code'] ?? ''),
         ];
     }
 

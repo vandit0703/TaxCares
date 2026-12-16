@@ -4,8 +4,8 @@ namespace App\Controllers\taxation\gst;
 
 use App\Controllers\BaseController;
 use App\Models\GstFilingModel;
-use App\Models\GstPartyAuthModel;
 use App\Models\GstPartyModel;
+use App\Services\GstRequestContextResolver;
 use App\Services\GstReturnStatusService;
 
 class GSTReturnStatusController extends BaseController
@@ -42,29 +42,19 @@ class GSTReturnStatusController extends BaseController
             return $this->statusError(422, 'The selected GST customer does not have a valid GSTIN.');
         }
 
-        $auth = (new GstPartyAuthModel())->getLatestAuth($partyId);
-        $authPayload = json_decode((string) ($auth['raw_response'] ?? ''), true);
-        $authPayload = is_array($authPayload) ? $authPayload : [];
-        $expiresAt = strtotime((string) ($auth['expires_at'] ?? ''));
-        if (
-            ! is_array($auth)
-            || (string) ($authPayload['status_cd'] ?? '') !== '1'
-            || $expiresAt === false
-            || $expiresAt <= time()
-        ) {
-            return $this->statusError(401, 'GST authentication is missing or expired. Re-authenticate this customer and try again.');
+        $resolved = (new GstRequestContextResolver())->resolve($party, [], $userId);
+        if (! ($resolved['ok'] ?? false)) {
+            return $this->statusError(401, (string) ($resolved['error'] ?? 'GST authentication is missing or expired.'));
         }
-
-        $authSession = session()->get('gst_party_auth_' . $userId . '_' . $gstin);
-        $authSession = is_array($authSession) ? $authSession : [];
-        $email = trim((string) ($authPayload['email'] ?? $authSession['email'] ?? config('GstApi')->returnStatusEmail));
+        $context = $resolved['context'];
+        $email = (string) $context['email'];
         $authHeaders = [
-            'gst_username' => (string) ($party['username'] ?? ''),
-            'state_cd' => (string) ($party['state_code'] ?? ''),
-            'ip_address' => (string) ($authPayload['ip_usr'] ?? $authSession['ip_address'] ?? ''),
-            'txn' => (string) ($authPayload['txn'] ?? $authSession['txn'] ?? ''),
-            'client_id' => config('GstApi')->returnStatusClientId,
-            'client_secret' => config('GstApi')->returnStatusClientSecret,
+            'gst_username' => $context['gst_username'],
+            'state_cd' => $context['state_cd'],
+            'ip_address' => $context['ip_address'],
+            'txn' => $context['txn'],
+            'client_id' => $context['client_id'],
+            'client_secret' => $context['client_secret'],
         ];
 
         $filingModel = new GstFilingModel();

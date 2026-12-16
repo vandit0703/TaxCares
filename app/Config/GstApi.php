@@ -21,7 +21,10 @@ class GstApi extends BaseConfig
 	public string $customerId;
 	public string $clientId;
 	public string $clientSecret;
+	public string $clientCredentialSource;
+	public bool $clientCredentialsComplete;
 	public string $email;
+	public string $emailCredentialSource;
 	public string $appKey;
 
 	public string $otpEndpoint = 'authentication/otprequest';
@@ -82,9 +85,33 @@ class GstApi extends BaseConfig
 		$this->apiId = (string) env($prefix . 'API_ID', env('gstApi.apiId', ''));
 		$this->apiSecret = (string) env($prefix . 'API_SECRET', env('gstApi.apiSecret', ''));
 		$this->customerId = (string) env($prefix . 'CUSTOMER_ID', env('gstApi.customerId', ''));
-		$this->clientId = (string) env($prefix . 'CLIENT_ID', env('gstApi.clientId', ''));
-		$this->clientSecret = (string) env($prefix . 'CLIENT_SECRET', env('gstApi.clientSecret', ''));
-		$this->email = (string) env($prefix . 'EMAIL', env('gstApi.email', ''));
+		$modeClientIdKey = $prefix . 'CLIENT_ID';
+		$modeClientSecretKey = $prefix . 'CLIENT_SECRET';
+		$modeClientId = env($modeClientIdKey, null);
+		$modeClientSecret = env($modeClientSecretKey, null);
+		if ($modeClientId !== null || $modeClientSecret !== null) {
+			$this->clientId = trim((string) ($modeClientId ?? ''));
+			$this->clientSecret = trim((string) ($modeClientSecret ?? ''));
+			$this->clientCredentialSource = $modeClientIdKey . ' + ' . $modeClientSecretKey;
+		} else {
+			$legacyClientId = env('gstApi.clientId', null);
+			$legacyClientSecret = env('gstApi.clientSecret', null);
+			$this->clientId = trim((string) ($legacyClientId ?? ''));
+			$this->clientSecret = trim((string) ($legacyClientSecret ?? ''));
+			$this->clientCredentialSource = ($legacyClientId !== null || $legacyClientSecret !== null)
+				? 'gstApi.clientId + gstApi.clientSecret'
+				: 'unset';
+		}
+		$this->clientCredentialsComplete = $this->clientId !== '' && $this->clientSecret !== '';
+		$modeEmail = env($prefix . 'EMAIL', null);
+		if ($modeEmail !== null) {
+			$this->email = trim((string) $modeEmail);
+			$this->emailCredentialSource = $prefix . 'EMAIL';
+		} else {
+			$legacyEmail = env('gstApi.email', null);
+			$this->email = trim((string) ($legacyEmail ?? ''));
+			$this->emailCredentialSource = $legacyEmail !== null ? 'gstApi.email' : 'unset';
+		}
 		$this->appKey = (string) env($prefix . 'APP_KEY', env('gstApi.appKey', ''));
 
 		$defaultSaveEndpoint = $this->useSandbox

@@ -20,6 +20,14 @@ class GstNoticesService
         $gstin = strtoupper(trim($gstin));
         $email = trim($email);
 
+        if (array_key_exists('auth_valid', $authHeaders) && $authHeaders['auth_valid'] !== true) {
+            return $this->failure(
+                401,
+                (string) ($authHeaders['context_error'] ?? 'GST authentication is missing or expired. Re-authenticate this party.'),
+                (string) ($authHeaders['context_error_code'] ?? 'GST_AUTH_REQUIRED')
+            );
+        }
+
         if (! preg_match('/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/D', $gstin)) {
             $this->logPreflightFailure('INVALID_GSTIN', $gstin !== '', $email !== '', []);
             return $this->failure(422, 'A valid GSTIN is required.', 'INVALID_GSTIN');
