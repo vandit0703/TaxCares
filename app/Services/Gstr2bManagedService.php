@@ -9,128 +9,85 @@ use Throwable;
 class Gstr2bManagedService
 {
     private GstApi $config;
+    private GSTApiService $api;
 
     public function __construct(?GstApi $config = null)
     {
         $this->config = $config ?? config('GstApi');
+        $this->api = new GSTApiService($this->config);
     }
 
     public function fetchReturn(array $ctx, ?int $fileNum = null): array
     {
         $gstin = strtoupper(trim((string) ($ctx['gstin'] ?? '')));
         $returnPeriod = trim((string) ($ctx['ret_period'] ?? ''));
+        $email = trim((string) ($ctx['email'] ?? ''));
 
-        if ($gstin === '' || $returnPeriod === '') {
+        if ($gstin === '' || $returnPeriod === '' || $email === '') {
             return [
                 'ok' => false,
                 'status_code' => 0,
                 'data' => [],
                 'dataset' => $this->emptyDataset($returnPeriod),
                 'raw' => '',
-                'error' => 'GSTIN and return period are required for GSTR-2B fetch.',
+                'error' => 'GSTIN, return period, and email are required for GSTR-2B fetch.',
                 'error_code' => 'VALIDATION',
             ];
         }
 
-        $endpoint = trim($this->config->gstr2bEndpoint);
+        $endpoint = trim((string) ($this->config->gstr2bEndpoint ?? ''));
         if ($endpoint === '') {
-            return [
-                'ok' => false,
-                'status_code' => 0,
-                'data' => [],
-                'dataset' => $this->emptyDataset($returnPeriod),
-                'raw' => '',
-                'error' => 'GSTR-2B endpoint is not configured.',
-                'error_code' => 'CONFIG',
-            ];
+            $endpoint = rtrim($this->config->baseUrl(), '/') . '/gstr2b/all';
         }
 
         $query = http_build_query([
-            'action' => 'GET2B',
-            'rtnprd' => $returnPeriod,
-            'gstin' => $gstin,
-            'file_num' => max(1, (int) ($fileNum ?? $this->config->gstr2bFileNum)),
+            'gstin'   => $gstin,
+            'rtnprd'  => $returnPeriod,
+            'email'   => $email,
+            'filenum' => $fileNum !== null
+                ? (string) $fileNum
+                : '',
         ]);
 
-        $url = preg_match('#^https?://#i', $endpoint)
-            ? $endpoint
-            : $this->config->baseUrl() . '/' . ltrim($endpoint, '/');
-        $url .= str_contains($url, '?') ? '&' . $query : '?' . $query;
+        $url = $endpoint . '?' . $query;
 
-        try {
-            $client = Services::curlrequest();
-            $response = $client->request('GET', $url, [
-                'headers' => $this->buildHeaders($ctx),
-                'http_errors' => false,
-                'verify' => $this->config->verifySSL,
-                'timeout' => $this->config->timeout,
-            ]);
+        $apiResponse = $this->api->executeRequest('GET', $url, $ctx, null, 'FETCH_GSTR2B');
 
-            $statusCode = $response->getStatusCode();
-            $raw = $response->getBody();
-            $data = json_decode($raw, true);
-            if (! is_array($data)) {
-                $data = [];
-            }
+        $statusCode = (int) ($apiResponse['status'] ?? 0);
+        $data = is_array($apiResponse['data'] ?? null) ? $apiResponse['data'] : [];
+        $raw = '';
+        if (is_string($apiResponse['raw'] ?? null) && $apiResponse['raw'] !== '') {
+            $raw = $apiResponse['raw'];
+        } elseif ($data !== []) {
+            $raw = json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '';
+        }
 
-            $statusCd = (string) ($data['status_cd'] ?? '');
-            $ok = ($statusCode >= 200 && $statusCode < 300) && ($statusCd === '' || $statusCd === '1');
-            $dataset = $this->normalizeDataset($data, $returnPeriod);
+        $statusCd = (string) ($data['status_cd'] ?? '');
+        $dataset = $this->normalizeDataset($data, $returnPeriod);
+        $ok = ($apiResponse['success'] ?? false) && ($statusCode >= 200 && $statusCode < 300) && ($statusCd === '' || $statusCd === '1');
 
-            if ($ok) {
-                return [
-                    'ok' => true,
-                    'status_code' => $statusCode,
-                    'data' => $data,
-                    'dataset' => $dataset,
-                    'raw' => $raw,
-                ];
-            }
-
-            $errorMessage = $this->extractErrorMessage($data, 'GSTCafe managed GSTR-2B request failed.');
-            $errorCode = (string) ($data['error']['error_cd'] ?? '');
-
-            log_message(
-                'error',
-                'GST managed GSTR-2B API [{url}] => HTTP {status}, status_cd={statusCd}, error_cd={errorCd}, error={error}',
-                [
-                    'url'      => $url,
-                    'status'   => $statusCode,
-                    'statusCd' => $statusCd,
-                    'errorCd'  => $errorCode,
-                    'error'    => $errorMessage,
-                ]
-            );
-
+        if ($ok) {
             return [
-                'ok' => false,
+                'ok' => true,
                 'status_code' => $statusCode,
                 'data' => $data,
                 'dataset' => $dataset,
                 'raw' => $raw,
-                'error' => $errorMessage,
-                'error_code' => $errorCode,
-            ];
-        } catch (Throwable $e) {
-            log_message(
-                'error',
-                'GST managed GSTR-2B API [{url}] transport failure: {message}',
-                [
-                    'url' => $url,
-                    'message' => $e->getMessage(),
-                ]
-            );
-
-            return [
-                'ok' => false,
-                'status_code' => 0,
-                'data' => [],
-                'dataset' => $this->emptyDataset($returnPeriod),
-                'raw' => '',
-                'error' => 'Unable to connect to GSTCafe managed GSTR-2B API: ' . $e->getMessage(),
-                'error_code' => 'NETWORK',
             ];
         }
+
+        $errorMessage = $this->extractErrorMessage($data, 'WhiteBooks GSTR-2B request failed.');
+        $errorCode = (string) ($apiResponse['error_code'] ?? ($data['error']['error_cd'] ?? ''));
+
+        return [
+            'ok' => false,
+            'status_code' => $statusCode,
+            'data' => $data,
+            'dataset' => $this->emptyDataset($returnPeriod),
+            'raw' => $raw,
+            'error' => $errorMessage,
+            'error_code' => $errorCode,
+        ];
     }
 
     private function normalizeDataset(array $data, string $returnPeriod): array
@@ -264,7 +221,8 @@ class Gstr2bManagedService
 
             foreach ($notes as $note) {
                 $taxes = $this->extractTaxTotals($note);
-                $noteType = $this->mapNoteType($this->findFirstStringByKeys($note, ['ntty', 'note_type', 'type']));
+                $rawNoteType = $this->findFirstStringByKeys($note, ['ntty', 'note_type', 'type', 'nt_type', 'typ', 'doc_type']);
+                $noteType = $this->mapNoteType($rawNoteType);
                 $mappedStatus = $this->mapAvailabilityStatus($note);
                 $status = $noteType === 'Credit' && $mappedStatus['status'] === 'Eligible' ? 'Action' : $mappedStatus['status'];
                 $filingDate = $this->normalizeDate($this->findFirstStringByKeys($note, ['filing_date', 'cfs', 'fp']));
@@ -281,6 +239,8 @@ class Gstr2bManagedService
                     'sgst' => $taxes['sgst'],
                     'igst' => $taxes['igst'],
                     'cess' => $taxes['cess'],
+                    'invoice_type' => $this->findFirstStringByKeys($note, ['inv_typ', 'invoice_type']) ?: 'Regular',
+                    'place_of_supply' => $this->findFirstStringByKeys($note, ['pos', 'place_of_supply', 'pos_cd']),
                     'reverse_charge' => $this->mapYesNo($this->findFirstStringByKeys($note, ['rchrg', 'reverse_charge', 'rcm', 'rc'])),
                     'itc_availability' => $noteType === 'Credit' ? 'Reversal' : $mappedStatus['itc_availability'],
                     'itc_impact' => $noteType === 'Credit' ? 'Reverse ITC' : 'Additional ITC',
@@ -845,7 +805,15 @@ class Gstr2bManagedService
     {
         $value = strtoupper(trim($value));
 
-        return in_array($value, ['C', 'CR', 'CREDIT'], true) ? 'Credit' : 'Debit';
+        if (in_array($value, ['C', 'CR', 'CREDIT', 'CREDIT NOTE', 'NOTE CREDIT'], true)) {
+            return 'Credit';
+        }
+
+        if (in_array($value, ['D', 'DR', 'DEBIT', 'DEBIT NOTE', 'NOTE DEBIT'], true)) {
+            return 'Debit';
+        }
+
+        return $value !== '' ? 'Debit' : 'Debit';
     }
 
     private function countWhere(array $rows, string $key, array $expected): int

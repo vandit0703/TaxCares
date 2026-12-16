@@ -8,6 +8,8 @@ class GstDashboardPresenter
     {
         $b2b = $this->normalizeRows($dataset['b2b'] ?? []);
         $cdnr = $this->normalizeRows($dataset['cdnr'] ?? []);
+        $creditNotes = $this->normalizeRows($dataset['credit_notes'] ?? []);
+        $debitNotes = $this->normalizeRows($dataset['debit_notes'] ?? []);
         $imports = $this->normalizeRows($dataset['imports'] ?? []);
         $summary = is_array($dataset['summary'] ?? null) ? $dataset['summary'] : [];
 
@@ -17,22 +19,24 @@ class GstDashboardPresenter
 
         return [
             'summary' => $summary,
-            'hasData' => $b2b !== [] || $cdnr !== [] || $imports !== [],
+            'hasData' => $b2b !== [] || $cdnr !== [] || $creditNotes !== [] || $debitNotes !== [] || $imports !== [],
             'summaryCards' => [
-                ['label' => 'Total invoices', 'value' => count($b2b), 'tone' => 'blue', 'icon' => 'bi-receipt'],
-                ['label' => 'Taxable amount', 'value' => $this->sum($b2b, 'taxable_value') + $this->sum($cdnr, 'taxable_value') + $this->sum($imports, 'taxable_value'), 'tone' => 'teal', 'icon' => 'bi-cash-stack', 'format' => 'money'],
-                ['label' => 'Total CGST', 'value' => $this->sum($b2b, 'cgst') + $this->sum($cdnr, 'cgst'), 'tone' => 'indigo', 'icon' => 'bi-bank', 'format' => 'money'],
-                ['label' => 'Total SGST', 'value' => $this->sum($b2b, 'sgst') + $this->sum($cdnr, 'sgst'), 'tone' => 'violet', 'icon' => 'bi-buildings', 'format' => 'money'],
-                ['label' => 'Total IGST', 'value' => $this->sum($b2b, 'igst') + $this->sum($cdnr, 'igst') + $this->sum($imports, 'igst'), 'tone' => 'amber', 'icon' => 'bi-globe2', 'format' => 'money'],
-                ['label' => 'Total suppliers', 'value' => count($supplierOverview), 'tone' => 'slate', 'icon' => 'bi-people'],
-                ['label' => 'Credit notes', 'value' => $this->countWhere($cdnr, 'note_type', 'Credit'), 'tone' => 'rose', 'icon' => 'bi-journal-arrow-down'],
-                ['label' => 'Debit notes', 'value' => $this->countWhere($cdnr, 'note_type', 'Debit'), 'tone' => 'green', 'icon' => 'bi-journal-arrow-up'],
+                ['label' => 'Total invoices', 'value' => $summary['total_invoices'] ?? count($b2b), 'tone' => 'blue', 'icon' => 'bi-receipt'],
+                ['label' => 'Taxable amount', 'value' => $summary['total_taxable_amount'] ?? ($this->sum($b2b, 'taxable_value') + $this->sum($cdnr, 'taxable_value') + $this->sum($imports, 'taxable_value')), 'tone' => 'teal', 'icon' => 'bi-cash-stack', 'format' => 'money'],
+                ['label' => 'Total CGST', 'value' => $summary['total_cgst'] ?? ($this->sum($b2b, 'cgst') + $this->sum($cdnr, 'cgst')), 'tone' => 'indigo', 'icon' => 'bi-bank', 'format' => 'money'],
+                ['label' => 'Total SGST', 'value' => $summary['total_sgst'] ?? ($this->sum($b2b, 'sgst') + $this->sum($cdnr, 'sgst')), 'tone' => 'violet', 'icon' => 'bi-buildings', 'format' => 'money'],
+                ['label' => 'Total IGST', 'value' => $summary['total_igst'] ?? ($this->sum($b2b, 'igst') + $this->sum($cdnr, 'igst') + $this->sum($imports, 'igst')), 'tone' => 'amber', 'icon' => 'bi-globe2', 'format' => 'money'],
+                ['label' => 'Total suppliers', 'value' => $summary['total_suppliers'] ?? count($supplierOverview), 'tone' => 'slate', 'icon' => 'bi-people'],
+                ['label' => 'Credit notes', 'value' => $summary['credit_notes_count'] ?? count($creditNotes), 'tone' => 'rose', 'icon' => 'bi-journal-arrow-down'],
+                ['label' => 'Debit notes', 'value' => $summary['debit_notes_count'] ?? count($debitNotes), 'tone' => 'green', 'icon' => 'bi-journal-arrow-up'],
             ],
             'supplierOverview' => $supplierOverview,
             'supplierDistribution' => $supplierDistribution,
             'monthlyTrend' => $monthlyTrend,
             'sectionStats' => [
                 'b2b' => ['count' => count($b2b), 'amount' => $this->sum($b2b, 'taxable_value')],
+                'credit-notes' => ['count' => count($creditNotes), 'amount' => $this->sum($creditNotes, 'taxable_value')],
+                'debit-notes' => ['count' => count($debitNotes), 'amount' => $this->sum($debitNotes, 'taxable_value')],
                 'cdnr' => ['count' => count($cdnr), 'amount' => $this->sum($cdnr, 'taxable_value')],
                 'imports' => ['count' => count($imports), 'amount' => $this->sum($imports, 'taxable_value')],
             ],
@@ -49,6 +53,12 @@ class GstDashboardPresenter
                 'supplier_gstin', 'supplier_name', 'invoice_no', 'invoice_date', 'invoice_value', 'taxable_value', 'cgst', 'sgst', 'igst', 'cess', 'invoice_type', 'itc_availability', 'status', 'filing_date'
             ]),
             'cdnr' => $this->normalizeStatementRows($dataset['cdnr'] ?? [], [
+                'note_no', 'note_type', 'supplier_name', 'supplier_gstin', 'note_date', 'taxable_value', 'cgst', 'sgst', 'igst', 'cess', 'status', 'itc_impact'
+            ]),
+            'credit-notes' => $this->normalizeStatementRows($dataset['credit_notes'] ?? [], [
+                'note_no', 'note_type', 'supplier_name', 'supplier_gstin', 'note_date', 'taxable_value', 'cgst', 'sgst', 'igst', 'cess', 'status', 'itc_impact'
+            ]),
+            'debit-notes' => $this->normalizeStatementRows($dataset['debit_notes'] ?? [], [
                 'note_no', 'note_type', 'supplier_name', 'supplier_gstin', 'note_date', 'taxable_value', 'cgst', 'sgst', 'igst', 'cess', 'status', 'itc_impact'
             ]),
             'imports' => $this->normalizeStatementRows($dataset['imports'] ?? [], [

@@ -23,7 +23,10 @@ class GstPublicSearch extends BaseConfig
 		$this->apiId = (string) env('gstPublicSearch.apiId', '');
 		$this->apiSecret = (string) env('gstPublicSearch.apiSecret', '');
 		$this->environmentType = (string) env('gstPublicSearch.environmentType', 'sandbox');
-		$this->verifySSL = filter_var(env('gstPublicSearch.verifySSL', true), FILTER_VALIDATE_BOOL);
+		$this->verifySSL = filter_var(
+			env('gstPublicSearch.verifySSL', env('GST_VERIFY_SSL', false)),
+			FILTER_VALIDATE_BOOL
+		);
 		$this->timeout = (int) env('gstPublicSearch.timeout', 30);
 	}
 

@@ -9,11 +9,13 @@ use Throwable;
 class Gstr3bManagedService
 {
     private GstApi $config;
+    private GstLedgerBalanceService $ledgerBalanceService;
 
-    public function __construct(?GstApi $config = null)
+    public function __construct(?GstApi $config = null, ?GstLedgerBalanceService $ledgerBalanceService = null)
     {
         helper('gst_ui');
         $this->config = $config ?? config('GstApi');
+        $this->ledgerBalanceService = $ledgerBalanceService ?? new GstLedgerBalanceService($this->config);
     }
 
     public function fetchReturn(array $ctx): array
@@ -33,15 +35,16 @@ class Gstr3bManagedService
             ];
         }
 
-        $retsum = $this->callManagedApi('GET', trim((string) $this->config->gstr3bRetsumEndpoint), $ctx, [
-            '{RETPERIOD}' => $returnPeriod,
-            '{GSTIN}' => $gstin,
-        ], 'GSTR-3B RETSUM');
+        $autoliab = $this->fetchAutoLiability($ctx);
 
-        $autoliab = $this->callManagedApi('GET', trim((string) $this->config->gstr3bAutoLiabilityEndpoint), $ctx, [
-            '{RETPERIOD}' => $returnPeriod,
-            '{GSTIN}' => $gstin,
-        ], 'GSTR-3B AUTOLIAB');
+        /*
+         * RETSUM is a WhiteBooks endpoint.  Do not send it through the legacy
+         * managed-client path: that path neither appends WhiteBooks' gstin,
+         * retperiod and email query parameters nor sends the WhiteBooks auth
+         * headers.  fetchReturnSummary() is the existing working WhiteBooks
+         * implementation used by the filing workflow.
+         */
+        $retsum = $this->fetchReturnSummary($ctx);
 
         $ledger = $this->fetchLedgerBalances($ctx);
 
@@ -49,16 +52,29 @@ class Gstr3bManagedService
             is_array($retsum['data'] ?? null) ? $retsum['data'] : [],
             is_array($autoliab['data'] ?? null) ? $autoliab['data'] : []
         );
-        if (is_array($ledger['data'] ?? null) && $ledger['data'] !== []) {
-            $rawData['_ledger_balance'] = $ledger['data'];
+        $ledgerData = is_array($ledger['data'] ?? null) ? $ledger['data'] : [];
+        if (($ledger['cash_ok'] ?? false) || ($ledger['itc_ok'] ?? false)) {
+            $rawData['_ledger_balance'] = $ledgerData;
         }
 
         $dataset = $this->buildDashboardDataset($rawData, $returnPeriod, $gstin, [
             'retsum_ok' => (bool) ($retsum['ok'] ?? false),
             'autoliab_ok' => (bool) ($autoliab['ok'] ?? false),
         ]);
-        $dataset = $this->applyLedgerBalancesToDataset($dataset, is_array($ledger['data'] ?? null) ? $ledger['data'] : []);
+        $dataset = $this->applyLedgerBalancesToDataset($dataset, $ledgerData);
         $dataset = $this->refreshDatasetFromTables($dataset);
+
+        // Key-only diagnostics make a response-shape mismatch visible without
+        // writing taxpayer values or the raw WhiteBooks response to the log.
+        log_message('info', 'GSTR-3B dashboard payload flow: ret_sum_ok={retsumOk}, autoliab_ok={autoliabOk}, ret_sum_keys={retsumKeys}, merged_keys={mergedKeys}, structured={structured}, has_data={hasData}, section_rows={sectionRows}', [
+            'retsumOk' => (bool) ($retsum['ok'] ?? false) ? '1' : '0',
+            'autoliabOk' => (bool) ($autoliab['ok'] ?? false) ? '1' : '0',
+            'retsumKeys' => json_encode(array_keys(is_array($retsum['data'] ?? null) ? $retsum['data'] : [])),
+            'mergedKeys' => json_encode(array_keys($rawData)),
+            'structured' => $this->extractStructuredPayload($rawData) !== [] ? '1' : '0',
+            'hasData' => (bool) ($dataset['has_data'] ?? false) ? '1' : '0',
+            'sectionRows' => $this->datasetSectionRowCount($dataset),
+        ]);
 
         $ok = (bool) ($retsum['ok'] ?? false) || (bool) ($autoliab['ok'] ?? false);
         $primaryError = (string) ($retsum['error'] ?? $autoliab['error'] ?? 'Unable to fetch GSTR-3B from GSTCafe.');
@@ -104,14 +120,7 @@ class Gstr3bManagedService
             ];
         }
 
-        return $this->requestConfiguredEndpoint(
-            'PUT',
-            trim((string) $this->config->saveGstr3bEndpoint),
-            $ctx,
-            $payload,
-            'Save GSTR-3B endpoint is not configured.',
-            'GSTR-3B SAVE'
-        );
+        return $this->prepareFiling($ctx, $payload);
     }
 
     public function buildDatasetFromPayload(array $payload, string $returnPeriod, string $gstin, array $flags = []): array
@@ -129,7 +138,7 @@ class Gstr3bManagedService
         );
     }
 
-    public function buildSavePayloadFromDataset(array $dataset, string $gstin, string $returnPeriod): array
+    public function buildSavePayloadFromDataset(array $dataset, string $gstin, string $returnPeriod, array $providerSnapshot = []): array
     {
         $tablesById = [];
         foreach ((array) ($dataset['sections'] ?? []) as $section) {
@@ -163,16 +172,17 @@ class Gstr3bManagedService
             'RUL' => ['As per rules 42 & 43 of CGST Rules and section 17(5)', 'As per Rules'],
             'OTH' => ['Others'],
         ]);
+        $structuredProviderData = $this->extractStructuredPayload($providerSnapshot);
 
-        return [
+        $payload = [
             'gstin' => $gstin,
             'ret_period' => $returnPeriod,
             'sup_details' => [
                 'osup_det' => $this->taxRowByNatureAliases($table31Rows, ['Outward taxable supplies (other than zero rated, nil rated and exempted)', 'Outward taxable supplies']),
-                'osup_zero' => $this->taxRowByNatureAliases($table31Rows, ['Outward taxable supplies (zero rated)', 'Zero rated supplies']),
-                'osup_nil_exmp' => $this->taxRowByNatureAliases($table31Rows, ['Other outward supplies (nil rated, exempted)', 'Nil/exempt supplies']),
+                'osup_zero' => $this->taxRowByNatureAliases($table31Rows, ['Outward taxable supplies (zero rated)', 'Zero rated supplies'], ['txval', 'iamt', 'csamt']),
+                'osup_nil_exmp' => $this->taxRowByNatureAliases($table31Rows, ['Other outward supplies (nil rated, exempted)', 'Nil/exempt supplies'], ['txval']),
                 'isup_rev' => $this->taxRowByNatureAliases($table31Rows, ['Inward supplies liable to reverse charge', 'Reverse charge supplies']),
-                'osup_nongst' => $this->taxRowByNatureAliases($table31Rows, ['Non-GST outward supplies']),
+                'osup_nongst' => $this->taxRowByNatureAliases($table31Rows, ['Non-GST outward supplies'], ['txval']),
             ],
             'inter_sup' => [
                 'unreg_details' => $this->interSupRowsByRecipient($table32Rows, 'Unregistered'),
@@ -186,20 +196,23 @@ class Gstr3bManagedService
                 'itc_inelg' => $this->itcRowsForTypes($table4dRows, ['As per section 17(5)' => 'RUL', 'Others' => 'OTH']),
             ],
             'inward_sup' => [
-                'isup_details' => [
+                'isup_details' => $table5Rows === [] ? [] : [
                     $this->inwardSupplyRow($table5Rows, 'From a supplier under composition scheme, exempt and nil rated supply', 'GST'),
                     $this->inwardSupplyRow($table5Rows, 'Non-GST supply', 'NONGST'),
                 ],
             ],
-            'intr_ltfee' => [
+            'intr_ltfee' => $tableInterestRows === [] ? [] : [
                 'intr_details' => $this->interestRowsToTaxTotals($tableInterestRows, 'interest_amount'),
                 'ltfee_details' => $this->interestRowsToTaxTotals($tableInterestRows, 'late_fee_amount'),
             ],
-            'eco_dtls' => [
-                'eco_sup' => ['txval' => 0.0, 'iamt' => 0.0, 'camt' => 0.0, 'samt' => 0.0, 'csamt' => 0.0],
-                'eco_reg_sup' => ['txval' => 0.0, 'iamt' => 0.0, 'camt' => 0.0, 'samt' => 0.0, 'csamt' => 0.0],
-            ],
         ];
+
+        $ecoDetails = $this->buildSaveEcoDetailsFromStructured($structuredProviderData['eco_dtls'] ?? []);
+        if ($ecoDetails !== []) {
+            $payload['eco_dtls'] = $ecoDetails;
+        }
+
+        return $payload;
     }
 
     public function savePreparedPayload(array $ctx, array $payload): array
@@ -229,36 +242,2200 @@ class Gstr3bManagedService
             ];
         }
 
-        return $this->requestConfiguredEndpoint(
-            'PUT',
-            trim((string) $this->config->saveGstr3bEndpoint),
+        $email = trim((string) ($ctx['email'] ?? $this->config->email));
+        if ($email === '') {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'GSTR-3B RETSAVE email is missing.',
+                'error_code' => 'INVALID_CONTEXT',
+            ];
+        }
+
+        $gstUsername = trim((string) ($ctx['gst_username'] ?? $ctx['username'] ?? ''));
+        $stateCode = trim((string) ($ctx['state_cd'] ?? ''));
+        $ipAddress = trim((string) ($ctx['ip_address'] ?? ''));
+        $txn = trim((string) ($ctx['txn'] ?? ''));
+        $clientId = trim((string) ($ctx['client_id'] ?? $this->config->clientId));
+        $clientSecret = trim((string) ($ctx['client_secret'] ?? $this->config->clientSecret));
+        $missingHeaders = [];
+        foreach ([
+            'gst_username' => $gstUsername,
+            'state_cd' => $stateCode,
+            'ip_address' => $ipAddress,
+            'txn' => $txn,
+            'client_id' => $clientId,
+            'client_secret' => $clientSecret,
+        ] as $name => $value) {
+            if ($value === '') {
+                $missingHeaders[] = $name;
+            }
+        }
+        if ($missingHeaders !== []) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => ['missing_headers' => $missingHeaders],
+                'raw' => '',
+                'error' => 'GSTR-3B RETSAVE requires populated headers: ' . implode(', ', $missingHeaders) . '.',
+                'error_code' => 'INVALID_CONTEXT',
+            ];
+        }
+
+        if (preg_match('/^[0-9]{2}[A-Z0-9]{13}$/D', $gstin) !== 1) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'GSTR-3B RETSAVE GSTIN must be a 15-character GSTIN.',
+                'error_code' => 'INVALID_GSTIN',
+            ];
+        }
+        if (preg_match('/^(0[1-9]|1[0-2])[0-9]{4}$/D', $returnPeriod) !== 1) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'GSTR-3B RETSAVE return period must use MMYYYY format.',
+                'error_code' => 'INVALID_RETURN_PERIOD',
+            ];
+        }
+        if (! hash_equals(substr($gstin, 0, 2), $stateCode)) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'GSTR-3B RETSAVE state code does not match the GSTIN prefix.',
+                'error_code' => 'GSTIN_STATE_MISMATCH',
+            ];
+        }
+        if (! filter_var($ipAddress, FILTER_VALIDATE_IP)) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'GSTR-3B RETSAVE requires a valid IP address.',
+                'error_code' => 'INVALID_CONTEXT',
+            ];
+        }
+        if (strtoupper(trim((string) ($payload['gstin'] ?? ''))) !== $gstin
+            || trim((string) ($payload['ret_period'] ?? '')) !== $returnPeriod) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'GSTR-3B RETSAVE payload GSTIN and return period must match the request headers.',
+                'error_code' => 'REQUEST_CONTEXT_MISMATCH',
+            ];
+        }
+
+        $endpoint = trim((string) $this->config->saveGstr3bEndpoint) . '?'
+            . http_build_query(['email' => $email]);
+
+        return $this->requestRetSave($endpoint, $ctx, $payload);
+    }
+
+    public function prepareFiling(array $ctx, array $payload): array
+    {
+        $autoLiability = $this->fetchAutoLiability($ctx);
+        if (! ($autoLiability['ok'] ?? false)) {
+            return $this->flowFailure('AUTOLIAB', $autoLiability);
+        }
+
+        [$payload, $missingPayloadFields] = $this->mergeAutoLiabilityIntoSavePayload(
+            $payload,
+            is_array($autoLiability['data'] ?? null) ? $autoLiability['data'] : [],
+            $ctx
+        );
+        if ($missingPayloadFields !== []) {
+            $error = 'AUTOLIAB succeeded, but RETSAVE data is incomplete: ' . implode(', ', $missingPayloadFields);
+
+            return $this->flowFailure('RETSAVE', [
+                'error' => $error,
+                'error_code' => 'RETSAVE_DATA_MISSING',
+                'status_code' => 422,
+                'data' => [
+                    'missing_fields' => $missingPayloadFields,
+                    'autoliab' => $autoLiability['data'] ?? [],
+                ],
+            ]);
+        }
+
+        $saved = $this->savePreparedPayload($ctx, $payload);
+        if (! ($saved['ok'] ?? false)) {
+            return $this->flowFailure('RETSAVE', $saved);
+        }
+
+        $reference = $this->extractFirstValue($saved['data'] ?? [], ['reference', 'reference_id', 'ref_id', 'refid']);
+        if ($reference === '') {
+            return $this->flowFailure('RETSAVE', [
+                'error' => 'GSTR-3B RETSAVE did not return a provider reference.',
+                'error_code' => 'MISSING_REFERENCE',
+                'status_code' => $saved['status_code'] ?? 502,
+            ]);
+        }
+
+        $status = $this->checkReturnStatus($ctx, $reference);
+        if (! ($status['ok'] ?? false)) {
+            return $this->flowFailure('RETSTATUS', $status);
+        }
+
+        $initialRetsum = $this->fetchReturnSummary($ctx);
+        if (! ($initialRetsum['ok'] ?? false)) {
+            return $this->flowFailure('RETSUM', $initialRetsum);
+        }
+
+        return [
+            'ok' => true,
+            'status_code' => 200,
+            'data' => [
+                'reference' => $reference,
+                'autoliability' => $autoLiability['data'] ?? [],
+                'retsave_payload' => $payload,
+                'first_retsum' => $initialRetsum['data'] ?? [],
+                'first_retsum_raw' => $initialRetsum['raw'] ?? '',
+                'initial_retsum' => $initialRetsum['data'] ?? [],
+                'initial_retsum_raw' => $initialRetsum['raw'] ?? '',
+                'offset_payload' => [],
+            ],
+            'raw' => implode("\n", array_filter([
+                $saved['raw'] ?? '', $status['raw'] ?? '', $initialRetsum['raw'] ?? '',
+            ])),
+        ];
+    }
+
+    private function mergeAutoLiabilityIntoSavePayload(array $payload, array $autoLiability, array $ctx): array
+    {
+        $auto = $autoLiability['r3bautopop']['liabitc']
+            ?? $autoLiability['data']['r3bautopop']['liabitc']
+            ?? $autoLiability['liabitc']
+            ?? [];
+        if (! is_array($auto) || $auto === []) {
+            return [$payload, ['r3bautopop.liabitc']];
+        }
+
+        $payload = is_array($payload) ? $payload : [];
+        $payload['gstin'] = strtoupper(trim((string) ($ctx['gstin'] ?? '')));
+        $payload['ret_period'] = trim((string) ($ctx['ret_period'] ?? ''));
+
+        $supDetails = (array) ($auto['sup_details'] ?? []);
+        $existingSupDetails = (array) ($payload['sup_details'] ?? []);
+        $payload['sup_details'] = [
+            'osup_det' => $this->autoSubtotal($supDetails['osup_3_1a'] ?? [], (array) ($existingSupDetails['osup_det'] ?? [])),
+            'osup_zero' => $this->autoSubtotal($supDetails['osup_3_1b'] ?? [], (array) ($existingSupDetails['osup_zero'] ?? []), ['txval', 'iamt', 'csamt']),
+            'osup_nil_exmp' => $this->autoSubtotal($supDetails['osup_3_1c'] ?? [], (array) ($existingSupDetails['osup_nil_exmp'] ?? []), ['txval']),
+            'isup_rev' => $this->autoSubtotal($supDetails['isup_3_1d'] ?? [], (array) ($existingSupDetails['isup_rev'] ?? [])),
+            'osup_nongst' => $this->autoSubtotal($supDetails['osup_3_1e'] ?? [], (array) ($existingSupDetails['osup_nongst'] ?? []), ['txval']),
+        ];
+
+        $interSup = (array) ($auto['inter_sup'] ?? []);
+        $existingInterSup = (array) ($payload['inter_sup'] ?? []);
+        $unregistered = $this->autoInterstateRows($interSup['osup_unreg_3_2']['subtotal'] ?? [], (array) ($existingInterSup['unreg_details'] ?? []));
+        $composition = $this->autoInterstateRows($interSup['osup_comp_3_2']['subtotal'] ?? [], (array) ($existingInterSup['comp_details'] ?? []));
+        $uin = $this->autoInterstateRows($interSup['osup_uin_3_2']['subtotal'] ?? [], (array) ($existingInterSup['uin_details'] ?? []));
+        $payload['inter_sup'] = [
+            'unreg_details' => $unregistered,
+            'comp_details' => $composition,
+            'uin_details' => $uin,
+        ];
+
+        $itc = (array) ($auto['elgitc'] ?? []);
+        $existingItc = (array) ($payload['itc_elg'] ?? []);
+        $existingAvailable = $this->indexItcRowsByType((array) ($existingItc['itc_avl'] ?? []));
+        $existingReversal = $this->indexItcRowsByType((array) ($existingItc['itc_rev'] ?? []));
+        $availableRows = [];
+        $availableTypes = [
+            'itc4a1' => 'IMPG',
+            'itc4a2' => 'IMPS',
+            'itc4a3' => 'ISRC',
+            'itc4a4' => 'ISD',
+            'itc4a5' => 'OTH',
+        ];
+        foreach ($availableTypes as $key => $type) {
+            $existing = $existingAvailable[$type] ?? null;
+            if (isset($itc[$key]) && is_array($itc[$key])) {
+                $availableRows[] = ['ty' => $type] + $this->mergeAutoTaxTotals($itc[$key], $existing ?? []);
+            } elseif ($existing !== null) {
+                $availableRows[] = $existing;
+            }
+        }
+        $reversalRows = [];
+        $reversalTypes = ['itc4b1' => 'RUL', 'itc4b2' => 'OTH'];
+        foreach ($reversalTypes as $key => $type) {
+            $existing = $existingReversal[$type] ?? null;
+            if (isset($itc[$key]) && is_array($itc[$key])) {
+                $reversalRows[] = ['ty' => $type] + $this->mergeAutoTaxTotals($itc[$key], $existing ?? []);
+            } elseif ($existing !== null) {
+                $reversalRows[] = $existing;
+            }
+        }
+        $payload['itc_elg']['itc_avl'] = $availableRows;
+        $payload['itc_elg']['itc_rev'] = $reversalRows;
+        if ($availableRows !== [] || $reversalRows !== []) {
+            $payload['itc_elg']['itc_net'] = $this->calculateItcNetTotals($availableRows, $reversalRows);
+        } else {
+            $payload['itc_elg']['itc_net'] = (array) ($existingItc['itc_net'] ?? []);
+        }
+
+        $missing = [];
+        if (! is_array($payload['inward_sup']['isup_details'] ?? null) || $payload['inward_sup']['isup_details'] === []) {
+            $missing[] = 'inward_sup.isup_details';
+        }
+        if (! is_array($payload['intr_ltfee']['intr_details'] ?? null) || ! is_array($payload['intr_ltfee']['ltfee_details'] ?? null)) {
+            $missing[] = 'intr_ltfee';
+        }
+        $ecoDetails = $this->buildSaveEcoDetails($payload['eco_dtls'] ?? []);
+        if ($ecoDetails === []) {
+            unset($payload['eco_dtls']);
+        } else {
+            $payload['eco_dtls'] = $ecoDetails;
+        }
+
+        return [$payload, $missing];
+    }
+
+    private function autoSubtotal($section, array $fallback = [], array $fields = ['txval', 'iamt', 'camt', 'samt', 'csamt']): array
+    {
+        $subtotal = is_array($section) ? ($section['subtotal'] ?? $section) : [];
+        $totals = $this->mergeAutoTaxTotals(is_array($subtotal) ? $subtotal : [], $fallback);
+
+        return array_intersect_key($totals, array_flip($fields));
+    }
+
+    private function mergeAutoTaxTotals(array $source, array $fallback): array
+    {
+        $fields = [
+            'txval' => ['txval'],
+            'iamt' => ['iamt', 'igst'],
+            'camt' => ['camt', 'cgst'],
+            'samt' => ['samt', 'sgst'],
+            'csamt' => ['csamt', 'cess'],
+        ];
+        $merged = [];
+        foreach ($fields as $field => $aliases) {
+            $value = $this->findFirstNumericValueByKeys($source, $aliases);
+            $merged[$field] = $value ?? (float) ($fallback[$field] ?? 0);
+        }
+
+        return $merged;
+    }
+
+    private function findFirstNumericValueByKeys(array $payload, array $keys): ?float
+    {
+        $normalizedKeys = array_map('strtolower', $keys);
+        foreach ($payload as $key => $value) {
+            if (is_string($key) && in_array(strtolower($key), $normalizedKeys, true) && is_numeric($value)) {
+                return (float) $value;
+            }
+            if (is_array($value)) {
+                $candidate = $this->findFirstNumericValueByKeys($value, $keys);
+                if ($candidate !== null) {
+                    return $candidate;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function indexItcRowsByType(array $rows): array
+    {
+        $indexed = [];
+        foreach ($rows as $row) {
+            if (is_array($row) && isset($row['ty'])) {
+                $indexed[(string) $row['ty']] = $row;
+            }
+        }
+
+        return $indexed;
+    }
+
+    private function autoTaxTotals(array $source): array
+    {
+        return [
+            'txval' => $this->findFirstNumberByKeys($source, ['txval']),
+            'iamt' => $this->findFirstNumberByKeys($source, ['iamt', 'igst']),
+            'camt' => $this->findFirstNumberByKeys($source, ['camt', 'cgst']),
+            'samt' => $this->findFirstNumberByKeys($source, ['samt', 'sgst']),
+            'csamt' => $this->findFirstNumberByKeys($source, ['csamt', 'cess']),
+        ];
+    }
+
+    private function autoInterstateRows($source, array $fallback = []): array
+    {
+        if (! is_array($source)) {
+            return $fallback;
+        }
+
+        if (array_key_exists('txval', $source) || array_key_exists('iamt', $source)) {
+            $existing = $fallback[0] ?? [];
+            return [[
+                'pos' => trim((string) ($source['pos'] ?? $existing['pos'] ?? '')),
+                'txval' => $this->findFirstNumericValueByKeys($source, ['txval']) ?? (float) ($existing['txval'] ?? 0),
+                'iamt' => $this->findFirstNumericValueByKeys($source, ['iamt', 'igst']) ?? (float) ($existing['iamt'] ?? 0),
+            ]];
+        }
+
+        $rows = [];
+        foreach ($source as $row) {
+            if (is_array($row)) {
+                $pos = trim((string) ($row['pos'] ?? ''));
+                $existing = [];
+                foreach ($fallback as $fallbackRow) {
+                    if (is_array($fallbackRow) && trim((string) ($fallbackRow['pos'] ?? '')) === $pos) {
+                        $existing = $fallbackRow;
+                        break;
+                    }
+                }
+                $rows[] = [
+                    'pos' => $pos !== '' ? $pos : trim((string) ($existing['pos'] ?? '')),
+                    'txval' => $this->findFirstNumericValueByKeys($row, ['txval']) ?? (float) ($existing['txval'] ?? 0),
+                    'iamt' => $this->findFirstNumericValueByKeys($row, ['iamt', 'igst']) ?? (float) ($existing['iamt'] ?? 0),
+                ];
+            }
+        }
+
+        return $rows !== [] ? $rows : $fallback;
+    }
+
+    public function previewOffsetAllocation(array $ctx, array $initialRetsum, array $autoliability = [], array $retsavePayload = []): array
+    {
+        $ledgers = $this->fetchLedgerBalances($ctx);
+        if (! ($ledgers['cash_ok'] ?? false) || ! ($ledgers['itc_ok'] ?? false)) {
+            return $this->flowFailure('RETOFFSET', [
+                'error' => (string) ($ledgers['error'] ?? '') ?: 'Payment calculation requires fresh successful WhiteBooks cash and ITC ledger balances.',
+                'error_code' => ($ledgers['error_code'] ?? '') === 'LEDGER_BALANCE_UNAVAILABLE'
+                    ? 'OFFSET_LEDGER_BALANCE_UNAVAILABLE'
+                    : 'OFFSET_LEDGER_FETCH_FAILED',
+                'status_code' => (int) ($ledgers['status_code'] ?? 502),
+                'data' => [
+                    'cash_ok' => (bool) ($ledgers['cash_ok'] ?? false),
+                    'itc_ok' => (bool) ($ledgers['itc_ok'] ?? false),
+                ],
+            ]);
+        }
+
+        [$offsetPayload, $calculationSummary] = $this->buildOffsetPayload(
+            $initialRetsum,
+            $autoliability,
+            $retsavePayload,
+            is_array($ledgers['data'] ?? null) ? $ledgers['data'] : [],
+            $ctx
+        );
+        if (($calculationSummary['missing_liability_sources'] ?? []) !== []) {
+            $missingLiabilitySources = $calculationSummary['missing_liability_sources'];
+            return $this->flowFailure('RETOFFSET', [
+                'error' => 'RETOFFSET cannot be calculated because actual gross tax liability sources are incomplete: ' . implode(', ', $missingLiabilitySources),
+                'error_code' => 'OFFSET_LIABILITY_SOURCE_INCOMPLETE',
+                'status_code' => 422,
+                'data' => ['missing_fields' => $missingLiabilitySources],
+            ]);
+        }
+        if (($calculationSummary['missing_charge_sources'] ?? []) !== []) {
+            $missingChargeSources = $calculationSummary['missing_charge_sources'];
+            return $this->flowFailure('RETOFFSET', [
+                'error' => 'Payment calculation requires actual interest and late-fee values: ' . implode(', ', $missingChargeSources)
+                    . (($calculationSummary['charge_source_error'] ?? '') !== '' ? ' ' . $calculationSummary['charge_source_error'] : ''),
+                'error_code' => 'OFFSET_CHARGE_SOURCE_INCOMPLETE',
+                'status_code' => 422,
+                'data' => ['missing_fields' => $missingChargeSources],
+            ]);
+        }
+
+        return [
+            'ok' => true,
+            'status_code' => 200,
+            'data' => [
+                'offset_calculation' => $calculationSummary,
+                'offset_payload' => $offsetPayload,
+                'charge_resolution' => $calculationSummary['charge_resolution'] ?? [],
+                'cash_ledger' => $ledgers['data']['cash'] ?? [],
+                'itc_ledger' => $ledgers['data']['itc'] ?? [],
+            ],
+            'raw' => $ledgers['raw'] ?? '',
+        ];
+    }
+
+    public function buildGenerateChallanPayload(array $ctx, array $calculationSummary, array $details): array
+    {
+        $requiredDetails = [
+            'email_id', 'mobile_num', 'tp_name', 'address',
+        ];
+        $missing = [];
+        foreach ($requiredDetails as $field) {
+            if (trim((string) ($details[$field] ?? '')) === '') {
+                $missing[] = $field;
+            }
+        }
+        if (trim((string) ($ctx['gstin'] ?? '')) === '') {
+            $missing[] = 'gstin';
+        }
+        if (trim((string) ($ctx['ip_address'] ?? '')) === '') {
+            $missing[] = 'ipAddr';
+        }
+        if ($missing !== []) {
+            return [
+                'ok' => false,
+                'error' => 'Generate Challan details are incomplete: ' . implode(', ', $missing),
+                'error_code' => 'CHALLAN_DETAILS_MISSING',
+            ];
+        }
+
+        $components = is_array($calculationSummary['challan_required_components'] ?? null)
+            ? $calculationSummary['challan_required_components']
+            : [];
+        $amounts = [];
+        $total = 0.0;
+        foreach ([
+            'cgst' => 'cgst',
+            'igst' => 'igst',
+            'sgst' => 'sgst',
+            'cess' => 'cess',
+        ] as $head => $prefix) {
+            $component = is_array($components[$head] ?? null) ? $components[$head] : [];
+            $headTotal = 0.0;
+            foreach (['tax', 'interest', 'fee', 'other', 'penalty'] as $kind) {
+                $amount = round(max(0.0, (float) ($component[$kind] ?? 0)), 2);
+                if ($amount <= 0) {
+                    continue;
+                }
+                $field = $prefix . '_' . match ($kind) {
+                    'tax' => 'tax',
+                    'interest' => 'int',
+                    'fee' => 'fee',
+                    'other' => 'oth',
+                    'penalty' => 'pen',
+                } . '_amt';
+                $amounts[$field] = $amount;
+                $headTotal += $amount;
+            }
+            if ($headTotal > 0) {
+                $headTotal = round($headTotal, 2);
+                $amounts[$prefix . '_tot_amt'] = $headTotal;
+                $total += $headTotal;
+            }
+        }
+        if ($total <= 0) {
+            return [
+                'ok' => false,
+                'error' => 'Generate Challan is unavailable because the calculated additional cash requirement is zero.',
+                'error_code' => 'CHALLAN_NOT_REQUIRED',
+            ];
+        }
+
+        $payload = [
+            'gstin' => strtoupper(trim((string) $ctx['gstin'])),
+            'email_id' => trim((string) $details['email_id']),
+            'mobile_num' => trim((string) $details['mobile_num']),
+            'tp_name' => trim((string) $details['tp_name']),
+            'address' => trim((string) $details['address']),
+            'ipAddr' => trim((string) $ctx['ip_address']),
+        ] + $amounts + [
+            'total_amt' => round($total, 2),
+        ];
+
+        foreach (['payment_mod', 'bank_cd', 'sub_pay_mod', 'chln_rsn'] as $optionalField) {
+            $value = trim((string) ($details[$optionalField] ?? ''));
+            if ($value !== '') {
+                $payload[$optionalField] = $value;
+            }
+        }
+        $returnPeriod = trim((string) ($ctx['ret_period'] ?? ''));
+        if ($returnPeriod !== '') {
+            $payload['chln_prd'] = $returnPeriod;
+        }
+
+        return [
+            'ok' => true,
+            'payload' => $payload,
+        ];
+    }
+
+    public function generateChallan(array $ctx, array $payload): array
+    {
+        $endpoint = trim((string) $this->config->generateChallanEndpoint);
+        $email = trim((string) ($ctx['email'] ?? $this->config->email));
+        if ($endpoint === '' || $email === '') {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => $endpoint === '' ? 'Generate Challan endpoint is not configured.' : 'Generate Challan email is missing.',
+                'error_code' => 'INVALID_CONTEXT',
+            ];
+        }
+
+        $allowedFields = [
+            'gstin', 'email_id', 'mobile_num', 'tp_name', 'address', 'payment_mod', 'bank_cd', 'sub_pay_mod', 'ipAddr',
+            'cgst_tax_amt', 'cgst_int_amt', 'cgst_fee_amt', 'cgst_oth_amt', 'cgst_pen_amt', 'cgst_tot_amt',
+            'igst_tax_amt', 'igst_int_amt', 'igst_fee_amt', 'igst_oth_amt', 'igst_pen_amt', 'igst_tot_amt',
+            'sgst_tax_amt', 'sgst_int_amt', 'sgst_fee_amt', 'sgst_oth_amt', 'sgst_pen_amt', 'sgst_tot_amt',
+            'cess_tax_amt', 'cess_int_amt', 'cess_fee_amt', 'cess_oth_amt', 'cess_pen_amt', 'cess_tot_amt',
+            'total_amt', 'chln_rsn', 'chln_prd',
+        ];
+        if (array_diff(array_keys($payload), $allowedFields) !== []) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'Generate Challan payload contains fields outside the documented API contract.',
+                'error_code' => 'INVALID_CHALLAN_PAYLOAD',
+            ];
+        }
+
+        $url = $endpoint . (str_contains($endpoint, '?') ? '&' : '?')
+            . http_build_query(['email' => $email]);
+
+        $result = $this->requestWhitebooksJson(
+            'POST',
+            $url,
             $ctx,
             $payload,
-            'Save GSTR-3B endpoint is not configured.',
-            'GSTR-3B SAVE'
+            'GSTR-3B GENERATE CHALLAN',
+            true
         );
+        if (($result['ok'] ?? false) && ($result['data'] ?? []) === []) {
+            return [
+                'ok' => false,
+                'status_code' => (int) ($result['status_code'] ?? 502),
+                'data' => [],
+                'raw' => $result['raw'] ?? '',
+                'error' => 'WhiteBooks Generate Challan returned an empty response.',
+                'error_code' => 'EMPTY_CHALLAN_RESPONSE',
+            ];
+        }
+
+        return $result;
+    }
+
+    public function completeOffset(
+        array $ctx,
+        array $initialRetsum,
+        array $autoliability = [],
+        array $retsavePayload = [],
+        array $resolvedCharges = []
+    ): array
+    {
+        $ledgers = $this->fetchLedgerBalances($ctx);
+        if (! ($ledgers['cash_ok'] ?? false) || ! ($ledgers['itc_ok'] ?? false)) {
+            return $this->flowFailure('RETOFFSET', [
+                'error' => (string) ($ledgers['error'] ?? '') ?: 'RETOFFSET requires fresh successful WhiteBooks cash and ITC ledger balances.',
+                'error_code' => ($ledgers['error_code'] ?? '') === 'LEDGER_BALANCE_UNAVAILABLE'
+                    ? 'OFFSET_LEDGER_BALANCE_UNAVAILABLE'
+                    : 'OFFSET_LEDGER_FETCH_FAILED',
+                'status_code' => (int) ($ledgers['status_code'] ?? 502),
+                'data' => [
+                    'cash_ok' => (bool) ($ledgers['cash_ok'] ?? false),
+                    'itc_ok' => (bool) ($ledgers['itc_ok'] ?? false),
+                ],
+            ]);
+        }
+
+        [$offsetPayload, $calculationSummary] = $this->buildOffsetPayload(
+            $initialRetsum,
+            $autoliability,
+            $retsavePayload,
+            is_array($ledgers['data'] ?? null) ? $ledgers['data'] : [],
+            $ctx,
+            $resolvedCharges
+        );
+        if (($calculationSummary['missing_liability_sources'] ?? []) !== []) {
+            $missingLiabilitySources = $calculationSummary['missing_liability_sources'];
+            return $this->flowFailure('RETOFFSET', [
+                'error' => 'RETOFFSET cannot be calculated because actual gross tax liability sources are incomplete: ' . implode(', ', $missingLiabilitySources),
+                'error_code' => 'OFFSET_LIABILITY_SOURCE_INCOMPLETE',
+                'status_code' => 422,
+                'data' => ['missing_fields' => $missingLiabilitySources],
+            ]);
+        }
+        if (($calculationSummary['missing_charge_sources'] ?? []) !== []) {
+            $missingChargeSources = $calculationSummary['missing_charge_sources'];
+            return $this->flowFailure('RETOFFSET', [
+                'error' => 'Payment calculation requires actual interest and late-fee values: ' . implode(', ', $missingChargeSources)
+                    . (($calculationSummary['charge_source_error'] ?? '') !== '' ? ' ' . $calculationSummary['charge_source_error'] : ''),
+                'error_code' => 'OFFSET_CHARGE_SOURCE_INCOMPLETE',
+                'status_code' => 422,
+                'data' => ['missing_fields' => $missingChargeSources],
+            ]);
+        }
+
+        if (($calculationSummary['challan_required_total'] ?? 0) > 0) {
+            return $this->flowFailure('RETOFFSET', [
+                'error' => 'RETOFFSET is blocked until the actual cash ledger covers the calculated payment requirement. Generate and pay the challan, then verify the fresh cash ledger.',
+                'error_code' => 'OFFSET_CASH_BALANCE_INSUFFICIENT',
+                'status_code' => 422,
+                'data' => [
+                    'challan_required_components' => $calculationSummary['challan_required_components'] ?? [],
+                    'challan_required_total' => $calculationSummary['challan_required_total'] ?? 0,
+                ],
+            ]);
+        }
+
+        $utilizedCreditTotal = array_sum(array_map('floatval', (array) ($calculationSummary['itc_utilization'] ?? [])));
+        $zeroOffsetRequired = $offsetPayload === []
+            && ($calculationSummary['output_tax_liability'] ?? null) === 0.0
+            && ($calculationSummary['rcm_liability'] ?? null) === 0.0
+            && ($calculationSummary['interest_required_total'] ?? null) === 0.0
+            && ($calculationSummary['late_fee_required_total'] ?? null) === 0.0
+            && $utilizedCreditTotal === 0.0
+            && ($calculationSummary['cash_required_total'] ?? null) === 0.0
+            && ($calculationSummary['challan_required_total'] ?? null) === 0.0;
+
+        if ($zeroOffsetRequired) {
+            $finalRetsum = $this->fetchReturnSummary($ctx);
+            if (! ($finalRetsum['ok'] ?? false)) {
+                return $this->flowFailure('RETSUM_FINAL', $finalRetsum);
+            }
+
+            return [
+                'ok' => true,
+                'status_code' => (int) ($finalRetsum['status_code'] ?? 200),
+                'submitted' => false,
+                'no_offset_required' => true,
+                'data' => [
+                    'offset_payload' => [],
+                    'offset_calculation' => $calculationSummary,
+                    'charge_resolution' => $calculationSummary['charge_resolution'] ?? [],
+                    'final_retsum' => $finalRetsum['data'] ?? [],
+                    'final_retsum_raw' => $finalRetsum['raw'] ?? '',
+                ],
+                'raw' => (string) ($finalRetsum['raw'] ?? ''),
+            ];
+        }
+
+        if ($offsetPayload === []) {
+            return $this->flowFailure('RETOFFSET', [
+                'error' => 'RETOFFSET cannot be submitted because no actual cash or ITC allocation was calculated.',
+                'error_code' => 'OFFSET_ALLOCATION_UNAVAILABLE',
+                'status_code' => 422,
+                'data' => ['missing_fields' => ['calculated cash or ITC allocation']],
+            ]);
+        }
+
+        log_message('info', 'GSTR-3B RETOFFSET generated payload: {diagnostic}', [
+            'diagnostic' => json_encode([
+                'sources' => $calculationSummary,
+                'offset_payload' => $offsetPayload,
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ]);
+
+        $offset = $this->offsetReturn($ctx, $offsetPayload);
+        if (! ($offset['ok'] ?? false)) {
+            return $this->flowFailure('RETOFFSET', $offset);
+        }
+
+        $finalRetsum = $this->fetchReturnSummary($ctx);
+        if (! ($finalRetsum['ok'] ?? false)) {
+            return $this->flowFailure('RETSUM_FINAL', $finalRetsum);
+        }
+
+        return [
+            'ok' => true,
+            'status_code' => 200,
+            'data' => [
+                'offset_payload' => $offsetPayload,
+                'offset_calculation' => $calculationSummary,
+                'charge_resolution' => $calculationSummary['charge_resolution'] ?? [],
+                'offset' => $offset['data'] ?? [],
+                'final_retsum' => $finalRetsum['data'] ?? [],
+                'final_retsum_raw' => $finalRetsum['raw'] ?? '',
+            ],
+            'raw' => implode("\n", array_filter([
+                $ledgers['raw'] ?? '', $offset['raw'] ?? '', $finalRetsum['raw'] ?? '',
+            ])),
+        ];
+    }
+
+    private function buildOffsetPayload(
+        array $initialRetsum,
+        array $autoliability,
+        array $retsavePayload,
+        array $ledgers,
+        array $ctx = [],
+        array $resolvedCharges = []
+    ): array
+    {
+        $autoLiabilityData = $autoliability['r3bautopop']['liabitc']
+            ?? $autoliability['data']['r3bautopop']['liabitc']
+            ?? $autoliability['liabitc']
+            ?? [];
+        $retSumData = $this->unwrapReturnSummaryPayload($initialRetsum);
+        $liabilitySources = [
+            'autoliability' => is_array($autoLiabilityData['sup_details'] ?? null) ? $autoLiabilityData['sup_details'] : [],
+            'retsave' => is_array($retsavePayload['sup_details'] ?? null) ? $retsavePayload['sup_details'] : [],
+            'retsum' => is_array($retSumData['sup_details'] ?? null) ? $retSumData['sup_details'] : [],
+        ];
+        $liability = $this->calculateOffsetLiabilities($liabilitySources);
+        $ledgerHeads = $this->extractLedgerHeadBreakdown($ledgers, true);
+        $retsumItc = is_array($retSumData['itc_elg']['itc_net'] ?? null) ? $retSumData['itc_elg']['itc_net'] : [];
+        $retsaveItc = is_array($retsavePayload['itc_elg']['itc_net'] ?? null) ? $retsavePayload['itc_elg']['itc_net'] : [];
+        $currentPeriodItc = [];
+        $currentPeriodItcSources = [];
+        foreach ([
+            'igst' => ['iamt', 'igst'],
+            'cgst' => ['camt', 'cgst'],
+            'sgst' => ['samt', 'sgst'],
+            'cess' => ['csamt', 'cess'],
+        ] as $head => $aliases) {
+            $amount = $this->findFirstNumericValueByKeys($retsumItc, $aliases);
+            $sourceName = 'RETSUM';
+            if ($amount === null) {
+                $amount = $this->findFirstNumericValueByKeys($retsaveItc, $aliases);
+                $sourceName = 'RETSAVE';
+            }
+            if ($amount !== null) {
+                $currentPeriodItc[$head] = max(0.0, $amount);
+                $currentPeriodItcSources[$head] = $sourceName;
+            }
+        }
+        $availableCredit = $this->sumTaxHeadGroups([$ledgerHeads['credit'], $currentPeriodItc]);
+        $itcOffset = $this->calculateItcOffsetByLaw($availableCredit, $liability['tax']);
+
+        $cashRequired = array_map(static fn (float $amount): float => round($amount, 2), $itcOffset['remaining_tax']);
+        foreach (array_keys($cashRequired) as $head) {
+            $cashRequired[$head] = round($cashRequired[$head] + $liability['rcm'][$head], 2);
+        }
+
+        $cashAllocation = [];
+        $challanRequiredComponents = [];
+        $cashLedgerRequired = [];
+        foreach (array_keys($cashRequired) as $head) {
+            $challanRequiredComponents[$head] = [
+                'tax' => 0.0,
+                'interest' => 0.0,
+                'fee' => 0.0,
+            ];
+            $cashLedgerRequired[$head] = [
+                'tax' => $cashRequired[$head],
+                'interest' => 0.0,
+                'fee' => 0.0,
+            ];
+        }
+        $cashFieldMap = [
+            'igst' => 'ipd',
+            'cgst' => 'cpd',
+            'sgst' => 'spd',
+            'cess' => 'cspd',
+        ];
+        foreach ($cashFieldMap as $head => $field) {
+            $amount = round(min($ledgerHeads['cash'][$head]['tax'], $cashRequired[$head]), 2);
+            if ($amount > 0) {
+                $cashAllocation[$field] = $amount;
+            }
+            $challanRequiredComponents[$head]['tax'] = round(max(0.0, $cashRequired[$head] - $amount), 2);
+        }
+
+        $chargeResolution = $this->resolvePaymentCharges($retSumData, $ctx, $resolvedCharges);
+        $missingChargeSources = $chargeResolution['missing'];
+        $interestValues = $chargeResolution['interest'];
+        $lateFeeValues = $chargeResolution['late_fee'];
+        $interestFieldMap = [
+            'igst' => 'i_intrpd',
+            'cgst' => 'c_intrpd',
+            'sgst' => 's_intrpd',
+            'cess' => 'cs_intrpd',
+        ];
+        foreach ($interestFieldMap as $head => $field) {
+            $due = $interestValues[$head] ?? null;
+            $available = $ledgerHeads['cash'][$head]['interest'];
+            $amount = round(min(max(0.0, $due ?? 0.0), $available), 2);
+            if ($amount > 0) {
+                $cashAllocation[$field] = $amount;
+            }
+            $cashLedgerRequired[$head]['interest'] = max(0.0, $due ?? 0.0);
+            $challanRequiredComponents[$head]['interest'] = round(max(0.0, ($due ?? 0.0) - $amount), 2);
+        }
+
+        foreach (['cgst' => 'c_lfeepd', 'sgst' => 's_lfeepd'] as $head => $field) {
+            $due = $lateFeeValues[$head] ?? null;
+            $available = $ledgerHeads['cash'][$head]['late_fee'];
+            $amount = round(min(max(0.0, $due ?? 0.0), $available), 2);
+            if ($amount > 0) {
+                $cashAllocation[$field] = $amount;
+            }
+            $cashLedgerRequired[$head]['fee'] = max(0.0, $due ?? 0.0);
+            $challanRequiredComponents[$head]['fee'] = round(max(0.0, ($due ?? 0.0) - $amount), 2);
+        }
+
+        $itcFieldMap = [
+            'igst' => ['igst' => 'i_pdi', 'cgst' => 'i_pdc', 'sgst' => 'i_pds'],
+            'cgst' => ['cgst' => 'c_pdc', 'igst' => 'c_pdi'],
+            'sgst' => ['sgst' => 's_pds', 'igst' => 's_pdi'],
+            'cess' => ['cess' => 'cs_pdcs'],
+        ];
+        $itcAllocation = [];
+        foreach ($itcFieldMap as $sourceHead => $targets) {
+            foreach ($targets as $targetHead => $field) {
+                $amount = (float) ($itcOffset['utilized'][$sourceHead][$targetHead] ?? 0);
+                if ($amount > 0) {
+                    $itcAllocation[$field] = $amount;
+                }
+            }
+        }
+
+        $payload = [];
+        if ($cashAllocation !== []) {
+            $payload['pdcash'] = [$cashAllocation];
+        }
+        if ($itcAllocation !== []) {
+            $payload['pditc'] = $itcAllocation;
+        }
+        $challanRequiredTotal = 0.0;
+        foreach ($challanRequiredComponents as $headAmounts) {
+            $challanRequiredTotal += array_sum($headAmounts);
+        }
+        $cashRequiredTotal = 0.0;
+        foreach ($cashLedgerRequired as $headAmounts) {
+            $cashRequiredTotal += array_sum($headAmounts);
+        }
+        $challanRequiredTotal = round($challanRequiredTotal, 2);
+        $cashRequiredTotal = round($cashRequiredTotal, 2);
+        $cashAvailableTotal = 0.0;
+        foreach ($ledgerHeads['cash'] as $headAmounts) {
+            $cashAvailableTotal += (float) ($headAmounts['tax'] ?? 0)
+                + (float) ($headAmounts['interest'] ?? 0)
+                + (float) ($headAmounts['late_fee'] ?? 0);
+        }
+
+        return [
+            $payload,
+            [
+                'liability_source' => $liability['source'],
+                'output_tax_liability' => $this->sumHeadAmounts($liability['tax']),
+                'rcm_liability' => $this->sumHeadAmounts($liability['rcm']),
+                'cash_ledger' => 'fresh WhiteBooks /ledgers/cashdtl cl_bal',
+                'itc_ledger' => 'fresh WhiteBooks opening credit plus current-period net ITC from RETSUM (RETSAVE fallback)',
+                'current_period_itc' => $currentPeriodItc,
+                'current_period_itc_sources' => $currentPeriodItcSources,
+                'liability_reference' => 'AUTOLIAB gross sup_details; RETSAVE/RETSUM sup_details used only as section fallbacks',
+                'retsum_net_tax_pay' => 'preserved as provider data; not mapped to pdcash or pditc',
+                'itc_utilization' => $itcOffset['totals'],
+                'cash_utilization' => $cashAllocation,
+                'cash_required_total' => $cashRequiredTotal,
+                'cash_ledger_available_total' => $cashAvailableTotal,
+                'challan_required_components' => $challanRequiredComponents,
+                'challan_required_total' => $challanRequiredTotal,
+                'interest_required_total' => array_sum(array_map('floatval', $interestValues)),
+                'late_fee_required_total' => array_sum(array_map('floatval', $lateFeeValues)),
+                'no_offset_required' => $payload === []
+                    && $this->sumHeadAmounts($liability['tax']) === 0.0
+                    && $this->sumHeadAmounts($liability['rcm']) === 0.0
+                    && array_sum(array_map('floatval', $interestValues)) === 0.0
+                    && array_sum(array_map('floatval', $lateFeeValues)) === 0.0
+                    && array_sum(array_map('floatval', $itcOffset['totals'])) === 0.0
+                    && $cashRequiredTotal === 0.0
+                    && $challanRequiredTotal === 0.0,
+                'missing_charge_sources' => array_values(array_unique($missingChargeSources)),
+                'charge_sources' => $chargeResolution['sources'],
+                'charge_source_error' => $chargeResolution['error'],
+                'missing_liability_sources' => $liability['missing'],
+                'charge_resolution' => [
+                    'interest' => $interestValues,
+                    'late_fee' => $lateFeeValues,
+                    'sources' => $chargeResolution['sources'],
+                ],
+            ],
+        ];
+    }
+
+    private function unwrapReturnSummaryPayload(array $payload): array
+    {
+        $sectionKeys = ['sup_details', 'itc_elg', 'intr_ltfee', 'tx_pmt', 'inter_sup', 'inward_sup'];
+        for ($depth = 0; $depth < 6; $depth++) {
+            foreach ($sectionKeys as $sectionKey) {
+                if (array_key_exists($sectionKey, $payload)) {
+                    return $payload;
+                }
+            }
+
+            $next = null;
+            foreach (['data', 'result', 'ret', 'ret_data'] as $wrapperKey) {
+                if (is_array($payload[$wrapperKey] ?? null)) {
+                    $next = $payload[$wrapperKey];
+                    break;
+                }
+            }
+            if (! is_array($next)) {
+                break;
+            }
+            $payload = $next;
+        }
+
+        return $payload;
+    }
+
+    private function resolvePaymentCharges(array $retSumData, array $ctx, array $resolved): array
+    {
+        $interestSource = is_array($retSumData['intr_ltfee']['intr_details'] ?? null)
+            ? $retSumData['intr_ltfee']['intr_details']
+            : [];
+        $lateFeeSource = is_array($retSumData['intr_ltfee']['ltfee_details'] ?? null)
+            ? $retSumData['intr_ltfee']['ltfee_details']
+            : [];
+        $interest = is_array($resolved['interest'] ?? null) ? $resolved['interest'] : [];
+        $lateFee = is_array($resolved['late_fee'] ?? null) ? $resolved['late_fee'] : [];
+        $sources = is_array($resolved['sources'] ?? null) ? $resolved['sources'] : [];
+        $missing = [];
+
+        foreach (['igst', 'cgst', 'sgst', 'cess'] as $head) {
+            if (! array_key_exists($head, $interest) || ! is_numeric($interest[$head])) {
+                $value = $this->resolveOffsetCharge($interestSource, $head, 'interest');
+                if ($value !== null) {
+                    $interest[$head] = $value;
+                    $sources['interest.' . $head] = 'RETSUM';
+                }
+            }
+            if (! array_key_exists($head, $lateFee) || ! is_numeric($lateFee[$head])) {
+                $value = $this->resolveOffsetCharge($lateFeeSource, $head, 'late_fee');
+                if ($value !== null) {
+                    $lateFee[$head] = $value;
+                    $sources['late_fee.' . $head] = 'RETSUM';
+                }
+            }
+        }
+
+        $required = [];
+        foreach (['igst', 'cgst', 'sgst', 'cess'] as $head) {
+            if (! array_key_exists($head, $interest) || ! is_numeric($interest[$head])) {
+                $required[] = 'intr_ltfee.intr_details.' . $head;
+            }
+        }
+        foreach (['cgst', 'sgst'] as $head) {
+            if (! array_key_exists($head, $lateFee) || ! is_numeric($lateFee[$head])) {
+                $required[] = 'intr_ltfee.ltfee_details.' . $head;
+            }
+        }
+
+        $error = '';
+        if ($required !== []) {
+            $taxLedger = $this->fetchReturnTaxLedger($ctx);
+            if ($taxLedger['ok'] ?? false) {
+                $closing = $this->findFirstArrayByKey(
+                    is_array($taxLedger['data'] ?? null) ? $taxLedger['data'] : [],
+                    'cl_bal'
+                );
+                $headKeys = [
+                    'igst' => 'igstbal',
+                    'cgst' => 'cgstbal',
+                    'sgst' => 'sgstbal',
+                    'cess' => 'cessbal',
+                ];
+                foreach ($headKeys as $head => $ledgerKey) {
+                    $bucket = is_array($closing[$ledgerKey] ?? null) ? $closing[$ledgerKey] : [];
+                    foreach (['interest' => 'intr', 'late_fee' => 'fee'] as $charge => $providerKey) {
+                        $current = $charge === 'interest' ? $interest : $lateFee;
+                        if (array_key_exists($head, $current) && is_numeric($current[$head])) {
+                            continue;
+                        }
+                        $amount = $this->findFirstNumericValueByKeys($bucket, [$providerKey, $charge]);
+                        if ($amount !== null) {
+                            if ($charge === 'interest') {
+                                $interest[$head] = $amount;
+                            } else {
+                                $lateFee[$head] = $amount;
+                            }
+                            $sources[$charge . '.' . $head] = 'WHITEBOOKS_TAX_LEDGER';
+                        }
+                    }
+                }
+            } elseif (
+                strtoupper((string) ($taxLedger['error_code'] ?? '')) === 'LG9087'
+                && stripos((string) ($taxLedger['error'] ?? ''), 'no liabilities found for the given return period') !== false
+            ) {
+                foreach ($required as $field) {
+                    [, $section, $head] = explode('.', $field);
+                    if ($section === 'intr_details') {
+                        $interest[$head] = 0.0;
+                        $sources['interest.' . $head] = 'WHITEBOOKS_TAX_LEDGER_NO_LIABILITIES';
+                    } else {
+                        $lateFee[$head] = 0.0;
+                        $sources['late_fee.' . $head] = 'WHITEBOOKS_TAX_LEDGER_NO_LIABILITIES';
+                    }
+                }
+            } else {
+                $error = (string) ($taxLedger['error'] ?? 'WhiteBooks return tax ledger did not provide charge balances.');
+            }
+        }
+
+        $missing = [];
+        foreach (['igst', 'cgst', 'sgst', 'cess'] as $head) {
+            if (! array_key_exists($head, $interest) || ! is_numeric($interest[$head])) {
+                $missing[] = 'intr_ltfee.intr_details.' . $head;
+            }
+        }
+        foreach (['cgst', 'sgst'] as $head) {
+            if (! array_key_exists($head, $lateFee) || ! is_numeric($lateFee[$head])) {
+                $missing[] = 'intr_ltfee.ltfee_details.' . $head;
+            }
+        }
+
+        return [
+            'interest' => $interest,
+            'late_fee' => $lateFee,
+            'sources' => $sources,
+            'missing' => $missing,
+            'error' => $error,
+        ];
+    }
+
+    private function fetchReturnTaxLedger(array $ctx): array
+    {
+        $gstin = strtoupper(trim((string) ($ctx['gstin'] ?? '')));
+        $period = trim((string) ($ctx['ret_period'] ?? ''));
+        $email = trim((string) ($ctx['email'] ?? $this->config->email));
+        if ($gstin === '' || $email === '' || ! preg_match('/^(0[1-9]|1[0-2])\d{4}$/D', $period)) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'WhiteBooks return tax ledger requires a GSTIN, MMYYYY period, and email.',
+                'error_code' => 'INVALID_CONTEXT',
+            ];
+        }
+
+        $endpoint = rtrim($this->config->productionBaseUrl, '/') . '/ledgers/tax?' . http_build_query([
+            'gstin' => $gstin,
+            'frdt' => $period,
+            'todt' => $period,
+            'email' => $email,
+        ]);
+
+        return $this->requestWhitebooksGet($endpoint, $ctx, 'GSTR-3B RETURN TAX LEDGER');
+    }
+
+    private function findFirstArrayByKey(array $payload, string $key): array
+    {
+        foreach ($payload as $name => $value) {
+            if (strtolower((string) $name) === strtolower($key) && is_array($value)) {
+                return $value;
+            }
+            if (is_array($value)) {
+                $found = $this->findFirstArrayByKey($value, $key);
+                if ($found !== []) {
+                    return $found;
+                }
+            }
+        }
+
+        return [];
+    }
+
+    private function resolveOffsetCharge(array $source, string $head, string $charge): ?float
+    {
+        $headData = is_array($source[$head] ?? null) ? $source[$head] : [];
+        $chargeAliases = $charge === 'interest'
+            ? ['intr', 'interest', 'intr_amt']
+            : ['fee', 'ltfee', 'late_fee'];
+        if ($headData !== []) {
+            return $this->findFirstNumericValueByKeys($headData, $chargeAliases);
+        }
+
+        $flatAliases = match ($head) {
+            'igst' => ['iamt', 'igst'],
+            'cgst' => ['camt', 'cgst'],
+            'sgst' => ['samt', 'sgst'],
+            'cess' => ['csamt', 'cess'],
+            default => [],
+        };
+        $direct = $this->findFirstNumericValueByKeys($source, $flatAliases);
+        if ($direct !== null) {
+            return $direct;
+        }
+
+        foreach ($this->normalizeRows($source) as $row) {
+            $candidateHead = $this->normalizePaymentHead(
+                $this->findFirstStringByKeys($row, ['tax_head', 'tax_type', 'description', 'label', 'type'])
+            );
+            if ($candidateHead === $head) {
+                return $this->findFirstNumericValueByKeys($row, $chargeAliases);
+            }
+        }
+
+        return null;
+    }
+
+    private function calculateOffsetLiabilities(array $sources): array
+    {
+        $sectionMap = [
+            'osup_3_1a' => ['liability' => 'osup_det', 'rcm' => false],
+            'osup_3_1b' => ['liability' => 'osup_zero', 'rcm' => false],
+            'osup_3_1c' => ['liability' => 'osup_nil_exmp', 'rcm' => false],
+            'osup_3_1d' => ['liability' => 'isup_rev', 'rcm' => true],
+            'osup_3_1e' => ['liability' => 'osup_nongst', 'rcm' => false],
+        ];
+        $headFields = [
+            'igst' => ['iamt', 'igst'],
+            'cgst' => ['camt', 'cgst'],
+            'sgst' => ['samt', 'sgst'],
+            'cess' => ['csamt', 'cess'],
+        ];
+        $totals = [
+            'tax' => $this->emptyTaxHeadAmounts(),
+            'rcm' => $this->emptyTaxHeadAmounts(),
+        ];
+        $resolvedSources = [];
+        $missingSources = [];
+
+        foreach ($sectionMap as $autoKey => $definition) {
+            $retSaveKey = (string) $definition['liability'];
+            $sourceSections = [
+                'autoliability' => $autoKey,
+                'retsave' => $retSaveKey,
+                'retsum' => $retSaveKey,
+            ];
+            foreach ($headFields as $head => $aliases) {
+                $resolved = false;
+                foreach ($sourceSections as $sourceName => $sourceKey) {
+                    $sourceSection = $sources[$sourceName][$sourceKey] ?? null;
+                    if (! is_array($sourceSection) || $sourceSection === []) {
+                        continue;
+                    }
+                    $amounts = is_array($sourceSection['subtotal'] ?? null)
+                        ? $sourceSection['subtotal']
+                        : $sourceSection;
+                    $amount = $this->findFirstNumericValueByKeys($amounts, $aliases);
+                    if ($amount === null) {
+                        continue;
+                    }
+                    $target = $definition['rcm'] ? 'rcm' : 'tax';
+                    $totals[$target][$head] += max(0.0, $amount);
+                    $resolvedSources[] = $sourceName . '.' . $sourceKey . '.' . $head;
+                    $resolved = true;
+                    break;
+                }
+                if (! $resolved) {
+                    $missingSources[] = 'sup_details.' . $autoKey . '.' . $head;
+                }
+            }
+        }
+
+        return [
+            'tax' => $totals['tax'],
+            'rcm' => $totals['rcm'],
+            'source' => $resolvedSources,
+            'missing' => $missingSources,
+        ];
+    }
+
+    public function fetchAutoLiability(array $ctx): array
+    {
+        $endpoint = trim((string) $this->config->gstr3bAutoLiabilityEndpoint);
+        $gstin = strtoupper(trim((string) ($ctx['gstin'] ?? '')));
+        $returnPeriod = trim((string) ($ctx['ret_period'] ?? ''));
+        $email = trim((string) ($ctx['email'] ?? $this->config->email));
+        $missing = [];
+
+        foreach ([
+            'gstin' => $gstin,
+            'retperiod' => $returnPeriod,
+            'email' => $email,
+            'gst_username' => (string) ($ctx['gst_username'] ?? $ctx['username'] ?? ''),
+            'state_cd' => (string) ($ctx['state_cd'] ?? ''),
+            'ip_address' => (string) ($ctx['ip_address'] ?? ''),
+            'txn' => (string) ($ctx['txn'] ?? ''),
+            'client_id' => (string) ($ctx['client_id'] ?? $this->config->clientId),
+            'client_secret' => (string) ($ctx['client_secret'] ?? $this->config->clientSecret),
+        ] as $field => $value) {
+            if (trim($value) === '') {
+                $missing[] = $field;
+            }
+        }
+
+        if ($endpoint === '' || $missing !== []) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => $endpoint === ''
+                    ? 'GSTR-3B AUTOLIAB endpoint is not configured.'
+                    : 'GSTR-3B AUTOLIAB context is missing: ' . implode(', ', $missing),
+                'error_code' => $endpoint === '' ? 'CONFIG' : 'INVALID_CONTEXT',
+            ];
+        }
+
+        $query = http_build_query([
+            'gstin' => $gstin,
+            'retperiod' => $returnPeriod,
+            'email' => $email,
+        ]);
+
+        return $this->requestWhitebooksJson(
+            'GET',
+            $endpoint . (str_contains($endpoint, '?') ? '&' : '?') . $query,
+            [
+                'gst_username' => (string) ($ctx['gst_username'] ?? $ctx['username'] ?? ''),
+                'state_cd' => (string) ($ctx['state_cd'] ?? ''),
+                'ip_address' => (string) ($ctx['ip_address'] ?? ''),
+                'txn' => (string) ($ctx['txn'] ?? ''),
+                'client_id' => (string) ($ctx['client_id'] ?? $this->config->clientId),
+                'client_secret' => (string) ($ctx['client_secret'] ?? $this->config->clientSecret),
+            ],
+            [],
+            'GSTR-3B AUTOLIAB'
+        );
+    }
+
+    private function requestWhitebooksJson(string $method, string $endpoint, array $ctx, array $jsonBody, string $label, bool $includeReturnContextHeaders = false): array
+    {
+        try {
+            $client = Services::curlrequest();
+            $headers = [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'gst_username' => (string) ($ctx['gst_username'] ?? ''),
+                'state_cd' => (string) ($ctx['state_cd'] ?? ''),
+                'ip_address' => (string) ($ctx['ip_address'] ?? ''),
+                'txn' => (string) ($ctx['txn'] ?? ''),
+                'client_id' => (string) ($ctx['client_id'] ?? ''),
+                'client_secret' => (string) ($ctx['client_secret'] ?? ''),
+            ];
+            if ($includeReturnContextHeaders) {
+                $headers['gstin'] = (string) ($ctx['gstin'] ?? '');
+                $headers['ret_period'] = (string) ($ctx['ret_period'] ?? '');
+            }
+
+            $options = [
+                'headers' => $headers,
+                'http_errors' => false,
+                'verify' => $this->config->verifySSL,
+                'timeout' => $this->config->timeout,
+            ];
+            if ($jsonBody !== []) {
+                $options['json'] = $jsonBody;
+            }
+            $response = $client->request($method, $endpoint, $options);
+
+            $statusCode = $response->getStatusCode();
+            $raw = $response->getBody();
+            $data = json_decode($raw, true);
+            $data = is_array($data) ? $data : [];
+            $statusCd = (string) ($data['status_cd'] ?? '');
+            $ok = ($statusCode >= 200 && $statusCode < 300) && ($statusCd === '' || $statusCd === '1');
+
+            if (! $ok) {
+                log_message('error', 'WhiteBooks {label} API [{method}] {url} => HTTP {status}, status_cd={statusCd}, error={error}', [
+                    'label' => $label,
+                    'method' => $method,
+                    'url' => $this->maskEndpoint($endpoint),
+                    'status' => $statusCode,
+                    'statusCd' => $statusCd,
+                    'error' => $this->extractErrorMessage($data, $label . ' request failed.'),
+                ]);
+            }
+
+            return [
+                'ok' => $ok,
+                'status_code' => $statusCode,
+                'data' => $data,
+                'raw' => $raw,
+                'error' => $ok ? '' : $this->extractErrorMessage($data, $label . ' request failed.'),
+                'error_code' => $ok ? '' : (string) ($data['error']['error_cd'] ?? $data['error']['errorCode'] ?? ''),
+            ];
+        } catch (Throwable $e) {
+            log_message('error', 'WhiteBooks {label} API [{method}] {url} transport failure: {message}', [
+                'label' => $label,
+                'method' => $method,
+                'url' => $this->maskEndpoint($endpoint),
+                'message' => $e->getMessage(),
+            ]);
+
+            return [
+                'ok' => false,
+                'status_code' => 0,
+                'data' => [],
+                'raw' => '',
+                'error' => 'Unable to connect to WhiteBooks ' . $label . ' API: ' . $e->getMessage(),
+                'error_code' => 'NETWORK',
+            ];
+        }
+    }
+
+    private function requestRetSave(string $endpoint, array $ctx, array $payload): array
+    {
+        try {
+            $client = Services::curlrequest();
+            $headers = [
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+                'gstin' => (string) ($ctx['gstin'] ?? ''),
+                'ret_period' => (string) ($ctx['ret_period'] ?? ''),
+                'gst_username' => (string) ($ctx['gst_username'] ?? $ctx['username'] ?? ''),
+                'state_cd' => (string) ($ctx['state_cd'] ?? ''),
+                'ip_address' => (string) ($ctx['ip_address'] ?? ''),
+                'txn' => (string) ($ctx['txn'] ?? ''),
+                'client_id' => (string) ($ctx['client_id'] ?? $this->config->clientId),
+                'client_secret' => (string) ($ctx['client_secret'] ?? $this->config->clientSecret),
+            ];
+            $this->logRetSaveRequestDiagnostics($endpoint, $headers, $payload);
+
+            $response = $client->request('PUT', $endpoint, [
+                'headers' => $headers,
+                'http_errors' => false,
+                'verify' => $this->config->verifySSL,
+                'timeout' => $this->config->timeout,
+                'json' => $payload,
+            ]);
+
+            $statusCode = $response->getStatusCode();
+            $raw = $response->getBody();
+            $data = json_decode($raw, true);
+            $data = is_array($data) ? $data : [];
+            $statusCd = (string) ($data['status_cd'] ?? '');
+            $ok = ($statusCode >= 200 && $statusCode < 300) && $statusCd === '1';
+            $decodedRaw = json_decode($raw, true);
+            $providerRequestId = method_exists($response, 'getHeaderLine')
+                ? (string) $response->getHeaderLine('uid')
+                : '';
+            if ($this->retSaveDiagnosticsEnabled()) {
+                $sensitiveValues = $this->retSaveDiagnosticSensitiveValues($ctx);
+                log_message($ok ? 'info' : 'error', 'WhiteBooks GSTR-3B RETSAVE response diagnostic: {diagnostics}', [
+                    'diagnostics' => json_encode([
+                        'status_code' => $statusCode,
+                        'status_cd' => $statusCd,
+                        'error_code' => $this->extractProviderErrorCode($data),
+                        'error_message' => $this->redactRetSaveDiagnosticValue(
+                            $this->extractErrorMessage($data, ''),
+                            'message',
+                            $sensitiveValues
+                        ),
+                        'provider_request_id' => $providerRequestId,
+                        'txn_fingerprint' => $this->retSaveTxnFingerprint((string) ($ctx['txn'] ?? '')),
+                        'response_body' => $this->redactRetSaveDiagnosticValue(
+                            is_array($decodedRaw) ? $decodedRaw : ['raw_body' => $raw],
+                            '',
+                            $sensitiveValues
+                        ),
+                    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                ]);
+            }
+
+            if (! $ok) {
+                log_message('error', 'WhiteBooks GSTR-3B RETSAVE [PUT] => HTTP {status}, status_cd={statusCd}, error_code={errorCode}, error={error}', [
+                    'status' => $statusCode,
+                    'statusCd' => $statusCd,
+                    'errorCode' => $this->extractProviderErrorCode($data),
+                    'error' => $this->extractErrorMessage($data, 'GSTR-3B RETSAVE request failed.'),
+                ]);
+            }
+
+            return [
+                'ok' => $ok,
+                'status_code' => $statusCode,
+                'data' => $data,
+                'raw' => $raw,
+                'error' => $ok ? '' : $this->extractErrorMessage($data, 'GSTR-3B RETSAVE request failed.'),
+                'error_code' => $ok ? '' : $this->extractProviderErrorCode($data),
+            ];
+        } catch (Throwable $e) {
+            log_message('error', 'WhiteBooks GSTR-3B RETSAVE [PUT] {url} transport failure: {message}', [
+                'url' => $this->maskEndpoint($endpoint),
+                'message' => $e->getMessage(),
+            ]);
+
+            return [
+                'ok' => false,
+                'status_code' => 0,
+                'data' => [],
+                'raw' => '',
+                'error' => 'Unable to connect to WhiteBooks GSTR-3B RETSAVE API: ' . $e->getMessage(),
+                'error_code' => 'NETWORK',
+            ];
+        }
+    }
+
+    private function logRetSaveRequestDiagnostics(string $endpoint, array $headers, array $payload): void
+    {
+        if (! $this->retSaveDiagnosticsEnabled()) {
+            return;
+        }
+
+        $urlParts = parse_url($endpoint);
+        $query = [];
+        parse_str((string) ($urlParts['query'] ?? ''), $query);
+        $safeHeaders = [];
+        foreach (['gstin', 'ret_period', 'gst_username', 'state_cd', 'ip_address', 'txn', 'client_id', 'client_secret'] as $name) {
+            $value = (string) ($headers[$name] ?? '');
+            $safeHeaders[$name] = match ($name) {
+                'gstin' => substr($value, 0, 2) . '********' . substr($value, -3),
+                'ret_period' => substr($value, 0, 2) . '****',
+                'state_cd' => '**',
+                'ip_address', 'gst_username' => '[MASKED]',
+                'txn', 'client_id' => '[HASH:' . substr(hash('sha256', $value), 0, 12) . ']',
+                'client_secret' => '[REDACTED]',
+                default => '[REDACTED]',
+            };
+        }
+
+        log_message('info', 'WhiteBooks GSTR-3B RETSAVE request diagnostic: {diagnostics}', [
+            'diagnostics' => json_encode([
+                'method' => 'PUT',
+                'endpoint' => (string) ($urlParts['scheme'] ?? '') . '://' . (string) ($urlParts['host'] ?? '') . (string) ($urlParts['path'] ?? ''),
+                'query_parameter_names' => array_keys($query),
+                'header_names' => array_keys($safeHeaders),
+                'headers' => $safeHeaders,
+                'gstin_matches_payload' => strtoupper(trim((string) ($headers['gstin'] ?? ''))) === strtoupper(trim((string) ($payload['gstin'] ?? ''))),
+                'return_period_matches_payload' => trim((string) ($headers['ret_period'] ?? '')) === trim((string) ($payload['ret_period'] ?? '')),
+                'return_period_format_valid' => preg_match('/^(0[1-9]|1[0-2])[0-9]{4}$/D', (string) ($headers['ret_period'] ?? '')) === 1,
+                'state_code_matches_gstin' => substr((string) ($headers['gstin'] ?? ''), 0, 2) === (string) ($headers['state_cd'] ?? ''),
+                'txn_fingerprint' => $this->retSaveTxnFingerprint((string) ($headers['txn'] ?? '')),
+                'payload' => $this->redactRetSaveDiagnosticValue($payload),
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ]);
+    }
+
+    private function retSaveTxnFingerprint(string $txn): string
+    {
+        return $txn === '' ? '' : substr(hash('sha256', $txn), 0, 16);
+    }
+
+    private function retSaveDiagnosticSensitiveValues(array $ctx): array
+    {
+        $values = [
+            $ctx['gstin'] ?? '',
+            $ctx['email'] ?? '',
+            $ctx['gst_username'] ?? $ctx['username'] ?? '',
+            $ctx['ip_address'] ?? '',
+            $ctx['txn'] ?? '',
+            $ctx['client_id'] ?? $this->config->clientId,
+            $ctx['client_secret'] ?? $this->config->clientSecret,
+            $ctx['auth_token'] ?? '',
+            $ctx['sek'] ?? '',
+        ];
+
+        return array_values(array_filter(array_map('strval', $values), static fn (string $value): bool => strlen($value) >= 4));
+    }
+
+    private function retSaveDiagnosticsEnabled(): bool
+    {
+        return in_array(strtolower(trim((string) env('GST_RETSAVE_DIAGNOSTICS', 'false'))), ['1', 'true', 'yes', 'on'], true);
+    }
+
+    private function redactRetSaveDiagnosticValue($value, string $key = '', array $sensitiveValues = [])
+    {
+        $sensitiveKeys = [
+            'gstin', 'email', 'gst_username', 'username', 'ip_address', 'client_id', 'client_secret',
+            'txn', 'pos', 'name', 'address', 'mobile_num', 'email_id', 'pan', 'auth_token', 'sek',
+            'otp', 'evcotp', 'reference', 'reference_id', 'ref_id', 'refid',
+        ];
+        if (in_array(strtolower($key), $sensitiveKeys, true)) {
+            return '[REDACTED]';
+        }
+        if (is_string($value)) {
+            foreach ($sensitiveValues as $sensitiveValue) {
+                $value = str_ireplace((string) $sensitiveValue, '[REDACTED]', $value);
+            }
+            return $value;
+        }
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        $redacted = [];
+        foreach ($value as $childKey => $childValue) {
+            $redacted[$childKey] = $this->redactRetSaveDiagnosticValue($childValue, (string) $childKey, $sensitiveValues);
+        }
+
+        return $redacted;
+    }
+
+    private function requestWhitebooksGet(string $endpoint, array $ctx, string $label): array
+    {
+        try {
+            $client = Services::curlrequest();
+            $response = $client->request('GET', $endpoint, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'gst_username' => (string) ($ctx['gst_username'] ?? $ctx['username'] ?? ''),
+                    'state_cd' => (string) ($ctx['state_cd'] ?? ''),
+                    'ip_address' => (string) ($ctx['ip_address'] ?? ''),
+                    'txn' => (string) ($ctx['txn'] ?? ''),
+                    'client_id' => (string) ($ctx['client_id'] ?? $this->config->clientId),
+                    'client_secret' => (string) ($ctx['client_secret'] ?? $this->config->clientSecret),
+                ],
+                'http_errors' => false,
+                'verify' => $this->config->verifySSL,
+                'timeout' => $this->config->timeout,
+            ]);
+            $statusCode = $response->getStatusCode();
+            $raw = $response->getBody();
+            $data = json_decode($raw, true);
+            $data = is_array($data) ? $data : [];
+            $statusCd = (string) ($data['status_cd'] ?? '');
+            $ok = ($statusCode >= 200 && $statusCode < 300) && ($statusCd === '' || $statusCd === '1');
+
+            if (! $ok) {
+                log_message('error', 'WhiteBooks {label} API [GET] {url} => HTTP {status}, status_cd={statusCd}, error={error}', [
+                    'label' => $label,
+                    'url' => $this->maskEndpoint($endpoint),
+                    'status' => $statusCode,
+                    'statusCd' => $statusCd,
+                    'error' => $this->extractErrorMessage($data, $label . ' request failed.'),
+                ]);
+            }
+
+            return [
+                'ok' => $ok,
+                'status_code' => $statusCode,
+                'data' => $data,
+                'raw' => $raw,
+                'error' => $ok ? '' : $this->extractErrorMessage($data, $label . ' request failed.'),
+                'error_code' => $ok ? '' : (string) ($data['error']['error_cd'] ?? $data['error']['errorCode'] ?? ''),
+            ];
+        } catch (Throwable $e) {
+            log_message('error', 'WhiteBooks {label} API [GET] {url} transport failure: {message}', [
+                'label' => $label,
+                'url' => $this->maskEndpoint($endpoint),
+                'message' => $e->getMessage(),
+            ]);
+            return [
+                'ok' => false,
+                'status_code' => 0,
+                'data' => [],
+                'raw' => '',
+                'error' => 'Unable to connect to WhiteBooks ' . $label . ' API: ' . $e->getMessage(),
+                'error_code' => 'NETWORK',
+            ];
+        }
+    }
+
+    public function checkReturnStatus(array $ctx, string $reference): array
+    {
+        $reference = trim($reference);
+        $email = trim((string) ($ctx['email'] ?? $this->config->email));
+        if ($reference === '' || $email === '') {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'GSTR-3B RETSTATUS requires the RETSAVE refid and email.',
+                'error_code' => 'INVALID_CONTEXT',
+            ];
+        }
+
+        $endpoint = trim((string) $this->config->gstr3bRetstatusEndpoint) . '?' . http_build_query([
+            'gstin' => strtoupper(trim((string) ($ctx['gstin'] ?? ''))),
+            'returnperiod' => trim((string) ($ctx['ret_period'] ?? '')),
+            'refid' => $reference,
+            'email' => $email,
+        ]);
+
+        return $this->requestWhitebooksGet($endpoint, $ctx, 'GSTR-3B RETSTATUS');
+    }
+
+    public function fetchReturnSummary(array $ctx): array
+    {
+        $email = trim((string) ($ctx['email'] ?? $this->config->email));
+        if ($email === '') {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'GSTR-3B RETSUM email is missing.',
+                'error_code' => 'INVALID_CONTEXT',
+            ];
+        }
+
+        $endpoint = trim((string) $this->config->gstr3bRetsumEndpoint) . '?' . http_build_query([
+            'gstin' => strtoupper(trim((string) ($ctx['gstin'] ?? ''))),
+            'retperiod' => trim((string) ($ctx['ret_period'] ?? '')),
+            'email' => $email,
+        ]);
+
+        return $this->requestWhitebooksGet($endpoint, $ctx, 'GSTR-3B RETSUM');
+    }
+
+    public function normalizeOfficialSummary(array $response): array
+    {
+        $summary = $this->unwrapReturnSummaryPayload($response);
+        $sectionKeys = [
+            'sup_details', 'inter_sup', 'itc_elg', 'inward_sup',
+            'intr_ltfee', 'tx_pmt', 'eco_dtls', 'liab', 'liab_pd',
+        ];
+        foreach ($sectionKeys as $key) {
+            if (is_array($summary[$key] ?? null)) {
+                return $summary;
+            }
+        }
+
+        return [];
+    }
+
+    public function buildOfficialSummarySections(array $response): array
+    {
+        $summary = $this->normalizeOfficialSummary($response);
+        $sections = [];
+
+        $supplyRows = [];
+        $supplyDefinitions = [
+            'osup_det' => '3.1(a) Outward taxable supplies (other than zero rated, nil rated and exempted)',
+            'osup_zero' => '3.1(b) Outward taxable supplies (zero rated)',
+            'osup_nil_exmp' => '3.1(c) Other outward supplies (nil rated, exempted)',
+            'isup_rev' => '3.1(d) Inward supplies liable to reverse charge',
+            'osup_nongst' => '3.1(e) Non-GST outward supplies',
+        ];
+        foreach ($supplyDefinitions as $key => $label) {
+            if (array_key_exists($key, (array) ($summary['sup_details'] ?? []))) {
+                $supplyRows[] = $this->officialTaxAmountRow(
+                    $label,
+                    (array) $summary['sup_details'][$key],
+                    ['txval', 'iamt', 'camt', 'samt', 'csamt']
+                );
+            }
+        }
+        if (is_array($summary['sup_details']['subtotal'] ?? null)) {
+            $providerTotal = $this->officialTaxAmountRow(
+                'Total reported by provider',
+                $summary['sup_details']['subtotal'],
+                ['txval', 'iamt', 'camt', 'samt', 'csamt']
+            );
+            $providerTotal['is_total'] = true;
+            $supplyRows[] = $providerTotal;
+        }
+        if ($supplyRows !== []) {
+            $sections[] = $this->officialTableSection(
+                '3.1',
+                '3.1 Details of Outward Supplies and Inward Supplies Liable to Reverse Charge',
+                $supplyRows,
+                [
+                    'label' => 'Nature of Supplies',
+                    'txval' => 'Total Taxable Value',
+                    'iamt' => 'Integrated Tax',
+                    'camt' => 'Central Tax',
+                    'samt' => 'State/UT Tax',
+                    'csamt' => 'Cess',
+                ]
+            );
+        }
+
+        $ecoRows = [];
+        if (array_key_exists('osup_3_1f', (array) ($summary['sup_details'] ?? []))) {
+            $ecoRows[] = $this->officialTaxAmountRow(
+                'Supplies notified under section 9(5)',
+                (array) $summary['sup_details']['osup_3_1f'],
+                ['txval', 'iamt', 'camt', 'samt', 'csamt']
+            );
+        }
+        foreach (['eco_sup' => 'Supplies on which e-commerce operator is liable', 'eco_reg_sup' => 'Supplies made through registered e-commerce operator'] as $key => $label) {
+            if (array_key_exists($key, (array) ($summary['eco_dtls'] ?? []))) {
+                $ecoRows[] = $this->officialTaxAmountRow($label, (array) $summary['eco_dtls'][$key], ['txval', 'iamt', 'camt', 'samt', 'csamt']);
+            }
+        }
+        if ($ecoRows !== []) {
+            $sections[] = $this->officialTableSection(
+                '3.1.1',
+                '3.1.1 Supplies notified under section 9(5)',
+                $ecoRows,
+                [
+                    'label' => 'Nature of Supplies',
+                    'txval' => 'Total Taxable Value',
+                    'iamt' => 'Integrated Tax',
+                    'camt' => 'Central Tax',
+                    'samt' => 'State/UT Tax',
+                    'csamt' => 'Cess',
+                ]
+            );
+        }
+
+        $interRows = [];
+        foreach (['unreg_details' => 'Unregistered persons', 'comp_details' => 'Composition taxpayers', 'uin_details' => 'UIN holders'] as $key => $label) {
+            if (! array_key_exists($key, (array) ($summary['inter_sup'] ?? []))) {
+                continue;
+            }
+            foreach ($this->normalizeRows($summary['inter_sup'][$key]) as $entry) {
+                $interRows[] = $this->officialInterStateRow($label, $entry);
+            }
+        }
+        if (array_key_exists('inter_sup', $summary)) {
+            $sections[] = $this->officialTableSection(
+                '3.2',
+                '3.2 Inter-State Supplies',
+                $interRows,
+                ['label' => 'Recipient Type', 'pos' => 'Place of Supply', 'txval' => 'Total Taxable Value', 'iamt' => 'Integrated Tax']
+            );
+        }
+
+        $itc = is_array($summary['itc_elg'] ?? null) ? $summary['itc_elg'] : [];
+        $itcDefinitions = [
+            'itc_avl' => ['4(A)', 'ITC Available', ['IMPG' => 'Import of goods', 'IMPS' => 'Import of services', 'ISRC' => 'Inward supplies liable to reverse charge', 'ISD' => 'Input service distributor', 'OTH' => 'All other ITC']],
+            'itc_rev' => ['4(B)', 'ITC Reversed', ['RUL' => 'As per rules 42 and 43 and section 17(5)', 'OTH' => 'Others']],
+            'itc_net' => ['4(C)', 'Net ITC Available', []],
+            'itc_inelg' => ['4(D)', 'Ineligible ITC', ['RUL' => 'As per section 17(5)', 'OTH' => 'Others']],
+        ];
+        foreach ($itcDefinitions as $key => [$number, $title, $typeLabels]) {
+            if (! array_key_exists($key, $itc)) {
+                continue;
+            }
+            $source = $itc[$key];
+            $rows = [];
+            if ($key === 'itc_net') {
+                if (is_array($source)) {
+                    $netRow = $this->officialTaxAmountRow('Net ITC available', $source, ['iamt', 'camt', 'samt', 'csamt']);
+                    $netRow['is_total'] = true;
+                    $rows[] = $netRow;
+                }
+            } else {
+                foreach ($this->normalizeRows($source) as $entry) {
+                    $type = strtoupper(trim((string) ($entry['ty'] ?? '')));
+                    $rows[] = $this->officialTaxAmountRow($typeLabels[$type] ?? ($type !== '' ? $type : 'Provider row'), $entry, ['iamt', 'camt', 'samt', 'csamt']);
+                }
+            }
+            if ($rows !== [] || (is_array($source) && $source === [])) {
+                $sections[] = $this->officialTableSection(
+                    $number,
+                    $number . ' ' . $title,
+                    $rows,
+                    ['label' => 'Details', 'iamt' => 'Integrated Tax', 'camt' => 'Central Tax', 'samt' => 'State/UT Tax', 'csamt' => 'Cess']
+                );
+            }
+        }
+
+        $inward = is_array($summary['inward_sup']['isup_details'] ?? null)
+            ? $summary['inward_sup']['isup_details']
+            : null;
+        if ($inward !== null) {
+            $inwardRows = [];
+            foreach ($this->normalizeRows($inward) as $entry) {
+                $type = strtoupper(trim((string) ($entry['ty'] ?? '')));
+                $typeLabel = match ($type) {
+                    'GST' => 'From composition, exempt and nil-rated suppliers',
+                    'NONGST', 'NON_GST' => 'Non-GST supplies',
+                    default => $type !== '' ? $type : 'Provider row',
+                };
+                $inwardRows[] = [
+                    'label' => $typeLabel,
+                    'inter' => $this->officialNumericCell($entry, ['inter', 'inter_state', 'inter_sup']),
+                    'intra' => $this->officialNumericCell($entry, ['intra', 'intra_state', 'intra_sup']),
+                ];
+            }
+            $sections[] = $this->officialTableSection(
+                '5',
+                '5 Exempt, Nil-Rated and Non-GST Inward Supplies',
+                $inwardRows,
+                ['label' => 'Nature of Supplies', 'inter' => 'Inter-State Supplies', 'intra' => 'Intra-State Supplies']
+            );
+        }
+
+        $charges = is_array($summary['intr_ltfee'] ?? null) ? $summary['intr_ltfee'] : [];
+        $chargeRows = [];
+        foreach (['intr_details' => 'Interest', 'ltfee_details' => 'Late Fee'] as $key => $label) {
+            if (array_key_exists($key, $charges) && is_array($charges[$key])) {
+                $chargeRows[] = $this->officialTaxAmountRow($label, $charges[$key], ['iamt', 'camt', 'samt', 'csamt']);
+            }
+        }
+        if ($chargeRows !== []) {
+            $sections[] = $this->officialTableSection(
+                '5.1',
+                '5.1 Interest and Late Fee',
+                $chargeRows,
+                ['label' => 'Details', 'iamt' => 'Integrated Tax', 'camt' => 'Central Tax', 'samt' => 'State/UT Tax', 'csamt' => 'Cess']
+            );
+        }
+
+        $payment = is_array($summary['tx_pmt'] ?? null) ? $summary['tx_pmt'] : [];
+        foreach (['tx_py' => 'Tax Paid', 'adjnegliab' => 'Adjustment of Negative Liability', 'net_tax_pay' => 'Net Tax Payable'] as $key => $label) {
+            if (! array_key_exists($key, $payment)) {
+                continue;
+            }
+            $paymentRows = [];
+            foreach ($this->normalizeRows($payment[$key]) as $entry) {
+                foreach (['igst', 'cgst', 'sgst', 'cess'] as $head) {
+                    $bucket = is_array($entry[$head] ?? null) ? $entry[$head] : [];
+                    if ($bucket === []) {
+                        continue;
+                    }
+                    $paymentRows[] = [
+                        'label' => trim((string) ($entry['tran_desc'] ?? '')) ?: $label,
+                        'trans_typ' => $entry['trans_typ'] ?? null,
+                        'head' => strtoupper($head),
+                        'tx' => $this->officialNumericCell($bucket, ['tx']),
+                        'intr' => $this->officialNumericCell($bucket, ['intr']),
+                        'fee' => $this->officialNumericCell($bucket, ['fee']),
+                    ];
+                }
+            }
+            if ($paymentRows !== [] || (is_array($payment[$key]) && $payment[$key] === [])) {
+                $sections[] = $this->officialTableSection(
+                    '6.1',
+                    '6.1 Payment of Tax - ' . $label,
+                    $paymentRows,
+                    ['label' => 'Payment Details', 'trans_typ' => 'Transaction Type', 'head' => 'Tax Head', 'tx' => 'Tax', 'intr' => 'Interest', 'fee' => 'Late Fee']
+                );
+            }
+        }
+
+        $known = ['gstin', 'ret_period', 'retperiod', 'sup_details', 'inter_sup', 'itc_elg', 'inward_sup', 'intr_ltfee', 'tx_pmt', 'eco_dtls', 'status_cd', 'status_desc'];
+        foreach ($summary as $key => $value) {
+            if (in_array(strtolower((string) $key), $known, true) || ! is_array($value)) {
+                continue;
+            }
+            $sections[] = $this->officialGenericSection((string) $key, $value);
+        }
+
+        return $sections;
+    }
+
+    private function officialTableSection(string $number, string $title, array $rows, array $columns): array
+    {
+        return ['key' => $number, 'number' => $number, 'title' => $title, 'columns' => $columns, 'rows' => $rows];
+    }
+
+    private function officialTaxAmountRow(string $label, array $source, array $fields): array
+    {
+        $source = is_array($source['subtotal'] ?? null) ? $source['subtotal'] : $source;
+        $aliases = [
+            'txval' => ['txval', 'taxable_value'],
+            'iamt' => ['iamt', 'igst'],
+            'camt' => ['camt', 'cgst'],
+            'samt' => ['samt', 'sgst'],
+            'csamt' => ['csamt', 'cess'],
+        ];
+        $row = ['label' => $label];
+        foreach ($fields as $field) {
+            $row[$field] = $this->officialNumericCell($source, $aliases[$field] ?? [$field]);
+        }
+
+        return $row;
+    }
+
+    private function officialNumericCell(array $source, array $aliases): ?float
+    {
+        foreach ($aliases as $alias) {
+            if (array_key_exists($alias, $source) && is_numeric($source[$alias])) {
+                return (float) $source[$alias];
+            }
+        }
+
+        return null;
+    }
+
+    private function officialInterStateRow(string $label, array $source): array
+    {
+        $source = is_array($source['subtotal'] ?? null) ? $source['subtotal'] : $source;
+        return [
+            'label' => $label,
+            'pos' => $source['pos'] ?? null,
+            'txval' => $this->officialNumericCell($source, ['txval', 'taxable_value']),
+            'iamt' => $this->officialNumericCell($source, ['iamt', 'igst']),
+        ];
+    }
+
+    private function officialGenericSection(string $key, array $source): array
+    {
+        $rows = [];
+        $this->flattenOfficialSummaryRows($source, $key, $rows);
+        return $this->officialTableSection(
+            ucwords(str_replace(['_', '-'], ' ', $key)),
+            ucwords(str_replace(['_', '-'], ' ', $key)),
+            $rows,
+            ['field' => 'Provider Field', 'value' => 'Provider Value']
+        );
+    }
+
+    private function flattenOfficialSummaryRows(array $payload, string $path, array &$rows): void
+    {
+        foreach ($payload as $key => $value) {
+            $field = is_int($key) ? $path . '[' . ($key + 1) . ']' : ($path === '' ? (string) $key : $path . '.' . $key);
+            if (is_array($value)) {
+                $this->flattenOfficialSummaryRows($value, $field, $rows);
+                continue;
+            }
+            if ($value === null || is_object($value) || is_resource($value)) {
+                continue;
+            }
+            $rows[] = ['field' => $field, 'value' => $value];
+        }
+    }
+
+    public function offsetReturn(array $ctx, array $payload): array
+    {
+        $endpoint = trim((string) $this->config->offsetGstr3bEndpoint);
+        $email = trim((string) ($ctx['email'] ?? $this->config->email));
+        if ($endpoint === '' || $email === '') {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => $endpoint === ''
+                    ? 'GSTR-3B RETOFFSET endpoint is not configured.'
+                    : 'GSTR-3B RETOFFSET email is missing.',
+                'error_code' => $endpoint === '' ? 'CONFIG' : 'INVALID_CONTEXT',
+            ];
+        }
+
+        $endpoint .= (str_contains($endpoint, '?') ? '&' : '?') . http_build_query(['email' => $email]);
+        $requestContext = [
+            'gstin' => strtoupper(trim((string) ($ctx['gstin'] ?? ''))),
+            'ret_period' => trim((string) ($ctx['ret_period'] ?? '')),
+            'gst_username' => (string) ($ctx['gst_username'] ?? $ctx['username'] ?? ''),
+            'state_cd' => (string) ($ctx['state_cd'] ?? ''),
+            'ip_address' => (string) ($ctx['ip_address'] ?? ''),
+            'txn' => (string) ($ctx['txn'] ?? ''),
+            'client_id' => (string) ($ctx['client_id'] ?? $this->config->clientId),
+            'client_secret' => (string) ($ctx['client_secret'] ?? $this->config->clientSecret),
+        ];
+
+        return $this->requestWhitebooksJson('PUT', $endpoint, $requestContext, $payload, 'GSTR-3B RETOFFSET', true);
+    }
+
+    public function fileReturn(array $ctx, array $finalRetsum, string $evcOtp): array
+    {
+        $email = trim((string) ($ctx['email'] ?? $this->config->email));
+        $gstin = strtoupper(trim((string) ($ctx['gstin'] ?? '')));
+        $pan = strtoupper(trim((string) ($ctx['pan'] ?? '')));
+        $otp = trim($evcOtp);
+        if ($email === '' || $gstin === '' || $pan === '' || $otp === '') {
+            return $this->flowFailure('RETEVCFILE', [
+                'error' => 'Direct WhiteBooks RETEVCFILE requires email, gstin, pan, and evcotp.',
+                'error_code' => 'INVALID_CONTEXT',
+                'status_code' => 422,
+            ]);
+        }
+        if ($finalRetsum === [] || $this->normalizeOfficialSummary($finalRetsum) === []) {
+            return $this->flowFailure('RETEVCFILE', [
+                'error' => 'A valid final WhiteBooks GSTR-3B RETSUM is required for RETEVCFILE.',
+                'error_code' => 'INVALID_RETSUM_PAYLOAD',
+                'status_code' => 422,
+            ]);
+        }
+
+        if ($finalRetsum === [] || $this->normalizeOfficialSummary($finalRetsum) === []) {
+            return $this->flowFailure('RETEVCFILE', [
+                'error' => 'A valid final WhiteBooks GSTR-3B RETSUM is required for RETEVCFILE.',
+                'error_code' => 'INVALID_RETSUM_PAYLOAD',
+                'status_code' => 422,
+            ]);
+        }
+
+        $endpoint = trim((string) $this->config->fileGstr3bEndpoint) . '?' . http_build_query([
+            'email' => $email,
+            'pan' => $pan,
+            'evcotp' => $otp,
+        ]);
+
+        return $this->requestWhitebooksRetEvcFile($endpoint, $ctx, $finalRetsum);
+    }
+
+    private function requestWhitebooksRetEvcFile(string $endpoint, array $ctx, array $payload): array
+    {
+        try {
+            $client = Services::curlrequest();
+            $response = $client->request('POST', $endpoint, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'application/json',
+                    'gstin' => (string) ($ctx['gstin'] ?? ''),
+                    'ret_period' => (string) ($ctx['ret_period'] ?? ''),
+                    'gst_username' => (string) ($ctx['gst_username'] ?? $ctx['username'] ?? ''),
+                    'state_cd' => (string) ($ctx['state_cd'] ?? ''),
+                    'ip_address' => (string) ($ctx['ip_address'] ?? ''),
+                    'txn' => (string) ($ctx['txn'] ?? ''),
+                    'client_id' => (string) ($ctx['client_id'] ?? $this->config->clientId),
+                    'client_secret' => (string) ($ctx['client_secret'] ?? $this->config->clientSecret),
+                ],
+                'http_errors' => false,
+                'verify' => $this->config->verifySSL,
+                'timeout' => $this->config->timeout,
+                'json' => $payload,
+            ]);
+            $statusCode = $response->getStatusCode();
+            $raw = $response->getBody();
+            $data = json_decode($raw, true);
+            $data = is_array($data) ? $data : [];
+            $statusCd = (string) ($data['status_cd'] ?? '');
+            $ok = ($statusCode >= 200 && $statusCode < 300) && ($statusCd === '' || $statusCd === '1');
+
+            return [
+                'ok' => $ok,
+                'status_code' => $statusCode,
+                'data' => $data,
+                'raw' => $raw,
+                'error' => $ok ? '' : $this->extractErrorMessage($data, 'GSTR-3B RETEVCFILE request failed.'),
+                'error_code' => $ok ? '' : (string) ($data['error']['error_cd'] ?? $data['error']['errorCode'] ?? ''),
+            ];
+        } catch (Throwable) {
+            return [
+                'ok' => false,
+                'status_code' => 0,
+                'data' => [],
+                'raw' => '',
+                'error' => 'Unable to connect to WhiteBooks GSTR-3B RETEVCFILE API. The OTP value was not recorded.',
+                'error_code' => 'NETWORK',
+            ];
+        }
+    }
+
+    private function flowFailure(string $step, array $result): array
+    {
+        return [
+            'ok' => false,
+            'step' => $step,
+            'status_code' => (int) ($result['status_code'] ?? 502),
+            'data' => is_array($result['data'] ?? null) ? $result['data'] : [],
+            'raw' => (string) ($result['raw'] ?? ''),
+            'error' => (string) ($result['error'] ?? ($step . ' failed.')),
+            'error_code' => (string) ($result['error_code'] ?? ($step . '_FAILED')),
+        ];
+    }
+
+    private function extractFirstValue($payload, array $keys): string
+    {
+        if (! is_array($payload)) {
+            return '';
+        }
+
+        foreach ($payload as $key => $value) {
+            if (in_array(strtolower((string) $key), array_map('strtolower', $keys), true) && is_scalar($value)) {
+                $candidate = trim((string) $value);
+                if ($candidate !== '') {
+                    return $candidate;
+                }
+            }
+            if (is_array($value)) {
+                $candidate = $this->extractFirstValue($value, $keys);
+                if ($candidate !== '') {
+                    return $candidate;
+                }
+            }
+        }
+
+        return '';
+    }
+
+    private function derivePan(string $gstin): string
+    {
+        $gstin = strtoupper(trim($gstin));
+        return strlen($gstin) === 15 ? substr($gstin, 2, 10) : '';
     }
 
     public function fetchLedgerBalances(array $ctx): array
     {
         $gstin = strtoupper(trim((string) ($ctx['gstin'] ?? '')));
         $returnPeriod = trim((string) ($ctx['ret_period'] ?? ''));
+        $email = trim((string) ($ctx['email'] ?? $this->config->email));
+        $userId = (int) ($ctx['user_id'] ?? 0);
+        $partyId = (int) ($ctx['party_id'] ?? 0);
 
-        $result = $this->callManagedApi('GET', trim((string) $this->config->gstr3bLedgerBalanceEndpoint), $ctx, [
-            '{RETPERIOD}' => $returnPeriod,
-            '{GSTIN}' => $gstin,
-        ], 'GSTR-3B LEDGER BAL');
+        if (
+            $gstin === ''
+            || $email === ''
+            || ! preg_match('/^(0[1-9]|1[0-2])(\d{4})$/D', $returnPeriod, $matches)
+            || ! checkdate((int) $matches[1], 1, (int) $matches[2])
+        ) {
+            return [
+                'ok' => false,
+                'data' => [],
+                'balances' => $this->extractLedgerBalances([]),
+                'status_code' => 422,
+                'raw' => '',
+                'error' => 'GSTR-3B LEDGER balance fetch requires a valid GSTIN, ret_period (MMYYYY), and email.',
+                'error_code' => 'INVALID_CONTEXT',
+            ];
+        }
 
-        $payload = is_array($result['data'] ?? null) ? $result['data'] : [];
+        if ($userId > 0 && $partyId > 0) {
+            $saved = $this->ledgerBalanceService->loadSavedBalances(
+                $userId,
+                $partyId,
+                $gstin,
+                $returnPeriod,
+                86400,
+                (string) $this->config->clientId
+            );
+            if (($saved['found'] ?? false) && ($saved['fresh'] ?? false)) {
+                return [
+                    'ok' => (bool) ($saved['ok'] ?? false),
+                    'cash_ok' => (bool) ($saved['cash_ok'] ?? false),
+                    'itc_ok' => (bool) ($saved['itc_ok'] ?? false),
+                    'data' => [
+                        'cash' => $saved['data']['cash'] ?? [],
+                        'itc' => $saved['data']['itc'] ?? [],
+                    ],
+                    'balances' => $this->extractLedgerBalances([
+                        'cash' => $saved['data']['cash'] ?? [],
+                        'itc' => $saved['data']['itc'] ?? [],
+                    ]),
+                    'status_code' => 200,
+                    'raw' => '',
+                    'error' => '',
+                    'error_code' => '',
+                    'date_range' => $saved['date_range'] ?? [],
+                ];
+            }
+        }
+
+        $registrationDate = trim((string) ($ctx['registration_date'] ?? ''));
+        if ($registrationDate === '') {
+            $registrationDateResult = $this->ledgerBalanceService->resolveRegistrationDate($gstin);
+            if ($registrationDateResult['ok'] ?? false) {
+                $registrationDate = (string) ($registrationDateResult['date'] ?? '');
+            }
+        }
+        $ledger = $this->ledgerBalanceService->fetch(
+            $gstin,
+            $returnPeriod,
+            $email,
+            $ctx,
+            $registrationDate !== '' ? $registrationDate : null
+        );
+        if ($userId > 0 && $partyId > 0) {
+            $this->ledgerBalanceService->persistSuccessfulBalances(
+                $userId,
+                $partyId,
+                $gstin,
+                $returnPeriod,
+                $ledger,
+                (string) $this->config->clientId
+            );
+        }
+        $cashResponse = is_array($ledger['cash'] ?? null) ? $ledger['cash'] : [];
+        $itcResponse = is_array($ledger['itc'] ?? null) ? $ledger['itc'] : [];
+
+        $payload = [
+            'cash' => is_array($cashResponse['data'] ?? null) ? $cashResponse['data'] : [],
+            'itc' => is_array($itcResponse['data'] ?? null) ? $itcResponse['data'] : [],
+        ];
+        $missingAmounts = $this->missingLedgerBalanceAmounts($payload);
+        $cashOk = (bool) ($cashResponse['success'] ?? false)
+            && ! array_filter($missingAmounts, static fn (string $field): bool => str_starts_with($field, 'cash.'));
+        $itcOk = (bool) ($itcResponse['success'] ?? false)
+            && ! array_filter($missingAmounts, static fn (string $field): bool => str_starts_with($field, 'itc.'));
+        $ok = $cashOk && $itcOk;
+        $providerFailed = ! (bool) ($cashResponse['success'] ?? false) || ! (bool) ($itcResponse['success'] ?? false);
+        $error = $ok
+            ? ''
+            : ($providerFailed
+                ? trim(
+                    (string) ($cashResponse['success'] ?? false ? '' : ('CASH: ' . (string) ($cashResponse['error'] ?? ''))) . ' '
+                    . (string) ($itcResponse['success'] ?? false ? '' : ('ITC: ' . (string) ($itcResponse['error'] ?? ''))),
+                    ' '
+                )
+                : 'Required closing cash or opening ITC ledger amounts are missing or invalid: ' . implode(', ', $missingAmounts));
 
         return [
-            'ok' => (bool) ($result['ok'] ?? false),
+            'ok' => $ok,
+            'cash_ok' => $cashOk,
+            'itc_ok' => $itcOk,
             'data' => $payload,
             'balances' => $this->extractLedgerBalances($payload),
-            'status_code' => (int) ($result['status_code'] ?? 0),
-            'raw' => (string) ($result['raw'] ?? ''),
-            'error' => (string) ($result['error'] ?? ''),
-            'error_code' => (string) ($result['error_code'] ?? ''),
+            'status_code' => (int) ($ledger['status_code'] ?? 0),
+            'raw' => (string) ($ledger['raw'] ?? ''),
+            'date_range' => $ledger['date_range'] ?? [],
+            'error' => $error,
+            'error_code' => $ok ? '' : ($providerFailed ? 'LEDGER_FETCH_FAILED' : 'LEDGER_BALANCE_UNAVAILABLE'),
         ];
     }
 
@@ -460,86 +2637,6 @@ class Gstr3bManagedService
         ];
     }
 
-    private function callManagedApi(string $method, string $endpoint, array $ctx, array $replacements, string $label): array
-    {
-        if ($endpoint === '') {
-            return [
-                'ok' => false,
-                'status_code' => 0,
-                'data' => [],
-                'raw' => '',
-                'error' => $label . ' endpoint is not configured.',
-                'error_code' => 'CONFIG',
-            ];
-        }
-
-        $url = strtr($endpoint, $replacements);
-
-        try {
-            $client = Services::curlrequest();
-            $response = $client->request($method, $url, [
-                'headers' => $this->buildHeaders($ctx),
-                'http_errors' => false,
-                'verify' => $this->config->verifySSL,
-                'timeout' => $this->config->timeout,
-            ]);
-
-            $statusCode = $response->getStatusCode();
-            $raw = $response->getBody();
-            $data = json_decode($raw, true);
-            if (! is_array($data)) {
-                $data = [];
-            }
-
-            $statusCd = (string) ($data['status_cd'] ?? '');
-            $ok = ($statusCode >= 200 && $statusCode < 300) && ($statusCd === '' || $statusCd === '1');
-
-            if (! $ok) {
-                log_message(
-                    'error',
-                    'GST managed {label} API [{method}] {url} => HTTP {status}, status_cd={statusCd}, error={error}',
-                    [
-                        'label'    => $label,
-                        'method'   => $method,
-                        'url'      => $url,
-                        'status'   => $statusCode,
-                        'statusCd' => $statusCd,
-                        'error'    => $this->extractErrorMessage($data, $label . ' request failed.'),
-                    ]
-                );
-            }
-
-            return [
-                'ok' => $ok,
-                'status_code' => $statusCode,
-                'data' => $data,
-                'raw' => $raw,
-                'error' => $ok ? '' : $this->extractErrorMessage($data, $label . ' request failed.'),
-                'error_code' => $ok ? '' : (string) ($data['error']['error_cd'] ?? ''),
-            ];
-        } catch (Throwable $e) {
-            log_message(
-                'error',
-                'GST managed {label} API [{method}] {url} transport failure: {message}',
-                [
-                    'label' => $label,
-                    'method' => $method,
-                    'url' => $url,
-                    'message' => $e->getMessage(),
-                ]
-            );
-
-            return [
-                'ok' => false,
-                'status_code' => 0,
-                'data' => [],
-                'raw' => '',
-                'error' => 'Unable to connect to GSTCafe managed ' . $label . ' API: ' . $e->getMessage(),
-                'error_code' => 'NETWORK',
-            ];
-        }
-    }
-
     private function requestConfiguredEndpoint(string $method, string $endpoint, array $ctx, array $payload, string $missingMessage, string $label): array
     {
         $endpoint = trim($endpoint);
@@ -586,7 +2683,7 @@ class Gstr3bManagedService
                     [
                         'label'    => $label,
                         'method'   => $method,
-                        'url'      => $endpoint,
+                        'url'      => $this->maskEndpoint($endpoint),
                         'status'   => $statusCode,
                         'statusCd' => $statusCd,
                         'error'    => $this->extractErrorMessage($data, $label . ' request failed.'),
@@ -609,7 +2706,7 @@ class Gstr3bManagedService
                 [
                     'label' => $label,
                     'method' => $method,
-                    'url' => $endpoint,
+                        'url' => $this->maskEndpoint($endpoint),
                     'message' => $e->getMessage(),
                 ]
             );
@@ -688,7 +2785,7 @@ class Gstr3bManagedService
             return [];
         }
 
-        return [
+        $savePayload = [
             'gstin' => $gstin,
             'ret_period' => $returnPeriod,
             'sup_details' => $this->buildSaveSupDetails($structured['sup_details'] ?? []),
@@ -696,8 +2793,14 @@ class Gstr3bManagedService
             'itc_elg' => $this->buildSaveItcElg($structured['itc_elg'] ?? []),
             'inward_sup' => $this->buildSaveInwardSup($structured['inward_sup'] ?? []),
             'intr_ltfee' => $this->buildSaveInterestLateFee($structured['intr_ltfee'] ?? []),
-            'eco_dtls' => $this->buildSaveEcoDetails($structured['eco_dtls'] ?? []),
         ];
+
+        $ecoDetails = $this->buildSaveEcoDetails($structured['eco_dtls'] ?? []);
+        if ($ecoDetails !== []) {
+            $savePayload['eco_dtls'] = $ecoDetails;
+        }
+
+        return $savePayload;
     }
 
     private function tableRows(array $tablesById, string $tableId): array
@@ -723,23 +2826,24 @@ class Gstr3bManagedService
         return ['txval' => 0.0, 'iamt' => 0.0, 'camt' => 0.0, 'samt' => 0.0, 'csamt' => 0.0];
     }
 
-    private function taxRowByNatureAliases(array $rows, array $aliases): array
+    private function taxRowByNatureAliases(array $rows, array $aliases, array $fields = ['txval', 'iamt', 'camt', 'samt', 'csamt']): array
     {
         $expected = array_values(array_filter(array_map([$this, 'normalizeIdentifier'], $aliases)));
         foreach ($rows as $row) {
             $nature = $this->normalizeIdentifier(trim((string) ($row['nature'] ?? '')));
             if ($nature !== '' && in_array($nature, $expected, true)) {
-                return [
+                $taxAmounts = [
                     'txval' => $this->toFloat($row['taxable_value'] ?? 0),
                     'iamt' => $this->toFloat($row['igst'] ?? 0),
                     'camt' => $this->toFloat($row['cgst'] ?? 0),
                     'samt' => $this->toFloat($row['sgst'] ?? 0),
                     'csamt' => $this->toFloat($row['cess'] ?? 0),
                 ];
+                return array_intersect_key($taxAmounts, array_flip($fields));
             }
         }
 
-        return ['txval' => 0.0, 'iamt' => 0.0, 'camt' => 0.0, 'samt' => 0.0, 'csamt' => 0.0];
+        return array_fill_keys($fields, 0.0);
     }
 
     private function interSupRowsByRecipient(array $rows, string $recipientType): array
@@ -868,7 +2972,7 @@ class Gstr3bManagedService
             'State/UT Tax' => 'samt',
             'Cess' => 'csamt',
         ];
-        $totals = ['txval' => 0.0, 'iamt' => 0.0, 'camt' => 0.0, 'samt' => 0.0, 'csamt' => 0.0];
+        $totals = ['iamt' => 0.0, 'camt' => 0.0, 'samt' => 0.0, 'csamt' => 0.0];
 
         foreach ($rows as $row) {
             $taxHead = trim((string) ($row['tax_head'] ?? ''));
@@ -943,10 +3047,41 @@ class Gstr3bManagedService
     private function buildSaveEcoDetails($payload): array
     {
         $source = is_array($payload) ? $payload : [];
+        $fieldAliases = [
+            'txval' => ['txval', 'taxable_value'],
+            'iamt' => ['iamt', 'igst'],
+            'camt' => ['camt', 'cgst'],
+            'samt' => ['samt', 'sgst'],
+            'csamt' => ['csamt', 'cess'],
+        ];
+        foreach (['eco_sup', 'eco_reg_sup'] as $key) {
+            if (! is_array($source[$key] ?? null) || $source[$key] === []) {
+                return [];
+            }
+
+            foreach ($fieldAliases as $aliases) {
+                $hasNumericValue = false;
+                foreach ($aliases as $alias) {
+                    if (array_key_exists($alias, $source[$key]) && is_numeric($source[$key][$alias])) {
+                        $hasNumericValue = true;
+                        break;
+                    }
+                }
+                if (! $hasNumericValue) {
+                    return [];
+                }
+            }
+        }
+
         return [
             'eco_sup' => $this->buildTaxHeadTotals(is_array($source['eco_sup'] ?? null) ? $source['eco_sup'] : []),
             'eco_reg_sup' => $this->buildTaxHeadTotals(is_array($source['eco_reg_sup'] ?? null) ? $source['eco_reg_sup'] : []),
         ];
+    }
+
+    private function buildSaveEcoDetailsFromStructured($payload): array
+    {
+        return $this->buildSaveEcoDetails($payload);
     }
 
     private function buildSaveTaxTypeRows($payload, array $types): array
@@ -1893,7 +4028,7 @@ class Gstr3bManagedService
         $remainingCredit[$sourceHead] -= $amount;
         $remainingTax[$targetHead] -= $amount;
         $utilized[$sourceHead][$targetHead] += $amount;
-    }
+        }
 
     private function buildSummary(string $returnPeriod, string $gstin, array $supDetails, array $itc, array $interest, array $payments, array $interSup, array $ecommerce, array $flags): array
     {
@@ -2289,8 +4424,125 @@ class Gstr3bManagedService
 
     private function extractErrorMessage(array $data, string $fallback): string
     {
-        $message = trim((string) (($data['error']['message'] ?? '') ?: ($data['message'] ?? '')));
-        return $message !== '' ? $message : $fallback;
+        $candidates = [
+            is_array($data['error'] ?? null)
+                ? ($data['error']['message'] ?? $data['error']['errorMessage'] ?? $data['error']['error_desc'] ?? '')
+                : ($data['error'] ?? ''),
+            $data['error_message'] ?? '',
+            $data['errorMessage'] ?? '',
+            $data['errors'] ?? '',
+            $data['error_report'] ?? '',
+            $data['message'] ?? '',
+            $data['status_desc'] ?? '',
+        ];
+
+        foreach ($candidates as $candidate) {
+            $message = $this->normalizeProviderMessage($candidate);
+            if ($message !== '') {
+                return $this->sanitizeProviderDiagnostic($message);
+            }
+        }
+
+        return $this->sanitizeProviderDiagnostic($fallback);
+    }
+
+    private function extractProviderErrorCode(array $data): string
+    {
+        $error = $data['error'] ?? null;
+        $candidates = [
+            is_array($error) ? ($error['error_cd'] ?? $error['errorCode'] ?? $error['code'] ?? '') : '',
+            $data['error_cd'] ?? '',
+            $data['errorCode'] ?? '',
+            $data['error_code'] ?? '',
+        ];
+
+        foreach ($candidates as $candidate) {
+            if (is_scalar($candidate) && trim((string) $candidate) !== '') {
+                return $this->sanitizeProviderDiagnostic((string) $candidate);
+            }
+        }
+
+        foreach (['errors', 'error_report'] as $field) {
+            $code = $this->findProviderErrorCode($data[$field] ?? null);
+            if ($code !== '') {
+                return $this->sanitizeProviderDiagnostic($code);
+            }
+        }
+
+        return '';
+    }
+
+    private function findProviderErrorCode($value): string
+    {
+        if (! is_array($value)) {
+            return '';
+        }
+
+        foreach (['error_cd', 'errorCode', 'error_code', 'code'] as $key) {
+            if (isset($value[$key]) && is_scalar($value[$key]) && trim((string) $value[$key]) !== '') {
+                return (string) $value[$key];
+            }
+        }
+
+        foreach ($value as $nested) {
+            $code = $this->findProviderErrorCode($nested);
+            if ($code !== '') {
+                return $code;
+            }
+        }
+
+        return '';
+    }
+
+    private function normalizeProviderMessage($value): string
+    {
+        if (is_scalar($value)) {
+            return trim((string) $value);
+        }
+        if (! is_array($value)) {
+            return '';
+        }
+
+        foreach (['message', 'error_message', 'errorMessage', 'description', 'detail', 'error_desc'] as $key) {
+            if (isset($value[$key]) && is_scalar($value[$key]) && trim((string) $value[$key]) !== '') {
+                return trim((string) $value[$key]);
+            }
+        }
+
+        foreach ($value as $nested) {
+            $message = $this->normalizeProviderMessage($nested);
+            if ($message !== '') {
+                return $message;
+            }
+        }
+
+        return '';
+    }
+
+    private function sanitizeProviderDiagnostic(string $value): string
+    {
+        return (string) preg_replace([
+            '/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i',
+            '/\b\d{2}[A-Z]{5}\d{4}[A-Z]\d[Z0-9][A-Z0-9]\b/i',
+            '/\b[A-Z]{5}\d{4}[A-Z]\b/i',
+            '/\b(client[_ -]?secret|client[_ -]?id|token|otp|txn)\b\s*[:=]\s*["\']?[^,\s"\'&}]+/i',
+            '/\bBearer\s+[A-Z0-9._~-]+/i',
+        ], [
+            '[email masked]',
+            '[gstin masked]',
+            '[pan masked]',
+            '$1=[masked]',
+            'Bearer [masked]',
+        ], $value);
+    }
+
+    private function maskEndpoint(string $endpoint): string
+    {
+        return (string) preg_replace_callback(
+            '/([?&](?:evcOtp|otp|signId|email|gstin|retperiod|ret_period)=)[^&]*/i',
+            static fn (array $match): string => $match[1] . '***MASKED***',
+            $endpoint
+        );
     }
 
     private function buildUserFacingError(string $errorCode, string $errorMessage): string
@@ -2342,39 +4594,51 @@ class Gstr3bManagedService
         return array_values(array_filter(is_array($rows) ? $rows : [], 'is_array'));
     }
 
+    /**
+     * $payload is the merged { cash: <WhiteBooks /ledgers/cashdtl body>, itc: <WhiteBooks /ledgers/itc body> }
+     * shape produced by fetchLedgerBalances(). Field names below (op_bal, tot_rng_bal, igstbal, igstTaxBal, ...)
+     * come straight from the WhiteBooks response schema used by the working ledger balance page
+     * (GstPartiesController::ajax_get_ledger_data).
+     */
     private function extractLedgerBalances(array $payload): array
     {
+        $balances = $this->parsePaymentLedgerBalances($payload);
+
         return [
-            'opening_cash_ledger' => max(0.0, $this->resolveLedgerTotal($payload, ['cash', 'cash_bal', 'cash_balance', 'cashledger', 'cash_ledger'], ['cash_bal', 'cash_balance', 'cash_total', 'cash_ledger_balance'])),
-            'opening_credit_ledger' => max(0.0, $this->resolveLedgerTotal($payload, ['itc', 'itc_bal', 'itc_balance', 'credit', 'credit_balance', 'creditledger', 'credit_ledger', 'itcledger', 'itc_ledger'], ['itc_bal', 'itc_balance', 'credit_balance', 'credit_ledger_balance', 'itc_ledger_balance'])),
+            'opening_cash_ledger' => max(0.0, (float) ($balances['cash_closing_total'] ?? 0)),
+            'opening_credit_ledger' => array_sum(array_map(
+                static fn ($amount): float => max(0.0, (float) ($amount ?? 0)),
+                (array) ($balances['itc_opening'] ?? [])
+            )),
         ];
     }
 
-    private function extractLedgerHeadBreakdown(array $payload): array
+    private function extractLedgerHeadBreakdown(array $payload, bool $useClosingCash = false): array
     {
-        $creditBucket = $this->findNestedArrayByKeys($payload, ['itc_bal', 'itc_balance', 'credit_balance', 'credit_ledger', 'itc_ledger']);
-        $cashBucket = $this->findNestedArrayByKeys($payload, ['cash_bal', 'cash_balance', 'cash_ledger']);
-        $credit = $this->emptyTaxHeadAmounts();
-        $cash = $this->emptyCashLedgerHeadBreakdown();
-
-        foreach (array_keys($credit) as $head) {
-            $credit[$head] = max(0.0, $this->findFirstNumberByKeys($creditBucket, [$head . '_bal', $head, $this->ledgerHeadAmountKey($head)]));
-
-            $headBucket = is_array($cashBucket[$head] ?? null) ? $cashBucket[$head] : [];
-            $cash[$head] = [
-                'tax' => max(0.0, $this->findFirstNumberByKeys($headBucket, ['tx', 'tax'])),
-                'interest' => max(0.0, $this->findFirstNumberByKeys($headBucket, ['intr', 'interest'])),
-                'late_fee' => max(0.0, $this->findFirstNumberByKeys($headBucket, ['fee', 'late_fee'])),
-                'other' => max(0.0, $this->findFirstNumberByKeys($headBucket, ['oth', 'other'])),
-                'penalty' => max(0.0, $this->findFirstNumberByKeys($headBucket, ['pen', 'penalty'])),
-                'total' => max(0.0, $this->findFirstNumberByKeys($cashBucket, [$head . '_tot_bal'], $this->sumCashBucket($headBucket))),
-            ];
-        }
+        $balances = $this->parsePaymentLedgerBalances($payload);
+        $cash = $useClosingCash ? $balances['cash_closing'] : $balances['cash_opening'];
+        $credit = array_map(
+            static fn ($amount): float => max(0.0, (float) ($amount ?? 0)),
+            $balances['itc_opening']
+        );
 
         return [
             'credit' => $credit,
             'cash' => $cash,
         ];
+    }
+
+    private function parsePaymentLedgerBalances(array $payload): array
+    {
+        $cash = is_array($payload['cash'] ?? null) ? $payload['cash'] : [];
+        $itc = is_array($payload['itc'] ?? null) ? $payload['itc'] : [];
+
+        return $this->ledgerBalanceService->parsePaymentBalances($cash, $itc);
+    }
+
+    private function missingLedgerBalanceAmounts(array $payload): array
+    {
+        return $this->parsePaymentLedgerBalances($payload)['missing'];
     }
 
     private function emptyTaxHeadAmounts(): array
@@ -2390,72 +4654,6 @@ class Gstr3bManagedService
             'sgst' => ['tax' => 0.0, 'interest' => 0.0, 'late_fee' => 0.0, 'other' => 0.0, 'penalty' => 0.0, 'total' => 0.0],
             'cess' => ['tax' => 0.0, 'interest' => 0.0, 'late_fee' => 0.0, 'other' => 0.0, 'penalty' => 0.0, 'total' => 0.0],
         ];
-    }
-
-    private function ledgerHeadAmountKey(string $head): string
-    {
-        return match ($head) {
-            'igst' => 'iamt',
-            'cgst' => 'camt',
-            'sgst' => 'samt',
-            'cess' => 'csamt',
-            default => $head,
-        };
-    }
-
-    private function sumCashBucket(array $bucket): float
-    {
-        return max(
-            0.0,
-            $this->findFirstNumberByKeys($bucket, ['tx', 'tax'])
-            + $this->findFirstNumberByKeys($bucket, ['intr', 'interest'])
-            + $this->findFirstNumberByKeys($bucket, ['fee', 'late_fee'])
-            + $this->findFirstNumberByKeys($bucket, ['oth', 'other'])
-            + $this->findFirstNumberByKeys($bucket, ['pen', 'penalty'])
-        );
-    }
-
-    private function resolveLedgerTotal(array $payload, array $bucketKeys, array $directKeys): float
-    {
-        $bucket = $this->findNestedArrayByKeys($payload, $bucketKeys);
-        if ($bucket !== []) {
-            $explicitTotal = $this->findFirstNumberByKeys($bucket, ['tot_rng_bal', 'tot_bal', 'total_balance', 'balance', 'bal', 'closing_balance', 'opening_balance'], -1.0);
-            if ($explicitTotal >= 0) {
-                return $explicitTotal;
-            }
-
-            return $this->sumLedgerHeadValues($bucket);
-        }
-
-        return $this->findFirstNumberByKeys($payload, $directKeys, 0.0);
-    }
-
-    private function findNestedArrayByKeys(array $payload, array $keys): array
-    {
-        $expected = array_values(array_filter(array_map([$this, 'normalizeIdentifier'], $keys)));
-        foreach ($payload as $key => $value) {
-            $normalizedKey = is_string($key) ? $this->normalizeIdentifier($key) : '';
-            if ($normalizedKey !== '' && in_array($normalizedKey, $expected, true) && is_array($value)) {
-                return $value;
-            }
-
-            if (is_array($value)) {
-                $found = $this->findNestedArrayByKeys($value, $keys);
-                if ($found !== []) {
-                    return $found;
-                }
-            }
-        }
-
-        return [];
-    }
-
-    private function sumLedgerHeadValues(array $payload): float
-    {
-        return $this->findFirstNumberByKeys($payload, ['igst_bal', 'igst', 'iamt'], 0.0)
-            + $this->findFirstNumberByKeys($payload, ['cgst_bal', 'cgst', 'camt'], 0.0)
-            + $this->findFirstNumberByKeys($payload, ['sgst_bal', 'sgst', 'samt'], 0.0)
-            + $this->findFirstNumberByKeys($payload, ['cess_bal', 'cess', 'csamt'], 0.0);
     }
 
     private function toFloat($value): float
@@ -2615,6 +4813,18 @@ class Gstr3bManagedService
         }
 
         return false;
+    }
+
+    private function datasetSectionRowCount(array $dataset): int
+    {
+        $count = 0;
+        foreach ((array) ($dataset['sections'] ?? []) as $section) {
+            foreach ((array) ($section['tables'] ?? []) as $table) {
+                $count += count((array) ($table['rows'] ?? []));
+            }
+        }
+
+        return $count;
     }
 
     private function sectionTaxableAmount(string $slug, array $summary, array $section): float

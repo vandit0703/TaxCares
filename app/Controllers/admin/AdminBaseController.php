@@ -39,6 +39,7 @@ abstract class AdminBaseController extends BaseController
 
         $activityModel = new AdminActivityLogModel();
         $inquiryModel = new WebsiteInquiryModel();
+        $db = \Config\Database::connect();
         $admin = current_admin() ?? [];
 
         $viewData = array_merge([
@@ -52,6 +53,13 @@ abstract class AdminBaseController extends BaseController
                     'label' => 'New inquiries',
                     'count' => $inquiryModel->where('status', 'new')->countAllResults(),
                     'url' => site_url('admin/inquiries'),
+                ],
+                [
+                    'label' => 'CA assistance requests',
+                    'count' => $db->tableExists('ca_assistance_requests')
+                        ? (int) $db->table('ca_assistance_requests')->where('status', 'new')->countAllResults()
+                        : 0,
+                    'url' => site_url('admin/ca-assistance-requests'),
                 ],
             ],
             'recentAdminActivities' => $activityModel->recent(8),

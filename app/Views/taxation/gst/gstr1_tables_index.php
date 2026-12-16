@@ -10,6 +10,10 @@ $pgstin = esc((string) ($party['party_gstin'] ?? '-'));
 $pid    = esc((string) ($party['id'] ?? ''));
 $gstin  = esc($meta['gstin'] ?? $party['party_gstin'] ?? '');
 $fp     = esc($meta['fp'] ?? '');
+$returnType = strtoupper((string) ($returnType ?? 'GSTR1'));
+$isGstr1a = $returnType === 'GSTR1A';
+$gstBaseUrl = (string) ($gstBaseUrl ?? site_url('gst'));
+$tableFormUrl = site_url('tax/gst-return/' . $pid . ($isGstr1a ? '/gstr1a/form' : '/gstr1-form'));
 
 $providerStatus = (string) ($filing['provider_status'] ?? '');
 
@@ -373,32 +377,32 @@ $s4Done = ($providerStatus === 'filed');
 
   <!-- Hero -->
   <div class="gt-hero">
-    <h2><i class="bi bi-file-earmark-text"></i> GSTR-1 Filing</h2>
-    <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;position:relative;z-index:1;">
+    <h2><i class="bi bi-file-earmark-text"></i> <?= $isGstr1a ? 'GSTR-1A' : 'GSTR-1' ?> Filing</h2>
+    <!-- <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;position:relative;z-index:1;">
       <span class="gt-chip"><?= $name ?></span>
       <span class="gt-chip">GSTIN: <?= $pgstin ?></span>
-    </div>
-
+    </div> -->
     <div class="gt-meta">
-      <div>
-        <label for="metaGstin">GSTIN</label>
-        <input id="metaGstin" type="text" maxlength="15" placeholder="27AABCT1234H1Z1" value="<?= $gstin ?>" style="width:210px; text-transform:uppercase;">
-      </div>
-      <div>
+      <label for="metaGstin">GSTIN</label>
+      <label id="metaGstin" maxlength="15" value="<?= $gstin ?>" style="width:210px; text-transform:uppercase;"><?= $gstin ?></label>
+    </div>
+    <div>
+      
+      <!-- <div>
         <label for="metaFp">Filing Period (MMYYYY)</label>
         <input id="metaFp" type="text" maxlength="6" placeholder="032026" value="<?= $fp ?>" style="width:140px;">
-      </div>
-      <div style="align-self:flex-end;">
+      </div> -->
+      <!-- <div style="align-self:flex-end;">
         <button onclick="saveMeta()" class="gt-btn gt-btn-green gt-save-meta">
           <i class="bi bi-check-lg"></i> Save
         </button>
-      </div>
+      </div> -->
     </div>
   </div>
 <!-- site_url('tax/gst-invoice') -->
   <!-- Cards -->
   <div class="gt-grid">
-    <a href="<?=  site_url('tax/gst-return/' . $pid . '/gstr1-form') ?>" class="gt-card" style="--card-gradient:linear-gradient(135deg,#1d4ed8,#3b82f6);--card-shadow:rgba(37,99,235,.28);">
+    <a href="<?= esc($tableFormUrl, 'attr') ?>" class="gt-card" style="--card-gradient:linear-gradient(135deg,#1d4ed8,#3b82f6);--card-shadow:rgba(37,99,235,.28);">
       <div>
         <div class="gt-card-top">
           <span class="gt-icon"><i class="bi bi-building"></i></span>
@@ -409,7 +413,7 @@ $s4Done = ($providerStatus === 'filed');
       <div class="gt-foot">Open Table <span class="gt-badge" id="cnt-b2b"><?= $status['b2b'] ?? 0 ?> rows</span></div>
     </a>
 
-     <a href="<?= site_url('gst/hsn-summary') ?>" class="gt-card" style="--card-gradient:linear-gradient(135deg,#0891b2,#38bdf8);--card-shadow:rgba(14,165,233,.28);">
+    <a href="<?= esc($gstBaseUrl . '/hsn-summary', 'attr') ?>" class="gt-card" style="--card-gradient:linear-gradient(135deg,#0891b2,#38bdf8);--card-shadow:rgba(14,165,233,.28);">
       <div>
         <div class="gt-card-top">
           <span class="gt-icon"><i class="bi bi-list-ol"></i></span>
@@ -420,7 +424,7 @@ $s4Done = ($providerStatus === 'filed');
       <div class="gt-foot">Open Table <span class="gt-badge" id="cnt-hsn"><?= $status['hsn'] ?? 0 ?> rows</span></div>
     </a>
 
-    <a href="<?= site_url('gst/documents-issued') ?>" class="gt-card" style="--card-gradient:linear-gradient(135deg,#be123c,#f43f5e);--card-shadow:rgba(244,63,94,.28);">
+    <a href="<?= esc($gstBaseUrl . '/documents-issued', 'attr') ?>" class="gt-card" style="--card-gradient:linear-gradient(135deg,#be123c,#f43f5e);--card-shadow:rgba(244,63,94,.28);">
       <div>
         <div class="gt-card-top">
           <span class="gt-icon"><i class="bi bi-file-earmark-check"></i></span>
@@ -431,7 +435,7 @@ $s4Done = ($providerStatus === 'filed');
       <div class="gt-foot">Open Table <span class="gt-badge" id="cnt-doc_issue"><?= $status['doc_issue'] ?? 0 ?> rows</span></div>
     </a>
 
-    <a href="<?= site_url('gst/b2cs') ?>" class="gt-card gt-card-hidden" style="--card-gradient:linear-gradient(135deg,#7c3aed,#a855f7);--card-shadow:rgba(124,58,237,.28);">
+    <a href="<?= esc($gstBaseUrl . '/b2cs', 'attr') ?>" class="gt-card gt-card-hidden" style="--card-gradient:linear-gradient(135deg,#7c3aed,#a855f7);--card-shadow:rgba(124,58,237,.28);">
       <div>
         <div class="gt-card-top">
           <span class="gt-icon"><i class="bi bi-person"></i></span>
@@ -442,7 +446,7 @@ $s4Done = ($providerStatus === 'filed');
       <div class="gt-foot">Open Table <span class="gt-badge" id="cnt-b2cs"><?= $status['b2cs'] ?? 0 ?> rows</span></div>
     </a>
 
-    <a href="<?= site_url('gst/nil-exempt-non-gst') ?>" class="gt-card gt-card-hidden" style="--card-gradient:linear-gradient(135deg,#0f766e,#14b8a6);--card-shadow:rgba(20,184,166,.28);">
+    <a href="<?= esc($gstBaseUrl . '/nil-exempt-non-gst', 'attr') ?>" class="gt-card gt-card-hidden" style="--card-gradient:linear-gradient(135deg,#0f766e,#14b8a6);--card-shadow:rgba(20,184,166,.28);">
       <div>
         <div class="gt-card-top">
           <span class="gt-icon"><i class="bi bi-slash-circle"></i></span>
@@ -453,7 +457,7 @@ $s4Done = ($providerStatus === 'filed');
       <div class="gt-foot">Open Table <span class="gt-badge" id="cnt-nil"><?= $status['nil'] ?? 0 ?> rows</span></div>
     </a>
 
-    <a href="<?= site_url('gst/credit-debit-notes') ?>" class="gt-card gt-card-hidden" style="--card-gradient:linear-gradient(135deg,#ea580c,#fb923c);--card-shadow:rgba(234,88,12,.28);">
+    <a href="<?= esc($gstBaseUrl . '/credit-debit-notes', 'attr') ?>" class="gt-card gt-card-hidden" style="--card-gradient:linear-gradient(135deg,#ea580c,#fb923c);--card-shadow:rgba(234,88,12,.28);">
       <div>
         <div class="gt-card-top">
           <span class="gt-icon"><i class="bi bi-journal-minus"></i></span>
@@ -475,6 +479,11 @@ $s4Done = ($providerStatus === 'filed');
 
   <!-- Action bar -->
   <div class="gt-actions" style="justify-content: space-between; width: 100%;">
+    <?php if ($isGstr1a): ?>
+      <div class="alert alert-info mb-0" role="status" style="width:100%;">
+        This return keeps its own draft and provider status; the shared GSTR-1 tables are submitted using the GSTR-1A API path.
+      </div>
+    <?php endif; ?>
     <div style="display: flex; gap: .8rem; flex-wrap: wrap;">
       <button id="btnUpload" onclick="stepUpload()" class="gt-btn gt-btn-blue">
         <?php if ($s1Done): ?>
@@ -535,7 +544,7 @@ $s4Done = ($providerStatus === 'filed');
 <div id="previewModal" class="gt-preview-modal" aria-hidden="true">
   <div class="gt-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
     <div class="gt-preview-head">
-      <strong id="previewModalTitle">GSTR-1 Preview Summary</strong>
+      <strong id="previewModalTitle"><?= esc($isGstr1a ? 'GSTR-1A' : 'GSTR-1') ?> Preview Summary</strong>
       <button type="button" class="gt-preview-close" onclick="closePreviewModal()" aria-label="Close">&times;</button>
     </div>
     <div class="gt-preview-body" style="display:flex; flex-direction:column; height:100%; min-height:0;">
@@ -561,14 +570,14 @@ $s4Done = ($providerStatus === 'filed');
       <div class="gt-preview-workflow">
         <label class="gt-preview-accept" for="previewDeclarationCheckbox">
           <input id="previewDeclarationCheckbox" type="checkbox" onchange="updatePreviewWorkflowState()">
-          <span>I hereby confirm that I have reviewed this GSTR-1 preview and want to continue with EVC OTP request and final filing.</span>
+          <span>I hereby confirm that I have reviewed this <?= esc($isGstr1a ? 'GSTR-1A' : 'GSTR-1') ?> preview and want to continue with EVC OTP request and final filing.</span>
         </label>
 
         <div class="gt-preview-fields">
           <div class="gt-preview-field">
             <label for="previewEvcOtp">EVC OTP</label>
             <input id="previewEvcOtp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP">
-            <div class="gt-preview-hint">Request the OTP first, then enter the 6-digit code received for form type R1.</div>
+            <div class="gt-preview-hint">Request the OTP first, then enter the 6-digit code received for form type <?= esc($isGstr1a ? 'R1A' : 'R1') ?>.</div>
           </div>
           <div class="gt-preview-field">
             <label for="previewSignId">signId</label>
@@ -601,7 +610,7 @@ $s4Done = ($providerStatus === 'filed');
 <div id="jsonPreviewModal" class="gt-preview-modal" aria-hidden="true">
   <div class="gt-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="jsonPreviewModalTitle" style="width: min(800px, 95vw); height: min(600px, 85vh);">
     <div class="gt-preview-head">
-      <strong id="jsonPreviewModalTitle">GSTR-1 JSON Payload Preview</strong>
+      <strong id="jsonPreviewModalTitle"><?= esc($isGstr1a ? 'GSTR-1A' : 'GSTR-1') ?> JSON Payload Preview</strong>
       <button type="button" class="gt-preview-close" onclick="closeJsonPreviewModal()" aria-label="Close">&times;</button>
     </div>
     <div class="gt-preview-body" style="padding: 1.25rem; overflow: hidden; display: flex; flex-direction: column; height: 100%; box-sizing: border-box;">
@@ -626,7 +635,9 @@ $s4Done = ($providerStatus === 'filed');
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-const BASE = '<?= site_url("gst") ?>';
+const BASE = <?= json_encode($gstBaseUrl) ?>;
+const RETURN_TYPE = <?= json_encode($returnType) ?>;
+const RETURN_LABEL = <?= json_encode($isGstr1a ? 'GSTR-1A' : 'GSTR-1') ?>;
 
 function markFilingAsFiled(arn) {
   const btn1 = document.getElementById('btnUpload');
@@ -667,7 +678,7 @@ function stepUpload() {
     saveToProviderRequest()
     .then(data => {
       if (data && data.is_filed) {
-        showToast('GSTR-1 is already filed on the GST portal.', 'success');
+        showToast(RETURN_LABEL + ' is already filed on the GST portal.', 'success');
         return;
       }
       showToast(data.message || 'Invoices uploaded to GST portal successfully.', 'success');
@@ -871,7 +882,7 @@ function openJsonPreviewModal() {
         errDlBtn.style.display = 'none';
         
         if (!r.ok) {
-          console.warn("--- GSTR-1 JSON PREVIEW STATUS WARNING ---");
+          console.warn('--- ' + RETURN_LABEL + ' JSON PREVIEW STATUS WARNING ---');
           console.warn("HTTP Status:", r.status);
           console.warn("HTTP Status Text:", r.statusText);
           console.warn("Response Headers:");
@@ -890,7 +901,7 @@ function openJsonPreviewModal() {
           badge.innerHTML = `
             <div style="display: flex; align-items: center; gap: 0.6rem; background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 0.75rem 1rem; border-radius: 12px; font-weight: 700; font-size: 0.85rem;">
               <i class="bi bi-check-circle-fill" style="color: #10b981; font-size: 1.1rem;"></i>
-              <span>Valid GSTR-1 Format (No Portal Warnings)</span>
+              <span>Valid ${RETURN_LABEL} Format (No Portal Warnings)</span>
             </div>
           `;
         } else {
@@ -951,7 +962,7 @@ function openJsonPreviewModal() {
 function generateErrorReportString(parseError, status, statusText, rawResponse) {
   const timestamp = new Date().toISOString();
   let report = "======================================================================\n";
-  report += "                GSTR-1 JSON PREVIEW ERROR REPORT\n";
+  report += "                " + RETURN_LABEL + " JSON PREVIEW ERROR REPORT\n";
   report += "======================================================================\n";
   report += "Generated At: " + timestamp + "\n\n";
   
@@ -996,7 +1007,7 @@ function downloadErrorReport() {
   if (!errorReportContent) return;
   const gstin = document.getElementById('metaGstin').value.trim().toUpperCase() || 'GSTIN';
   const fp = document.getElementById('metaFp').value.trim() || 'FP';
-  const fileName = 'GSTR1_Error_Report_' + gstin.replace(/[^A-Z0-9]/g, '') + '_' + fp.replace(/[^0-9]/g, '') + '.txt';
+  const fileName = RETURN_TYPE + '_Error_Report_' + gstin.replace(/[^A-Z0-9]/g, '') + '_' + fp.replace(/[^0-9]/g, '') + '.txt';
   const blob = new Blob([errorReportContent], { type: 'text/plain' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1016,7 +1027,7 @@ function downloadJsonFromPreview() {
   if (!loadedJsonPayload) return;
   const gstin = document.getElementById('metaGstin').value.trim().toUpperCase() || 'GSTIN';
   const fp = document.getElementById('metaFp').value.trim() || 'FP';
-  const fileName = 'GSTR1_' + gstin.replace(/[^A-Z0-9]/g, '') + '_' + fp.replace(/[^0-9]/g, '') + '.json';
+  const fileName = RETURN_TYPE + '_' + gstin.replace(/[^A-Z0-9]/g, '') + '_' + fp.replace(/[^0-9]/g, '') + '.json';
   const blob = new Blob([loadedJsonPayload], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1255,7 +1266,7 @@ function saveToProviderRequest() {
   .then(async r => {
     const data = await r.json().catch(() => ({}));
     if (!r.ok || !data.success) {
-      throw new Error(data.message || 'Failed to save GSTR-1 to provider');
+      throw new Error(data.message || ('Failed to save ' + RETURN_LABEL + ' to provider'));
     }
     if (data.is_filed) {
       markFilingAsFiled(data.arn);
@@ -1361,7 +1372,7 @@ function generateJson() {
       const summary = document.getElementById('exportSummary');
       const gstin = document.getElementById('metaGstin').value.trim().toUpperCase() || 'GSTIN';
       const fp = document.getElementById('metaFp').value.trim() || 'FP';
-      const fileName = 'GSTR1_' + gstin.replace(/[^A-Z0-9]/g, '') + '_' + fp.replace(/[^0-9]/g, '') + '.json';
+      const fileName = RETURN_TYPE + '_' + gstin.replace(/[^A-Z0-9]/g, '') + '_' + fp.replace(/[^0-9]/g, '') + '.json';
       const size = new Blob([latestGeneratedJson], { type: 'application/json' }).size;
       const sizeLabel = size >= 1024 ? (size / 1024).toFixed(1) + ' KB' : size + ' B';
       summary.innerHTML = [
@@ -1382,9 +1393,9 @@ function saveToProvider() {
     if (!success) return;
     saveToProviderRequest()
     .then(data => {
-      showToast(data.message || 'GSTR-1 data saved to provider successfully.', 'success');
+      showToast(data.message || (RETURN_LABEL + ' data saved to provider successfully.'), 'success');
     })
-    .catch(err => showToast(err.message || 'Failed to save GSTR-1 to provider', 'error'));
+    .catch(err => showToast(err.message || ('Failed to save ' + RETURN_LABEL + ' to provider'), 'error'));
   });
 }
 
@@ -1396,7 +1407,7 @@ function downloadRenderedJson() {
 
   const gstin = document.getElementById('metaGstin').value.trim().toUpperCase() || 'GSTIN';
   const fp = document.getElementById('metaFp').value.trim() || 'FP';
-  const fileName = 'GSTR1_' + gstin.replace(/[^A-Z0-9]/g, '') + '_' + fp.replace(/[^0-9]/g, '') + '.json';
+  const fileName = RETURN_TYPE + '_' + gstin.replace(/[^A-Z0-9]/g, '') + '_' + fp.replace(/[^0-9]/g, '') + '.json';
   const blob = new Blob([latestGeneratedJson], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1413,7 +1424,7 @@ function startProceedToFileFlow() {
     if (!success) return;
     
     Swal.fire({
-      title: 'Automated GSTR-1 Upload Wizard',
+      title: 'Automated ' + RETURN_LABEL + ' Upload Wizard',
       html: `
         <div style="text-align: left; font-size: 0.88rem; line-height: 1.8; padding: 0.5rem 1rem;">
           <div id="step-upload" style="color: #64748b; margin-bottom: 0.5rem;"><i class="bi bi-circle"></i> 1. Preparing and uploading invoices...</div>
@@ -1530,7 +1541,7 @@ function startProceedToFileFlow() {
             setTimeout(() => {
               Swal.close();
               openPreviewModal();
-              setPreviewWorkflowStatus('GSTR-1 upload complete. Please review the live summary and request OTP.', 'success');
+              setPreviewWorkflowStatus(RETURN_LABEL + ' upload complete. Please review the live summary and request OTP.', 'success');
               showToast('Filing summary successfully loaded from government portal.', 'success');
             }, 1000);
           } else {

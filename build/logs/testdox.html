@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <title>Test Documentation</title>
+        <style>
+            body {
+                text-rendering: optimizeLegibility;
+                font-family: Source SansSerif Pro, Arial, sans-serif;
+                font-variant-ligatures: common-ligatures;
+                font-kerning: normal;
+                margin-left: 2rem;
+                background-color: #fff;
+                color: #000;
+            }
+
+            body > ul > li {
+                font-size: larger;
+            }
+
+            h2 {
+                font-size: larger;
+                text-decoration-line: underline;
+                text-decoration-thickness: 2px;
+                margin: 0;
+                padding: 0.5rem 0;
+            }
+
+            ul {
+                list-style: none;
+                margin: 0 0 2rem;
+                padding: 0 0 0 1rem;
+                text-indent: -1rem;
+            }
+
+            .success:before {
+                color: #4e9a06;
+                content: '✓';
+                padding-right: 0.5rem;
+            }
+
+            .defect {
+                color: #a40000;
+            }
+
+            .defect:before {
+                color: #a40000;
+                content: '✗';
+                padding-right: 0.5rem;
+            }
+        </style>
+    </head>
+    <body>
+        <h2>Gst Return Status Service</h2>
+        <ul>
+            <li class="success">Fetch gstr 1 status uses reference return type and period</li>
+            <li class="success">Fetch gstr 3b status uses its own reference and period</li>
+            <li class="success">Fetch by return type uses the distinct endpoint and exact configured type</li>
+            <li class="success">Gstr 3b by return type uses its independent configured type</li>
+            <li class="success">Gstr 1a by return type uses its own reference and configured type</li>
+            <li class="success">By return type http 404 and 500 remain provider errors</li>
+            <li class="success">Public tracking uses documented query and headers without assuming response fields</li>
+            <li class="success">Public tracking can pass the documented optional type</li>
+            <li class="success">Public tracking rejects invalid financial year and handles 404 and 500</li>
+            <li class="success">Public tracking requires dedicated credentials</li>
+            <li class="success">By return type requires an explicit provider type</li>
+            <li class="success">Recorded retstatus proceed to file response becomes not filed</li>
+            <li class="success">Fetch accepts only explicit provider status labels</li>
+            <li class="success">Calendar classification requires provider confirmation</li>
+            <li class="success">Five periods are validated independently for each return type</li>
+            <li class="success">Filing association requires matching user party and gstin</li>
+            <li class="success">Temporary refresh failure preserves previously verified status</li>
+            <li class="success">Missing rett type configuration remains unverified</li>
+            <li class="success">Calendar classification only maps confirmed nonfiled states</li>
+            <li class="success">Draft and failed local submissions remain externally unverified</li>
+            <li class="success">Missing refid does not call white books</li>
+            <li class="success">Provider error and http 500 remain errors</li>
+            <li class="success">Invalid provider reference does not become not filed</li>
+            <li class="success">Different gstin and period are sent as requested</li>
+            <li class="success">Malformed and unmapped status responses remain errors</li>
+            <li class="success">Unrelated upload status does not mark return as filed</li>
+            <li class="success">Processing status codes do not become filing statuses</li>
+            <li class="success">Calendar uses dynamic status cells and refresh action</li>
+            <li class="success">Ledger balance view renders without periods and uses safe json encoding</li>
+            <li class="success">Gstr 1 reference extraction rejects auth transaction ack and arn</li>
+        </ul>
+    </body>
+</html>

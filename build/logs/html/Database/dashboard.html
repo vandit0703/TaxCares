@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <title>Dashboard for F:\1taxcares\dev\app\Database</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="../_css/bootstrap.min.css?v=11.0.12" rel="stylesheet" type="text/css">
+  <link href="../_css/nv.d3.min.css?v=11.0.12" rel="stylesheet" type="text/css">
+  <link href="../_css/style.css?v=11.0.12" rel="stylesheet" type="text/css">
+  <link href="../_css/custom.css" rel="stylesheet" type="text/css">
+ </head>
+ <body>
+  <header>
+   <div class="container-fluid">
+    <div class="row">
+     <div class="col-md-12">
+      <nav aria-label="breadcrumb">
+       <ol class="breadcrumb">
+         <li class="breadcrumb-item"><a href="../index.html">F:\1taxcares\dev\app</a></li>
+         <li class="breadcrumb-item"><a href="index.html">Database</a></li>
+         <li class="breadcrumb-item active">(Dashboard)</li>
+
+       </ol>
+      </nav>
+     </div>
+    </div>
+   </div>
+  </header>
+  <div class="container-fluid">
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Classes</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="classCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="classComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="Migrations/2026-03-18-103053_CreateUsersTable.php.html#7">App\Database\Migrations\CreateUsersTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-03-18-103118_CreateOtpVerificationsTable.php.html#7">App\Database\Migrations\CreateOtpVerificationsTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-03-21-080000_CreateItrFilingsTable.php.html#7">App\Database\Migrations\CreateItrFilingsTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-03-21-080001_CreateItrFilingDataTable.php.html#7">App\Database\Migrations\CreateItrFilingDataTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-03-27-100000_CreateNotificationsTable.php.html#7">App\Database\Migrations\CreateNotificationsTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-100000_CreateGstPartiesTable.php.html#7">App\Database\Migrations\CreateGstPartiesTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-100001_CreateGstPartyAuthTable.php.html#7">App\Database\Migrations\CreateGstPartyAuthTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-100002_CreateGstFilingsTable.php.html#7">App\Database\Migrations\CreateGstFilingsTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-100003_CreateGstFilingTablesTable.php.html#7">App\Database\Migrations\CreateGstFilingTablesTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-120000_CreateHsnSacCodesTable.php.html#7">App\Database\Migrations\CreateHsnSacCodesTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-30-100000_CreateWebsiteInquiriesTable.php.html#7">App\Database\Migrations\CreateWebsiteInquiriesTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-30-100001_CreateNewsletterSubscribersTable.php.html#7">App\Database\Migrations\CreateNewsletterSubscribersTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100000_CreateAdminCoreTables.php.html#7">App\Database\Migrations\CreateAdminCoreTables</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100100_CreateAdminGovernanceTables.php.html#7">App\Database\Migrations\CreateAdminGovernanceTables</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100200_SyncAdminCatalog.php.html#7">App\Database\Migrations\SyncAdminCatalog</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-09-100000_CreateItrPartiesTable.php.html#7">App\Database\Migrations\CreateItrPartiesTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-09-100100_LinkItrFilingsToParties.php.html#7">App\Database\Migrations\LinkItrFilingsToParties</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-11-120000_AddProviderFieldsToGstFilingsTable.php.html#7">App\Database\Migrations\AddProviderFieldsToGstFilingsTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-100000_AddOtpVerificationsIndexes.php.html#7">App\Database\Migrations\AddOtpVerificationsIndexes</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-110000_HardenOtpVerificationsTable.php.html#7">App\Database\Migrations\HardenOtpVerificationsTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-120000_CreatePaymentTables.php.html#7">App\Database\Migrations\CreatePaymentTables</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#55">App\Database\Migrations\AddMissingForeignKeys</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-06-30-000000_AddFilingFlowFieldsToGstFilingsTable.php.html#7">App\Database\Migrations\AddFilingFlowFieldsToGstFilingsTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-13-100800_CreateCustomerRolesTables.php.html#7">App\Database\Migrations\CreateCustomerRolesTables</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-20-100000_CreateCouponsTable.php.html#7">App\Database\Migrations\CreateCouponsTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-27-120000_CreateUserDocumentsTable.php.html#7">App\Database\Migrations\CreateUserDocumentsTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-29-170000_AddItrPartyToUserDocuments.php.html#7">App\Database\Migrations\AddItrPartyToUserDocuments</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-08-03-174500_AddEnhancementsToWebsiteInquiries.php.html#7">App\Database\Migrations\AddEnhancementsToWebsiteInquiries</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-08-04-160000_ModifyWebsiteInquiriesStatusEnum.php.html#7">App\Database\Migrations\ModifyWebsiteInquiriesStatusEnum</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-08-04-170000_CreateGstRegistrationInquiriesTable.php.html#7">App\Database\Migrations\CreateGstRegistrationInquiriesTable</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Seeds/AdminUserSeeder.php.html#7">App\Database\Seeds\AdminUserSeeder</a></td><td class="text-right">0%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#55">App\Database\Migrations\AddMissingForeignKeys</a></td><td class="text-right">600</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100200_SyncAdminCatalog.php.html#7">App\Database\Migrations\SyncAdminCatalog</a></td><td class="text-right">506</td></tr>
+       <tr><td><a href="Migrations/2026-08-03-174500_AddEnhancementsToWebsiteInquiries.php.html#7">App\Database\Migrations\AddEnhancementsToWebsiteInquiries</a></td><td class="text-right">272</td></tr>
+       <tr><td><a href="Migrations/2026-05-09-100100_LinkItrFilingsToParties.php.html#7">App\Database\Migrations\LinkItrFilingsToParties</a></td><td class="text-right">240</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100000_CreateAdminCoreTables.php.html#7">App\Database\Migrations\CreateAdminCoreTables</a></td><td class="text-right">156</td></tr>
+       <tr><td><a href="Migrations/2026-06-30-000000_AddFilingFlowFieldsToGstFilingsTable.php.html#7">App\Database\Migrations\AddFilingFlowFieldsToGstFilingsTable</a></td><td class="text-right">156</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100100_CreateAdminGovernanceTables.php.html#7">App\Database\Migrations\CreateAdminGovernanceTables</a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-100000_AddOtpVerificationsIndexes.php.html#7">App\Database\Migrations\AddOtpVerificationsIndexes</a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="Migrations/2026-07-13-100800_CreateCustomerRolesTables.php.html#7">App\Database\Migrations\CreateCustomerRolesTables</a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="Migrations/2026-07-20-100000_CreateCouponsTable.php.html#7">App\Database\Migrations\CreateCouponsTable</a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="Migrations/2026-05-09-100000_CreateItrPartiesTable.php.html#7">App\Database\Migrations\CreateItrPartiesTable</a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-110000_HardenOtpVerificationsTable.php.html#7">App\Database\Migrations\HardenOtpVerificationsTable</a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Seeds/AdminUserSeeder.php.html#7">App\Database\Seeds\AdminUserSeeder</a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Migrations/2026-05-11-120000_AddProviderFieldsToGstFilingsTable.php.html#7">App\Database\Migrations\AddProviderFieldsToGstFilingsTable</a></td><td class="text-right">12</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Methods</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="methodCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="methodComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="Migrations/2026-03-18-103053_CreateUsersTable.php.html#9"><abbr title="App\Database\Migrations\CreateUsersTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-03-18-103053_CreateUsersTable.php.html#57"><abbr title="App\Database\Migrations\CreateUsersTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-03-18-103118_CreateOtpVerificationsTable.php.html#9"><abbr title="App\Database\Migrations\CreateOtpVerificationsTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-03-18-103118_CreateOtpVerificationsTable.php.html#46"><abbr title="App\Database\Migrations\CreateOtpVerificationsTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-03-21-080000_CreateItrFilingsTable.php.html#9"><abbr title="App\Database\Migrations\CreateItrFilingsTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-03-21-080000_CreateItrFilingsTable.php.html#59"><abbr title="App\Database\Migrations\CreateItrFilingsTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-03-21-080001_CreateItrFilingDataTable.php.html#9"><abbr title="App\Database\Migrations\CreateItrFilingDataTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-03-21-080001_CreateItrFilingDataTable.php.html#46"><abbr title="App\Database\Migrations\CreateItrFilingDataTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-03-27-100000_CreateNotificationsTable.php.html#9"><abbr title="App\Database\Migrations\CreateNotificationsTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-03-27-100000_CreateNotificationsTable.php.html#60"><abbr title="App\Database\Migrations\CreateNotificationsTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-100000_CreateGstPartiesTable.php.html#9"><abbr title="App\Database\Migrations\CreateGstPartiesTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-100000_CreateGstPartiesTable.php.html#71"><abbr title="App\Database\Migrations\CreateGstPartiesTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-100001_CreateGstPartyAuthTable.php.html#9"><abbr title="App\Database\Migrations\CreateGstPartyAuthTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-100001_CreateGstPartyAuthTable.php.html#56"><abbr title="App\Database\Migrations\CreateGstPartyAuthTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-100002_CreateGstFilingsTable.php.html#9"><abbr title="App\Database\Migrations\CreateGstFilingsTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-100002_CreateGstFilingsTable.php.html#66"><abbr title="App\Database\Migrations\CreateGstFilingsTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-100003_CreateGstFilingTablesTable.php.html#9"><abbr title="App\Database\Migrations\CreateGstFilingTablesTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-100003_CreateGstFilingTablesTable.php.html#51"><abbr title="App\Database\Migrations\CreateGstFilingTablesTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-120000_CreateHsnSacCodesTable.php.html#9"><abbr title="App\Database\Migrations\CreateHsnSacCodesTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-18-120000_CreateHsnSacCodesTable.php.html#53"><abbr title="App\Database\Migrations\CreateHsnSacCodesTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-30-100000_CreateWebsiteInquiriesTable.php.html#9"><abbr title="App\Database\Migrations\CreateWebsiteInquiriesTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-30-100000_CreateWebsiteInquiriesTable.php.html#131"><abbr title="App\Database\Migrations\CreateWebsiteInquiriesTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-30-100001_CreateNewsletterSubscribersTable.php.html#9"><abbr title="App\Database\Migrations\CreateNewsletterSubscribersTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-04-30-100001_CreateNewsletterSubscribersTable.php.html#80"><abbr title="App\Database\Migrations\CreateNewsletterSubscribersTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100000_CreateAdminCoreTables.php.html#9"><abbr title="App\Database\Migrations\CreateAdminCoreTables::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100000_CreateAdminCoreTables.php.html#129"><abbr title="App\Database\Migrations\CreateAdminCoreTables::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100000_CreateAdminCoreTables.php.html#138"><abbr title="App\Database\Migrations\CreateAdminCoreTables::hasTable">hasTable</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100100_CreateAdminGovernanceTables.php.html#9"><abbr title="App\Database\Migrations\CreateAdminGovernanceTables::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100100_CreateAdminGovernanceTables.php.html#81"><abbr title="App\Database\Migrations\CreateAdminGovernanceTables::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100100_CreateAdminGovernanceTables.php.html#90"><abbr title="App\Database\Migrations\CreateAdminGovernanceTables::hasTable">hasTable</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100200_SyncAdminCatalog.php.html#9"><abbr title="App\Database\Migrations\SyncAdminCatalog::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100200_SyncAdminCatalog.php.html#141"><abbr title="App\Database\Migrations\SyncAdminCatalog::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100200_SyncAdminCatalog.php.html#145"><abbr title="App\Database\Migrations\SyncAdminCatalog::hasTable">hasTable</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-09-100000_CreateItrPartiesTable.php.html#9"><abbr title="App\Database\Migrations\CreateItrPartiesTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-09-100000_CreateItrPartiesTable.php.html#71"><abbr title="App\Database\Migrations\CreateItrPartiesTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-09-100100_LinkItrFilingsToParties.php.html#9"><abbr title="App\Database\Migrations\LinkItrFilingsToParties::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-09-100100_LinkItrFilingsToParties.php.html#67"><abbr title="App\Database\Migrations\LinkItrFilingsToParties::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-11-120000_AddProviderFieldsToGstFilingsTable.php.html#9"><abbr title="App\Database\Migrations\AddProviderFieldsToGstFilingsTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-11-120000_AddProviderFieldsToGstFilingsTable.php.html#63"><abbr title="App\Database\Migrations\AddProviderFieldsToGstFilingsTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-100000_AddOtpVerificationsIndexes.php.html#23"><abbr title="App\Database\Migrations\AddOtpVerificationsIndexes::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-100000_AddOtpVerificationsIndexes.php.html#38"><abbr title="App\Database\Migrations\AddOtpVerificationsIndexes::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-100000_AddOtpVerificationsIndexes.php.html#57"><abbr title="App\Database\Migrations\AddOtpVerificationsIndexes::indexExists">indexExists</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-110000_HardenOtpVerificationsTable.php.html#23"><abbr title="App\Database\Migrations\HardenOtpVerificationsTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-110000_HardenOtpVerificationsTable.php.html#38"><abbr title="App\Database\Migrations\HardenOtpVerificationsTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-120000_CreatePaymentTables.php.html#9"><abbr title="App\Database\Migrations\CreatePaymentTables::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-120000_CreatePaymentTables.php.html#74"><abbr title="App\Database\Migrations\CreatePaymentTables::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#109"><abbr title="App\Database\Migrations\AddMissingForeignKeys::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#127"><abbr title="App\Database\Migrations\AddMissingForeignKeys::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#147"><abbr title="App\Database\Migrations\AddMissingForeignKeys::ensureOrphanArchiveExists">ensureOrphanArchiveExists</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#184"><abbr title="App\Database\Migrations\AddMissingForeignKeys::repairItrFilingOrphans">repairItrFilingOrphans</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#247"><abbr title="App\Database\Migrations\AddMissingForeignKeys::repairItrPartyOrphans">repairItrPartyOrphans</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#289"><abbr title="App\Database\Migrations\AddMissingForeignKeys::repairGstPartyOrphans">repairGstPartyOrphans</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#340"><abbr title="App\Database\Migrations\AddMissingForeignKeys::repairGstFilingOrphans">repairGstFilingOrphans</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#375"><abbr title="App\Database\Migrations\AddMissingForeignKeys::addSupportingIndexes">addSupportingIndexes</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#388"><abbr title="App\Database\Migrations\AddMissingForeignKeys::addForeignKeyConstraints">addForeignKeyConstraints</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#410"><abbr title="App\Database\Migrations\AddMissingForeignKeys::archiveRecord">archiveRecord</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#431"><abbr title="App\Database\Migrations\AddMissingForeignKeys::fkExists">fkExists</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#449"><abbr title="App\Database\Migrations\AddMissingForeignKeys::indexExists">indexExists</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-06-30-000000_AddFilingFlowFieldsToGstFilingsTable.php.html#9"><abbr title="App\Database\Migrations\AddFilingFlowFieldsToGstFilingsTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-06-30-000000_AddFilingFlowFieldsToGstFilingsTable.php.html#152"><abbr title="App\Database\Migrations\AddFilingFlowFieldsToGstFilingsTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-13-100800_CreateCustomerRolesTables.php.html#9"><abbr title="App\Database\Migrations\CreateCustomerRolesTables::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-13-100800_CreateCustomerRolesTables.php.html#84"><abbr title="App\Database\Migrations\CreateCustomerRolesTables::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-13-100800_CreateCustomerRolesTables.php.html#94"><abbr title="App\Database\Migrations\CreateCustomerRolesTables::hasTable">hasTable</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-20-100000_CreateCouponsTable.php.html#9"><abbr title="App\Database\Migrations\CreateCouponsTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-20-100000_CreateCouponsTable.php.html#73"><abbr title="App\Database\Migrations\CreateCouponsTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-20-100000_CreateCouponsTable.php.html#82"><abbr title="App\Database\Migrations\CreateCouponsTable::hasTable">hasTable</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-27-120000_CreateUserDocumentsTable.php.html#9"><abbr title="App\Database\Migrations\CreateUserDocumentsTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-27-120000_CreateUserDocumentsTable.php.html#66"><abbr title="App\Database\Migrations\CreateUserDocumentsTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-29-170000_AddItrPartyToUserDocuments.php.html#9"><abbr title="App\Database\Migrations\AddItrPartyToUserDocuments::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-07-29-170000_AddItrPartyToUserDocuments.php.html#26"><abbr title="App\Database\Migrations\AddItrPartyToUserDocuments::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-08-03-174500_AddEnhancementsToWebsiteInquiries.php.html#9"><abbr title="App\Database\Migrations\AddEnhancementsToWebsiteInquiries::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-08-03-174500_AddEnhancementsToWebsiteInquiries.php.html#75"><abbr title="App\Database\Migrations\AddEnhancementsToWebsiteInquiries::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-08-04-160000_ModifyWebsiteInquiriesStatusEnum.php.html#9"><abbr title="App\Database\Migrations\ModifyWebsiteInquiriesStatusEnum::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-08-04-160000_ModifyWebsiteInquiriesStatusEnum.php.html#20"><abbr title="App\Database\Migrations\ModifyWebsiteInquiriesStatusEnum::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-08-04-170000_CreateGstRegistrationInquiriesTable.php.html#9"><abbr title="App\Database\Migrations\CreateGstRegistrationInquiriesTable::up">up</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Migrations/2026-08-04-170000_CreateGstRegistrationInquiriesTable.php.html#91"><abbr title="App\Database\Migrations\CreateGstRegistrationInquiriesTable::down">down</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Seeds/AdminUserSeeder.php.html#9"><abbr title="App\Database\Seeds\AdminUserSeeder::run">run</abbr></a></td><td class="text-right">0%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="Migrations/2026-05-08-100200_SyncAdminCatalog.php.html#9"><abbr title="App\Database\Migrations\SyncAdminCatalog::up">up</abbr></a></td><td class="text-right">420</td></tr>
+       <tr><td><a href="Migrations/2026-05-09-100100_LinkItrFilingsToParties.php.html#9"><abbr title="App\Database\Migrations\LinkItrFilingsToParties::up">up</abbr></a></td><td class="text-right">156</td></tr>
+       <tr><td><a href="Migrations/2026-06-30-000000_AddFilingFlowFieldsToGstFilingsTable.php.html#9"><abbr title="App\Database\Migrations\AddFilingFlowFieldsToGstFilingsTable::up">up</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="Migrations/2026-08-03-174500_AddEnhancementsToWebsiteInquiries.php.html#9"><abbr title="App\Database\Migrations\AddEnhancementsToWebsiteInquiries::up">up</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100000_CreateAdminCoreTables.php.html#9"><abbr title="App\Database\Migrations\CreateAdminCoreTables::up">up</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="Migrations/2026-08-03-174500_AddEnhancementsToWebsiteInquiries.php.html#75"><abbr title="App\Database\Migrations\AddEnhancementsToWebsiteInquiries::down">down</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100100_CreateAdminGovernanceTables.php.html#9"><abbr title="App\Database\Migrations\CreateAdminGovernanceTables::up">up</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#127"><abbr title="App\Database\Migrations\AddMissingForeignKeys::down">down</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Migrations/2026-07-20-100000_CreateCouponsTable.php.html#9"><abbr title="App\Database\Migrations\CreateCouponsTable::up">up</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Seeds/AdminUserSeeder.php.html#9"><abbr title="App\Database\Seeds\AdminUserSeeder::run">run</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100000_CreateAdminCoreTables.php.html#129"><abbr title="App\Database\Migrations\CreateAdminCoreTables::down">down</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Migrations/2026-05-08-100100_CreateAdminGovernanceTables.php.html#81"><abbr title="App\Database\Migrations\CreateAdminGovernanceTables::down">down</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Migrations/2026-05-09-100100_LinkItrFilingsToParties.php.html#67"><abbr title="App\Database\Migrations\LinkItrFilingsToParties::down">down</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-100000_AddOtpVerificationsIndexes.php.html#23"><abbr title="App\Database\Migrations\AddOtpVerificationsIndexes::up">up</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-100000_AddOtpVerificationsIndexes.php.html#38"><abbr title="App\Database\Migrations\AddOtpVerificationsIndexes::down">down</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#184"><abbr title="App\Database\Migrations\AddMissingForeignKeys::repairItrFilingOrphans">repairItrFilingOrphans</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#289"><abbr title="App\Database\Migrations\AddMissingForeignKeys::repairGstPartyOrphans">repairGstPartyOrphans</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#388"><abbr title="App\Database\Migrations\AddMissingForeignKeys::addForeignKeyConstraints">addForeignKeyConstraints</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Migrations/2026-07-13-100800_CreateCustomerRolesTables.php.html#9"><abbr title="App\Database\Migrations\CreateCustomerRolesTables::up">up</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Migrations/2026-07-13-100800_CreateCustomerRolesTables.php.html#84"><abbr title="App\Database\Migrations\CreateCustomerRolesTables::down">down</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Migrations/2026-05-09-100000_CreateItrPartiesTable.php.html#9"><abbr title="App\Database\Migrations\CreateItrPartiesTable::up">up</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Migrations/2026-05-09-100000_CreateItrPartiesTable.php.html#71"><abbr title="App\Database\Migrations\CreateItrPartiesTable::down">down</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Migrations/2026-05-11-120000_AddProviderFieldsToGstFilingsTable.php.html#9"><abbr title="App\Database\Migrations\AddProviderFieldsToGstFilingsTable::up">up</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-110000_HardenOtpVerificationsTable.php.html#23"><abbr title="App\Database\Migrations\HardenOtpVerificationsTable::up">up</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Migrations/2026-05-16-110000_HardenOtpVerificationsTable.php.html#38"><abbr title="App\Database\Migrations\HardenOtpVerificationsTable::down">down</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#247"><abbr title="App\Database\Migrations\AddMissingForeignKeys::repairItrPartyOrphans">repairItrPartyOrphans</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#340"><abbr title="App\Database\Migrations\AddMissingForeignKeys::repairGstFilingOrphans">repairGstFilingOrphans</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Migrations/2026-05-17-100000_AddMissingForeignKeys.php.html#375"><abbr title="App\Database\Migrations\AddMissingForeignKeys::addSupportingIndexes">addSupportingIndexes</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Migrations/2026-06-30-000000_AddFilingFlowFieldsToGstFilingsTable.php.html#152"><abbr title="App\Database\Migrations\AddFilingFlowFieldsToGstFilingsTable::down">down</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Migrations/2026-07-20-100000_CreateCouponsTable.php.html#73"><abbr title="App\Database\Migrations\CreateCouponsTable::down">down</abbr></a></td><td class="text-right">6</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <footer>
+    <hr/>
+    <p>
+     <small>Generated by <a href="https://github.com/sebastianbergmann/php-code-coverage" target="_top">php-code-coverage 11.0.12</a> using <a href="https://www.php.net/" target="_top">PHP 8.3.28</a> and <a href="https://phpunit.de/">PHPUnit 11.5.50</a> at Tue Oct 27 11:05:35 UTC 2026.</small>
+    </p>
+   </footer>
+  </div>
+  <script src="../_js/jquery.min.js?v=11.0.12" type="text/javascript"></script>
+  <script src="../_js/d3.min.js?v=11.0.12" type="text/javascript"></script>
+  <script src="../_js/nv.d3.min.js?v=11.0.12" type="text/javascript"></script>
+  <script type="text/javascript">
+$(document).ready(function() {
+  nv.addGraph(function() {
+    var chart = nv.models.multiBarChart();
+    chart.tooltips(false)
+      .showControls(false)
+      .showLegend(false)
+      .reduceXTicks(false)
+      .staggerLabels(true)
+      .yAxis.tickFormat(d3.format('d'));
+
+    d3.select('#classCoverageDistribution svg')
+      .datum(getCoverageDistributionData([31,0,0,0,0,0,0,0,0,0,0,0], "Class Coverage"))
+      .transition().duration(500).call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  nv.addGraph(function() {
+    var chart = nv.models.multiBarChart();
+    chart.tooltips(false)
+      .showControls(false)
+      .showLegend(false)
+      .reduceXTicks(false)
+      .staggerLabels(true)
+      .yAxis.tickFormat(d3.format('d'));
+
+    d3.select('#methodCoverageDistribution svg')
+      .datum(getCoverageDistributionData([77,0,0,0,0,0,0,0,0,0,0,0], "Method Coverage"))
+      .transition().duration(500).call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  function getCoverageDistributionData(data, label) {
+    var labels = [
+      '0%',
+      '0-10%',
+      '10-20%',
+      '20-30%',
+      '30-40%',
+      '40-50%',
+      '50-60%',
+      '60-70%',
+      '70-80%',
+      '80-90%',
+      '90-100%',
+      '100%'
+    ];
+    var values = [];
+    $.each(labels, function(key) {
+      values.push({x: labels[key], y: data[key]});
+    });
+
+    return [
+      {
+        key: label,
+        values: values,
+        color: "#4572A7"
+      }
+    ];
+  }
+  nv.addGraph(function() {
+    var chart = nv.models.scatterChart()
+      .showDistX(true)
+      .showDistY(true)
+      .showLegend(false)
+      .forceX([0, 100]);
+    chart.tooltipContent(function(graph) {
+      return '<p>' + graph.point.class + '</p>';
+    });
+
+    chart.xAxis.axisLabel('Code Coverage (in percent)');
+    chart.yAxis.axisLabel('Cyclomatic Complexity');
+
+    d3.select('#classComplexity svg')
+      .datum(getComplexityData([[0,2,"<a href=\"Migrations\/2026-03-18-103053_CreateUsersTable.php.html#7\">App\\Database\\Migrations\\CreateUsersTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-03-18-103118_CreateOtpVerificationsTable.php.html#7\">App\\Database\\Migrations\\CreateOtpVerificationsTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-03-21-080000_CreateItrFilingsTable.php.html#7\">App\\Database\\Migrations\\CreateItrFilingsTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-03-21-080001_CreateItrFilingDataTable.php.html#7\">App\\Database\\Migrations\\CreateItrFilingDataTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-03-27-100000_CreateNotificationsTable.php.html#7\">App\\Database\\Migrations\\CreateNotificationsTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-04-18-100000_CreateGstPartiesTable.php.html#7\">App\\Database\\Migrations\\CreateGstPartiesTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-04-18-100001_CreateGstPartyAuthTable.php.html#7\">App\\Database\\Migrations\\CreateGstPartyAuthTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-04-18-100002_CreateGstFilingsTable.php.html#7\">App\\Database\\Migrations\\CreateGstFilingsTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-04-18-100003_CreateGstFilingTablesTable.php.html#7\">App\\Database\\Migrations\\CreateGstFilingTablesTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-04-18-120000_CreateHsnSacCodesTable.php.html#7\">App\\Database\\Migrations\\CreateHsnSacCodesTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-04-30-100000_CreateWebsiteInquiriesTable.php.html#7\">App\\Database\\Migrations\\CreateWebsiteInquiriesTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-04-30-100001_CreateNewsletterSubscribersTable.php.html#7\">App\\Database\\Migrations\\CreateNewsletterSubscribersTable<\/a>"],[0,12,"<a href=\"Migrations\/2026-05-08-100000_CreateAdminCoreTables.php.html#7\">App\\Database\\Migrations\\CreateAdminCoreTables<\/a>"],[0,9,"<a href=\"Migrations\/2026-05-08-100100_CreateAdminGovernanceTables.php.html#7\">App\\Database\\Migrations\\CreateAdminGovernanceTables<\/a>"],[0,22,"<a href=\"Migrations\/2026-05-08-100200_SyncAdminCatalog.php.html#7\">App\\Database\\Migrations\\SyncAdminCatalog<\/a>"],[0,4,"<a href=\"Migrations\/2026-05-09-100000_CreateItrPartiesTable.php.html#7\">App\\Database\\Migrations\\CreateItrPartiesTable<\/a>"],[0,15,"<a href=\"Migrations\/2026-05-09-100100_LinkItrFilingsToParties.php.html#7\">App\\Database\\Migrations\\LinkItrFilingsToParties<\/a>"],[0,3,"<a href=\"Migrations\/2026-05-11-120000_AddProviderFieldsToGstFilingsTable.php.html#7\">App\\Database\\Migrations\\AddProviderFieldsToGstFilingsTable<\/a>"],[0,7,"<a href=\"Migrations\/2026-05-16-100000_AddOtpVerificationsIndexes.php.html#7\">App\\Database\\Migrations\\AddOtpVerificationsIndexes<\/a>"],[0,4,"<a href=\"Migrations\/2026-05-16-110000_HardenOtpVerificationsTable.php.html#7\">App\\Database\\Migrations\\HardenOtpVerificationsTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-05-16-120000_CreatePaymentTables.php.html#7\">App\\Database\\Migrations\\CreatePaymentTables<\/a>"],[0,24,"<a href=\"Migrations\/2026-05-17-100000_AddMissingForeignKeys.php.html#55\">App\\Database\\Migrations\\AddMissingForeignKeys<\/a>"],[0,12,"<a href=\"Migrations\/2026-06-30-000000_AddFilingFlowFieldsToGstFilingsTable.php.html#7\">App\\Database\\Migrations\\AddFilingFlowFieldsToGstFilingsTable<\/a>"],[0,7,"<a href=\"Migrations\/2026-07-13-100800_CreateCustomerRolesTables.php.html#7\">App\\Database\\Migrations\\CreateCustomerRolesTables<\/a>"],[0,7,"<a href=\"Migrations\/2026-07-20-100000_CreateCouponsTable.php.html#7\">App\\Database\\Migrations\\CreateCouponsTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-07-27-120000_CreateUserDocumentsTable.php.html#7\">App\\Database\\Migrations\\CreateUserDocumentsTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-07-29-170000_AddItrPartyToUserDocuments.php.html#7\">App\\Database\\Migrations\\AddItrPartyToUserDocuments<\/a>"],[0,16,"<a href=\"Migrations\/2026-08-03-174500_AddEnhancementsToWebsiteInquiries.php.html#7\">App\\Database\\Migrations\\AddEnhancementsToWebsiteInquiries<\/a>"],[0,2,"<a href=\"Migrations\/2026-08-04-160000_ModifyWebsiteInquiriesStatusEnum.php.html#7\">App\\Database\\Migrations\\ModifyWebsiteInquiriesStatusEnum<\/a>"],[0,2,"<a href=\"Migrations\/2026-08-04-170000_CreateGstRegistrationInquiriesTable.php.html#7\">App\\Database\\Migrations\\CreateGstRegistrationInquiriesTable<\/a>"],[0,4,"<a href=\"Seeds\/AdminUserSeeder.php.html#7\">App\\Database\\Seeds\\AdminUserSeeder<\/a>"]], 'Class Complexity'))
+      .transition()
+      .duration(500)
+      .call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  nv.addGraph(function() {
+    var chart = nv.models.scatterChart()
+      .showDistX(true)
+      .showDistY(true)
+      .showLegend(false)
+      .forceX([0, 100]);
+    chart.tooltipContent(function(graph) {
+      return '<p>' + graph.point.class + '</p>';
+    });
+
+    chart.xAxis.axisLabel('Code Coverage (in percent)');
+    chart.yAxis.axisLabel('Method Complexity');
+
+    d3.select('#methodComplexity svg')
+      .datum(getComplexityData([[0,1,"<a href=\"Migrations\/2026-03-18-103053_CreateUsersTable.php.html#9\">App\\Database\\Migrations\\CreateUsersTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-03-18-103053_CreateUsersTable.php.html#57\">App\\Database\\Migrations\\CreateUsersTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-03-18-103118_CreateOtpVerificationsTable.php.html#9\">App\\Database\\Migrations\\CreateOtpVerificationsTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-03-18-103118_CreateOtpVerificationsTable.php.html#46\">App\\Database\\Migrations\\CreateOtpVerificationsTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-03-21-080000_CreateItrFilingsTable.php.html#9\">App\\Database\\Migrations\\CreateItrFilingsTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-03-21-080000_CreateItrFilingsTable.php.html#59\">App\\Database\\Migrations\\CreateItrFilingsTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-03-21-080001_CreateItrFilingDataTable.php.html#9\">App\\Database\\Migrations\\CreateItrFilingDataTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-03-21-080001_CreateItrFilingDataTable.php.html#46\">App\\Database\\Migrations\\CreateItrFilingDataTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-03-27-100000_CreateNotificationsTable.php.html#9\">App\\Database\\Migrations\\CreateNotificationsTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-03-27-100000_CreateNotificationsTable.php.html#60\">App\\Database\\Migrations\\CreateNotificationsTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-18-100000_CreateGstPartiesTable.php.html#9\">App\\Database\\Migrations\\CreateGstPartiesTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-18-100000_CreateGstPartiesTable.php.html#71\">App\\Database\\Migrations\\CreateGstPartiesTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-18-100001_CreateGstPartyAuthTable.php.html#9\">App\\Database\\Migrations\\CreateGstPartyAuthTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-18-100001_CreateGstPartyAuthTable.php.html#56\">App\\Database\\Migrations\\CreateGstPartyAuthTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-18-100002_CreateGstFilingsTable.php.html#9\">App\\Database\\Migrations\\CreateGstFilingsTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-18-100002_CreateGstFilingsTable.php.html#66\">App\\Database\\Migrations\\CreateGstFilingsTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-18-100003_CreateGstFilingTablesTable.php.html#9\">App\\Database\\Migrations\\CreateGstFilingTablesTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-18-100003_CreateGstFilingTablesTable.php.html#51\">App\\Database\\Migrations\\CreateGstFilingTablesTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-18-120000_CreateHsnSacCodesTable.php.html#9\">App\\Database\\Migrations\\CreateHsnSacCodesTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-18-120000_CreateHsnSacCodesTable.php.html#53\">App\\Database\\Migrations\\CreateHsnSacCodesTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-30-100000_CreateWebsiteInquiriesTable.php.html#9\">App\\Database\\Migrations\\CreateWebsiteInquiriesTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-30-100000_CreateWebsiteInquiriesTable.php.html#131\">App\\Database\\Migrations\\CreateWebsiteInquiriesTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-30-100001_CreateNewsletterSubscribersTable.php.html#9\">App\\Database\\Migrations\\CreateNewsletterSubscribersTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-04-30-100001_CreateNewsletterSubscribersTable.php.html#80\">App\\Database\\Migrations\\CreateNewsletterSubscribersTable::down<\/a>"],[0,8,"<a href=\"Migrations\/2026-05-08-100000_CreateAdminCoreTables.php.html#9\">App\\Database\\Migrations\\CreateAdminCoreTables::up<\/a>"],[0,3,"<a href=\"Migrations\/2026-05-08-100000_CreateAdminCoreTables.php.html#129\">App\\Database\\Migrations\\CreateAdminCoreTables::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-05-08-100000_CreateAdminCoreTables.php.html#138\">App\\Database\\Migrations\\CreateAdminCoreTables::hasTable<\/a>"],[0,5,"<a href=\"Migrations\/2026-05-08-100100_CreateAdminGovernanceTables.php.html#9\">App\\Database\\Migrations\\CreateAdminGovernanceTables::up<\/a>"],[0,3,"<a href=\"Migrations\/2026-05-08-100100_CreateAdminGovernanceTables.php.html#81\">App\\Database\\Migrations\\CreateAdminGovernanceTables::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-05-08-100100_CreateAdminGovernanceTables.php.html#90\">App\\Database\\Migrations\\CreateAdminGovernanceTables::hasTable<\/a>"],[0,20,"<a href=\"Migrations\/2026-05-08-100200_SyncAdminCatalog.php.html#9\">App\\Database\\Migrations\\SyncAdminCatalog::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-05-08-100200_SyncAdminCatalog.php.html#141\">App\\Database\\Migrations\\SyncAdminCatalog::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-05-08-100200_SyncAdminCatalog.php.html#145\">App\\Database\\Migrations\\SyncAdminCatalog::hasTable<\/a>"],[0,2,"<a href=\"Migrations\/2026-05-09-100000_CreateItrPartiesTable.php.html#9\">App\\Database\\Migrations\\CreateItrPartiesTable::up<\/a>"],[0,2,"<a href=\"Migrations\/2026-05-09-100000_CreateItrPartiesTable.php.html#71\">App\\Database\\Migrations\\CreateItrPartiesTable::down<\/a>"],[0,12,"<a href=\"Migrations\/2026-05-09-100100_LinkItrFilingsToParties.php.html#9\">App\\Database\\Migrations\\LinkItrFilingsToParties::up<\/a>"],[0,3,"<a href=\"Migrations\/2026-05-09-100100_LinkItrFilingsToParties.php.html#67\">App\\Database\\Migrations\\LinkItrFilingsToParties::down<\/a>"],[0,2,"<a href=\"Migrations\/2026-05-11-120000_AddProviderFieldsToGstFilingsTable.php.html#9\">App\\Database\\Migrations\\AddProviderFieldsToGstFilingsTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-05-11-120000_AddProviderFieldsToGstFilingsTable.php.html#63\">App\\Database\\Migrations\\AddProviderFieldsToGstFilingsTable::down<\/a>"],[0,3,"<a href=\"Migrations\/2026-05-16-100000_AddOtpVerificationsIndexes.php.html#23\">App\\Database\\Migrations\\AddOtpVerificationsIndexes::up<\/a>"],[0,3,"<a href=\"Migrations\/2026-05-16-100000_AddOtpVerificationsIndexes.php.html#38\">App\\Database\\Migrations\\AddOtpVerificationsIndexes::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-05-16-100000_AddOtpVerificationsIndexes.php.html#57\">App\\Database\\Migrations\\AddOtpVerificationsIndexes::indexExists<\/a>"],[0,2,"<a href=\"Migrations\/2026-05-16-110000_HardenOtpVerificationsTable.php.html#23\">App\\Database\\Migrations\\HardenOtpVerificationsTable::up<\/a>"],[0,2,"<a href=\"Migrations\/2026-05-16-110000_HardenOtpVerificationsTable.php.html#38\">App\\Database\\Migrations\\HardenOtpVerificationsTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-05-16-120000_CreatePaymentTables.php.html#9\">App\\Database\\Migrations\\CreatePaymentTables::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-05-16-120000_CreatePaymentTables.php.html#74\">App\\Database\\Migrations\\CreatePaymentTables::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-05-17-100000_AddMissingForeignKeys.php.html#109\">App\\Database\\Migrations\\AddMissingForeignKeys::up<\/a>"],[0,4,"<a href=\"Migrations\/2026-05-17-100000_AddMissingForeignKeys.php.html#127\">App\\Database\\Migrations\\AddMissingForeignKeys::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-05-17-100000_AddMissingForeignKeys.php.html#147\">App\\Database\\Migrations\\AddMissingForeignKeys::ensureOrphanArchiveExists<\/a>"],[0,3,"<a href=\"Migrations\/2026-05-17-100000_AddMissingForeignKeys.php.html#184\">App\\Database\\Migrations\\AddMissingForeignKeys::repairItrFilingOrphans<\/a>"],[0,2,"<a href=\"Migrations\/2026-05-17-100000_AddMissingForeignKeys.php.html#247\">App\\Database\\Migrations\\AddMissingForeignKeys::repairItrPartyOrphans<\/a>"],[0,3,"<a href=\"Migrations\/2026-05-17-100000_AddMissingForeignKeys.php.html#289\">App\\Database\\Migrations\\AddMissingForeignKeys::repairGstPartyOrphans<\/a>"],[0,2,"<a href=\"Migrations\/2026-05-17-100000_AddMissingForeignKeys.php.html#340\">App\\Database\\Migrations\\AddMissingForeignKeys::repairGstFilingOrphans<\/a>"],[0,2,"<a href=\"Migrations\/2026-05-17-100000_AddMissingForeignKeys.php.html#375\">App\\Database\\Migrations\\AddMissingForeignKeys::addSupportingIndexes<\/a>"],[0,3,"<a href=\"Migrations\/2026-05-17-100000_AddMissingForeignKeys.php.html#388\">App\\Database\\Migrations\\AddMissingForeignKeys::addForeignKeyConstraints<\/a>"],[0,1,"<a href=\"Migrations\/2026-05-17-100000_AddMissingForeignKeys.php.html#410\">App\\Database\\Migrations\\AddMissingForeignKeys::archiveRecord<\/a>"],[0,1,"<a href=\"Migrations\/2026-05-17-100000_AddMissingForeignKeys.php.html#431\">App\\Database\\Migrations\\AddMissingForeignKeys::fkExists<\/a>"],[0,1,"<a href=\"Migrations\/2026-05-17-100000_AddMissingForeignKeys.php.html#449\">App\\Database\\Migrations\\AddMissingForeignKeys::indexExists<\/a>"],[0,10,"<a href=\"Migrations\/2026-06-30-000000_AddFilingFlowFieldsToGstFilingsTable.php.html#9\">App\\Database\\Migrations\\AddFilingFlowFieldsToGstFilingsTable::up<\/a>"],[0,2,"<a href=\"Migrations\/2026-06-30-000000_AddFilingFlowFieldsToGstFilingsTable.php.html#152\">App\\Database\\Migrations\\AddFilingFlowFieldsToGstFilingsTable::down<\/a>"],[0,3,"<a href=\"Migrations\/2026-07-13-100800_CreateCustomerRolesTables.php.html#9\">App\\Database\\Migrations\\CreateCustomerRolesTables::up<\/a>"],[0,3,"<a href=\"Migrations\/2026-07-13-100800_CreateCustomerRolesTables.php.html#84\">App\\Database\\Migrations\\CreateCustomerRolesTables::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-07-13-100800_CreateCustomerRolesTables.php.html#94\">App\\Database\\Migrations\\CreateCustomerRolesTables::hasTable<\/a>"],[0,4,"<a href=\"Migrations\/2026-07-20-100000_CreateCouponsTable.php.html#9\">App\\Database\\Migrations\\CreateCouponsTable::up<\/a>"],[0,2,"<a href=\"Migrations\/2026-07-20-100000_CreateCouponsTable.php.html#73\">App\\Database\\Migrations\\CreateCouponsTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-07-20-100000_CreateCouponsTable.php.html#82\">App\\Database\\Migrations\\CreateCouponsTable::hasTable<\/a>"],[0,1,"<a href=\"Migrations\/2026-07-27-120000_CreateUserDocumentsTable.php.html#9\">App\\Database\\Migrations\\CreateUserDocumentsTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-07-27-120000_CreateUserDocumentsTable.php.html#66\">App\\Database\\Migrations\\CreateUserDocumentsTable::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-07-29-170000_AddItrPartyToUserDocuments.php.html#9\">App\\Database\\Migrations\\AddItrPartyToUserDocuments::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-07-29-170000_AddItrPartyToUserDocuments.php.html#26\">App\\Database\\Migrations\\AddItrPartyToUserDocuments::down<\/a>"],[0,10,"<a href=\"Migrations\/2026-08-03-174500_AddEnhancementsToWebsiteInquiries.php.html#9\">App\\Database\\Migrations\\AddEnhancementsToWebsiteInquiries::up<\/a>"],[0,6,"<a href=\"Migrations\/2026-08-03-174500_AddEnhancementsToWebsiteInquiries.php.html#75\">App\\Database\\Migrations\\AddEnhancementsToWebsiteInquiries::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-08-04-160000_ModifyWebsiteInquiriesStatusEnum.php.html#9\">App\\Database\\Migrations\\ModifyWebsiteInquiriesStatusEnum::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-08-04-160000_ModifyWebsiteInquiriesStatusEnum.php.html#20\">App\\Database\\Migrations\\ModifyWebsiteInquiriesStatusEnum::down<\/a>"],[0,1,"<a href=\"Migrations\/2026-08-04-170000_CreateGstRegistrationInquiriesTable.php.html#9\">App\\Database\\Migrations\\CreateGstRegistrationInquiriesTable::up<\/a>"],[0,1,"<a href=\"Migrations\/2026-08-04-170000_CreateGstRegistrationInquiriesTable.php.html#91\">App\\Database\\Migrations\\CreateGstRegistrationInquiriesTable::down<\/a>"],[0,4,"<a href=\"Seeds\/AdminUserSeeder.php.html#9\">App\\Database\\Seeds\\AdminUserSeeder::run<\/a>"]], 'Method Complexity'))
+      .transition()
+      .duration(500)
+      .call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  function getComplexityData(data, label) {
+    var values = [];
+    $.each(data, function(key) {
+      var value = Math.round(data[key][0]*100) / 100;
+      values.push({
+        x: value,
+        y: data[key][1],
+        class: data[key][2],
+        size: 0.05,
+        shape: 'diamond'
+      });
+    });
+
+    return [
+      {
+        key: label,
+        values: values,
+        color: "#4572A7"
+      }
+    ];
+  }
+});
+  </script>
+ </body>
+</html>

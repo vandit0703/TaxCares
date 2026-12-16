@@ -1711,6 +1711,241 @@
     box-shadow: 0 12px 24px rgba(21, 128, 61, 0.22);
   }
 
+  .ca-assistance-wrap {
+    padding: 3.2rem 0;
+    background: linear-gradient(180deg, #f7fbff 0%, #fff 100%);
+    border-block: 1px solid rgba(23, 34, 52, .07);
+  }
+
+  .ca-assistance-head {
+    max-width: 760px;
+    margin: 0 auto 1.6rem;
+    text-align: center;
+  }
+
+  .ca-assistance-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .42rem .7rem;
+    border-radius: 999px;
+    background: #eaf3ff;
+    color: #375277;
+    font-weight: 800;
+    font-size: .9rem;
+  }
+
+  .ca-assistance-title {
+    margin: .55rem 0 .45rem;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
+    font-weight: 800;
+  }
+
+  .ca-assistance-intro {
+    margin: 0;
+    color: #4a5b70;
+    line-height: 1.65;
+  }
+
+  .ca-assistance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .9rem;
+  }
+
+  .ca-service-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 1.5 / 1;
+    overflow: hidden;
+    padding: 1.1rem;
+    border: 0;
+    border-radius: 14px;
+    background: #18324c;
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(18, 35, 54, .12);
+    transition: transform .22s ease, box-shadow .22s ease;
+  }
+
+  .ca-service-card::before,
+  .ca-service-card::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+  }
+
+  .ca-service-card::before {
+    background-image: var(--ca-image);
+    background-position: center;
+    background-size: cover;
+    transform: scale(1.01);
+    transition: transform .45s ease;
+  }
+
+  .ca-service-card::after {
+    background: linear-gradient(180deg, rgba(10, 25, 43, .08) 8%, rgba(10, 25, 43, .82) 100%);
+  }
+
+  .ca-service-card:hover,
+  .ca-service-card:focus-visible {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 36px rgba(18, 35, 54, .2);
+  }
+
+  .ca-service-card:hover::before,
+  .ca-service-card:focus-visible::before {
+    transform: scale(1.07);
+  }
+
+  .ca-service-card:focus-visible {
+    outline: 3px solid #68b7ff;
+    outline-offset: 3px;
+  }
+
+  .ca-service-name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 800;
+    line-height: 1.25;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .35);
+  }
+
+  .ca-assistance-success {
+    margin: 0 auto 1rem;
+    max-width: 760px;
+    padding: .8rem 1rem;
+    border: 1px solid #b7e4ca;
+    border-radius: 10px;
+    background: #effaf3;
+    color: #14532d;
+  }
+
+  .ca-assistance-dialog {
+    width: min(560px, calc(100% - 1.5rem));
+    max-width: 560px;
+    max-height: min(90vh, 760px);
+    padding: 0;
+    overflow: auto;
+    border: 0;
+    border-radius: 16px;
+    color: #172234;
+    box-shadow: 0 26px 80px rgba(13, 30, 48, .3);
+  }
+
+  .ca-assistance-dialog::backdrop {
+    background: rgba(14, 29, 46, .64);
+    backdrop-filter: blur(3px);
+  }
+
+  .ca-assistance-dialog-inner {
+    padding: 1.35rem;
+  }
+
+  .ca-assistance-dialog-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+
+  .ca-assistance-dialog-head h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 800;
+  }
+
+  .ca-assistance-dialog-head p {
+    margin: .3rem 0 0;
+    color: #53677d;
+  }
+
+  .ca-assistance-close {
+    display: inline-grid;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+    color: #24364b;
+    cursor: pointer;
+  }
+
+  .ca-assistance-form {
+    display: grid;
+    gap: .85rem;
+  }
+
+  .ca-assistance-form label {
+    display: block;
+    margin-bottom: .3rem;
+    color: #263b52;
+    font-size: .9rem;
+    font-weight: 700;
+  }
+
+  .ca-assistance-form input,
+  .ca-assistance-form select,
+  .ca-assistance-form textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: .65rem .75rem;
+    border: 1px solid #cfdae6;
+    border-radius: 9px;
+    background: #fff;
+    color: #172234;
+    font: inherit;
+  }
+
+  .ca-assistance-form textarea {
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  .ca-assistance-errors {
+    margin: 0;
+    padding: .7rem .85rem .7rem 2rem;
+    border-radius: 9px;
+    background: #fff1f1;
+    color: #9f1239;
+    font-size: .88rem;
+  }
+
+  .ca-assistance-submit {
+    width: 100%;
+    min-height: 46px;
+    border: 0;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--brand-blue-start), var(--brand-blue-end));
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .ca-assistance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 520px) {
+    .ca-assistance-wrap { padding: 2.3rem 0; }
+    .ca-assistance-grid { grid-template-columns: 1fr; gap: .75rem; }
+    .ca-service-card { aspect-ratio: 1.85 / 1; min-height: 150px; }
+    .ca-assistance-dialog-inner { padding: 1.05rem; }
+  }
+
 </style>
 
 <!-- ===== HERO ===== -->
@@ -2271,6 +2506,137 @@
     </div>
   </div>
 </section>
+
+<!-- ===== CA ASSISTANCE ===== -->
+<?php
+$caAssistanceServices = [
+  ['key' => 'income-tax', 'label' => 'Income Tax', 'image' => 'photo-1554224154-22dec7ec8818'],
+  ['key' => 'capital-gains-tax', 'label' => 'Capital Gains Tax', 'image' => 'photo-1611974789855-9c2a0a7236a3'],
+  ['key' => 'gst', 'label' => 'GST', 'image' => 'photo-1554224155-6726b3ff858f'],
+  ['key' => 'service-tax', 'label' => 'Service Tax', 'image' => 'photo-1521737711867-e3b97375f902'],
+  ['key' => 'vat', 'label' => 'VAT', 'image' => 'photo-1441986300917-64674bd600d8'],
+  ['key' => 'corporate-tax', 'label' => 'Corporate Tax', 'image' => 'photo-1486406146926-c627a92ad1ab'],
+  ['key' => 'property-tax', 'label' => 'Property Tax', 'image' => 'photo-1560518883-ce09059eeffa'],
+  ['key' => 'audit', 'label' => 'Audit', 'image' => 'photo-1454165804606-c3d57bc86b40'],
+  ['key' => 'professional-tax', 'label' => 'Professional Tax', 'image' => 'photo-1497366754035-f200968a6e72'],
+];
+$caAssistanceOld = is_array($caAssistanceOld ?? null) ? $caAssistanceOld : [];
+$caAssistanceErrors = is_array($caAssistanceErrors ?? null) ? $caAssistanceErrors : [];
+$caAssistanceOldService = (string) ($caAssistanceOld['service_key'] ?? '');
+?>
+<section class="ca-assistance-wrap" id="ca-assistance" aria-labelledby="caAssistanceTitle">
+  <div class="container">
+    <header class="ca-assistance-head">
+      <span class="ca-assistance-kicker"><i class="bi bi-person-workspace" aria-hidden="true"></i> CA Assistance</span>
+      <h2 class="ca-assistance-title" id="caAssistanceTitle">Find CAs by Practice Area</h2>
+      <p class="ca-assistance-intro">Connect with an experienced tax professional for clear, practical guidance tailored to your needs. Choose a practice area to request a consultation.</p>
+    </header>
+
+    <?php if (! empty($caAssistanceSuccess)): ?>
+      <div class="ca-assistance-success" role="status" aria-live="polite"><?= esc($caAssistanceSuccess) ?></div>
+    <?php endif; ?>
+
+    <div class="ca-assistance-grid" aria-label="CA practice areas">
+      <?php foreach ($caAssistanceServices as $service): ?>
+        <button
+          class="ca-service-card"
+          type="button"
+          style="--ca-image:url('<?= esc('https://images.unsplash.com/' . $service['image'] . '?auto=format&fit=crop&w=960&q=82', 'attr') ?>')"
+          data-service-key="<?= esc($service['key'], 'attr') ?>"
+          data-service-label="<?= esc($service['label'], 'attr') ?>"
+          aria-haspopup="dialog"
+          aria-controls="caAssistanceDialog"
+          aria-label="Request CA assistance for <?= esc($service['label'], 'attr') ?>"
+        >
+          <span class="ca-service-name"><?= esc($service['label']) ?></span>
+        </button>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<dialog class="ca-assistance-dialog" id="caAssistanceDialog" aria-labelledby="caAssistanceDialogTitle">
+  <div class="ca-assistance-dialog-inner">
+    <div class="ca-assistance-dialog-head">
+      <div>
+        <h3 id="caAssistanceDialogTitle">Request CA assistance</h3>
+        <p>Practice area: <strong id="caAssistanceSelectedService">Select a service</strong></p>
+      </div>
+      <button class="ca-assistance-close" id="caAssistanceClose" type="button" aria-label="Close request form"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+
+    <?php if ($caAssistanceErrors !== []): ?>
+      <ul class="ca-assistance-errors" role="alert">
+        <?php foreach ($caAssistanceErrors as $error): ?><li><?= esc($error) ?></li><?php endforeach; ?>
+      </ul>
+    <?php endif; ?>
+
+    <form class="ca-assistance-form" method="post" action="<?= site_url('ca-assistance/submit') ?>">
+      <?= csrf_field() ?>
+      <input type="hidden" name="service_key" id="caAssistanceServiceKey" value="<?= esc($caAssistanceOldService, 'attr') ?>">
+
+      <div>
+        <label for="caCustomerName">Customer name</label>
+        <input id="caCustomerName" name="customer_name" type="text" autocomplete="name" minlength="2" maxlength="150" required value="<?= esc((string) ($caAssistanceOld['customer_name'] ?? ''), 'attr') ?>">
+      </div>
+      <div>
+        <label for="caCustomerMobile">Mobile number</label>
+        <input id="caCustomerMobile" name="mobile" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+91 98765 43210" required value="<?= esc((string) ($caAssistanceOld['mobile'] ?? ''), 'attr') ?>">
+      </div>
+      <div>
+        <label for="caServiceDescription">Brief description of the service required</label>
+        <textarea id="caServiceDescription" name="description" minlength="10" maxlength="1500" required><?= esc((string) ($caAssistanceOld['description'] ?? '')) ?></textarea>
+      </div>
+      <div>
+        <label for="caPreferredTime">Preferred meeting time</label>
+        <select id="caPreferredTime" name="preferred_time" required>
+          <option value="">Choose a time</option>
+          <?php foreach (\App\Models\CaAssistanceRequestModel::PREFERRED_TIMES as $timeKey => $timeLabel): ?>
+            <option value="<?= esc($timeKey, 'attr') ?>" <?= (string) ($caAssistanceOld['preferred_time'] ?? '') === $timeKey ? 'selected' : '' ?>><?= esc($timeLabel) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+      <div>
+        <label for="caCustomerAvailability">Availability</label>
+        <input id="caCustomerAvailability" name="availability" type="text" maxlength="255" placeholder="Days and time window that work for you" required value="<?= esc((string) ($caAssistanceOld['availability'] ?? ''), 'attr') ?>">
+      </div>
+      <button class="ca-assistance-submit" type="submit"><i class="bi bi-send me-1" aria-hidden="true"></i> Submit request</button>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  (() => {
+    const dialog = document.getElementById('caAssistanceDialog');
+    const serviceKey = document.getElementById('caAssistanceServiceKey');
+    const serviceLabel = document.getElementById('caAssistanceSelectedService');
+    if (!dialog || !serviceKey || !serviceLabel) return;
+
+    document.querySelectorAll('.ca-service-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        serviceKey.value = card.dataset.serviceKey || '';
+        serviceLabel.textContent = card.dataset.serviceLabel || 'Selected service';
+        dialog.showModal();
+        document.getElementById('caCustomerName')?.focus();
+      });
+    });
+
+    document.getElementById('caAssistanceClose')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    const reopen = <?= json_encode($caAssistanceReopen && $caAssistanceOldService !== '') ?>;
+    if (reopen) {
+      const card = document.querySelector('.ca-service-card[data-service-key="' + CSS.escape(<?= json_encode($caAssistanceOldService) ?>) + '"]');
+      if (card) {
+        serviceKey.value = card.dataset.serviceKey || '';
+        serviceLabel.textContent = card.dataset.serviceLabel || 'Selected service';
+        dialog.showModal();
+      }
+    }
+  })();
+</script>
 
 <!-- ===== WHY CHOOSE 1taxCAres ===== -->
 <section class="why-wrap">

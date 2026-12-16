@@ -119,10 +119,6 @@ class GstReturnController extends BaseController
             'gst_active_party_id' => (int) ($partyState['id'] ?? 0),
             'gst_active_party_gstin' => (string) ($partyState['party_gstin'] ?? ''),
         ]);
-
-        $userId = (int) session()->get('user_id');
-
-        // $party  = $partyState['party'];
         $party = $partyState;
 
         $dbPartyId = (int) $party['id'];
@@ -219,6 +215,99 @@ class GstReturnController extends BaseController
             ['label' => 'GST Filing', 'url' => 'tax/gst-parties'],
             ['label' => 'Return Types', 'url' => 'tax/gst-return/' . $partyId],
             ['label' => 'GSTR-1 Tables', 'url' => ''],
+        ];
+
+        return view('layout/panel', $data);
+    }
+
+    public function gstr1aForm(string $partyId)
+    {
+        $partyState = $this->resolveAuthenticatedParty($partyId);
+        if ($partyState instanceof RedirectResponse) {
+            return $partyState;
+        }
+
+        $party = $partyState['party'];
+        session()->set([
+            'gst_active_party_id' => (int) ($party['id'] ?? 0),
+            'gst_active_party_gstin' => (string) ($party['party_gstin'] ?? ''),
+        ]);
+        $userId = (int) session()->get('user_id');
+        $filing = (new GstFilingModel())->getOrCreateDraft(
+            $userId,
+            (int) $party['id'],
+            'GSTR1A',
+            strtoupper((string) ($party['party_gstin'] ?? '')),
+            (string) ($party['return_period'] ?? '')
+        );
+        $filingId = (int) $filing['id'];
+        session()->set('gst_active_filing_id_GSTR1A', $filingId);
+
+        $tableModel = new GstFilingTableModel();
+        $data = [
+            'party' => $party,
+            'tableStatus' => $tableModel->getTableCounts($filingId),
+            'meta' => [
+                'gstin' => $filing['gstin'] ?? '',
+                'fp' => $filing['filing_period'] ?? '',
+            ],
+            'rows' => $tableModel->loadTableData($filingId, 'b2b'),
+            'filing' => $filing,
+            'returnType' => 'GSTR1A',
+            'gstBaseUrl' => site_url('gst/gstr1a'),
+            'pageTitle' => 'GSTR-1A Tables',
+            'contentView' => 'taxation/gst/gstr1_tables_form',
+            'breadcrumb' => [
+                ['label' => 'GST Filing', 'url' => 'tax/gst-parties'],
+                ['label' => 'Return Types', 'url' => 'tax/gst-return/' . $partyId],
+                ['label' => 'GSTR-1A Tables', 'url' => ''],
+            ],
+        ];
+
+        return view('layout/panel', $data);
+    }
+
+    public function gstr1aIndex(string $partyId)
+    {
+        $partyState = $this->resolveAuthenticatedParty($partyId);
+        if ($partyState instanceof RedirectResponse) {
+            return $partyState;
+        }
+
+        $party = $partyState['party'];
+        session()->set([
+            'gst_active_party_id' => (int) ($party['id'] ?? 0),
+            'gst_active_party_gstin' => (string) ($party['party_gstin'] ?? ''),
+        ]);
+        $userId = (int) session()->get('user_id');
+        $filing = (new GstFilingModel())->getOrCreateDraft(
+            $userId,
+            (int) $party['id'],
+            'GSTR1A',
+            strtoupper((string) ($party['party_gstin'] ?? '')),
+            (string) ($party['return_period'] ?? '')
+        );
+        $filingId = (int) $filing['id'];
+        session()->set('gst_active_filing_id_GSTR1A', $filingId);
+
+        $data = [
+            'party' => $party,
+            'authStatus' => $partyState['auth'],
+            'tableStatus' => (new GstFilingTableModel())->getTableCounts($filingId),
+            'meta' => [
+                'gstin' => $filing['gstin'] ?? '',
+                'fp' => $filing['filing_period'] ?? '',
+            ],
+            'filing' => $filing,
+            'returnType' => 'GSTR1A',
+            'gstBaseUrl' => site_url('gst/gstr1a'),
+            'pageTitle' => 'GSTR-1A Tables',
+            'contentView' => 'taxation/gst/gstr1_tables_index',
+            'breadcrumb' => [
+                ['label' => 'GST Filing', 'url' => 'tax/gst-parties'],
+                ['label' => 'Return Types', 'url' => 'tax/gst-return/' . $partyId],
+                ['label' => 'GSTR-1A', 'url' => ''],
+            ],
         ];
 
         return view('layout/panel', $data);
@@ -343,6 +432,7 @@ class GstReturnController extends BaseController
         ]);
 
         $dataset = $this->getGstr3bDataset($partyState['party']);
+        [$filing] = $this->resolveGstr3bFiling($partyState['party']);
         $data['party'] = $partyState['party'];
         $data['authStatus'] = $partyState['auth'];
         $data['summary'] = $dataset['summary'];
@@ -355,6 +445,18 @@ class GstReturnController extends BaseController
         $data['analytics'] = $dataset['analytics'] ?? ['charts' => []];
         $data['sections'] = $dataset['sections'] ?? [];
         $data['hasData'] = (bool) ($dataset['has_data'] ?? false);
+        $data['gstr3bOtpRequired'] = (string) ($filing['provider_status'] ?? '') === 'otp_required';
+        $data['gstr3bFileUrl'] = site_url('tax/gst-return/' . $partyId . '/gstr3b/file');
+        $data['gstr3bEvcUrl'] = site_url('tax/gst-return/' . $partyId . '/gstr3b/evc');
+        $data['gstr3bProviderStatus'] = (string) ($filing['provider_status'] ?? '');
+        $data['gstr3bFiledArn'] = (string) ($filing['filed_arn'] ?? '');
+        $data['gstr3bFiledAt'] = (string) ($filing['filed_at'] ?? '');
+        $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
+        $data['gstr3bWorkflow'] = $this->buildGstr3bWorkflowState(
+            $partyState['auth'],
+            $filing,
+            $snapshot
+        );
         $data['pageTitle'] = 'GSTR-3B Summary';
         $data['contentView'] = 'taxation/gst/gstr3b_index';
         $data['breadcrumb'] = [
@@ -362,6 +464,15 @@ class GstReturnController extends BaseController
             ['label' => 'Return Types', 'url' => 'tax/gst-return/' . $partyId],
             ['label' => 'GSTR-3B', 'url' => ''],
         ];
+
+        // Keep the controller-to-view contract observable while troubleshooting
+        // provider mappings. Values are deliberately not logged.
+        log_message('info', 'GSTR-3B dashboard view data: has_data={hasData}, sections={sections}, overview_cards={overviewCards}, summary_keys={summaryKeys}', [
+            'hasData' => $data['hasData'] ? '1' : '0',
+            'sections' => count($data['sections']),
+            'overviewCards' => count($data['overviewCards']),
+            'summaryKeys' => json_encode(array_keys($data['summary'])),
+        ]);
 
         return view('layout/panel', $data);
     }
@@ -393,6 +504,53 @@ class GstReturnController extends BaseController
         $data['summary'] = $dataset['summary'];
         $data['sectionCards'] = $dataset['section_cards'];
         $data['availablePeriods'] = $dataset['available_periods'];
+        [$paymentFiling, $paymentGstin, $paymentPeriod] = $this->resolveGstr3bFiling($partyState['party']);
+        $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $paymentFiling);
+        $providerPayment = [
+            'initial_retsum' => $snapshot['initial_retsum'] ?? [],
+            'offset_payload' => $snapshot['offset_payload'] ?? [],
+            'offset_calculation' => $snapshot['offset_calculation'] ?? [],
+            'final_retsum' => $snapshot['final_retsum'] ?? [],
+            'no_offset_required' => (bool) ($snapshot['no_offset_required'] ?? false),
+            'challan_payload' => $snapshot['challan_payload'] ?? [],
+            'challan_response' => $snapshot['challan_response'] ?? [],
+            'challan_status' => $snapshot['challan_status'] ?? '',
+            'challan_cpin' => $snapshot['challan_cpin'] ?? '',
+            'challan_selection' => $snapshot['challan_selection'] ?? [],
+            'offset_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/offset'),
+            'challan_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/challan'),
+            'official_summary_fetch_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary/fetch'),
+            'official_summary_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'),
+        ];
+        $firstRetsum = is_array($snapshot['first_retsum'] ?? null)
+            ? $snapshot['first_retsum']
+            : (is_array($snapshot['initial_retsum'] ?? null) ? $snapshot['initial_retsum'] : []);
+        if ($section === 'payment' && $firstRetsum !== []) {
+            $preview = (new Gstr3bManagedService())->previewOffsetAllocation(
+                $this->buildManagedApiContext($partyState['party'], $paymentGstin, $paymentPeriod, $partyState['auth']),
+                $firstRetsum,
+                is_array($snapshot['autoliability'] ?? null) ? $snapshot['autoliability'] : [],
+                is_array($snapshot['retsave_payload'] ?? null) ? $snapshot['retsave_payload'] : []
+            );
+            if ($preview['ok'] ?? false) {
+                $providerPayment['preview'] = $preview['data']['offset_calculation'] ?? [];
+            } else {
+                $providerPayment['preview'] = [];
+                $providerPayment['preview_error'] = (string) ($preview['error'] ?? 'Unable to calculate current payment requirements.');
+            }
+            $providerPayment['payment_details'] = [
+                'email_id' => (string) ($partyState['party']['email'] ?? ''),
+                'mobile_num' => (string) ($partyState['party']['phone'] ?? ''),
+                'tp_name' => (string) ($partyState['party']['party_name'] ?? $partyState['party']['contact_name'] ?? ''),
+                'address' => '',
+            ];
+        }
+        $data['gstr3bProviderPayment'] = $providerPayment;
+        $data['gstr3bWorkflow'] = $this->buildGstr3bWorkflowState(
+            $partyState['auth'],
+            $paymentFiling,
+            $snapshot
+        );
         $data['pageTitle'] = $sections[$section]['title'];
         $data['contentView'] = 'taxation/gst/gstr3b_section';
         $data['breadcrumb'] = [
@@ -405,6 +563,380 @@ class GstReturnController extends BaseController
         return view('layout/panel', $data);
     }
 
+    public function gstr3bOfficialSummary(string $partyId)
+    {
+        $partyState = $this->resolveAuthenticatedParty($partyId);
+        if ($partyState instanceof RedirectResponse) {
+            return $partyState;
+        }
+
+        [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
+        $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
+        if (! $this->gstr3bPaymentSummaryIsReady($filing, $snapshot)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', 'Complete RETOFFSET or confirm that no offset is required before reviewing the final GSTR-3B summary.');
+        }
+
+        $officialState = $this->resolveOfficialGstr3bSummaryState($snapshot, $partyState['party'], $gstin, $returnPeriod);
+        $officialResponse = is_array($officialState['record']['response'] ?? null)
+            ? $officialState['record']['response']
+            : [];
+        $providerTaxpayerName = $this->findFirstStringByKeys($officialResponse, [
+            'lgnm', 'legal_name', 'legalName', 'trade_name', 'tradeNam', 'tradeName',
+        ]);
+        $providerReturnStatus = $this->findFirstStringByKeys($officialResponse, [
+            'filing_status', 'filingStatus', 'return_status', 'ret_status',
+        ]);
+        $filingStatus = (string) ($filing['provider_status'] ?? 'ready_for_payment');
+        $data = [
+            'party' => $partyState['party'],
+            'authStatus' => $partyState['auth'],
+            'filing' => $filing,
+            'gstin' => $gstin,
+            'returnPeriod' => $returnPeriod,
+            'officialSummary' => $officialState['record'],
+            'summarySections' => $officialState['sections'],
+            'summaryValid' => $officialState['valid'],
+            'summaryConfirmed' => $officialState['confirmed'],
+            'officialSummaryFresh' => (bool) session()->getFlashdata('official_summary_fresh'),
+            'taxpayerName' => $providerTaxpayerName !== ''
+                ? $providerTaxpayerName
+                : (string) ($partyState['party']['party_name'] ?? $partyState['party']['contact_name'] ?? 'Taxpayer'),
+            'currentStatus' => $providerReturnStatus !== '' ? $providerReturnStatus : $filingStatus,
+            'summaryFetchUrl' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary/fetch'),
+            'summaryConfirmUrl' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary/confirm'),
+            'evcUrl' => site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'),
+            'pageTitle' => 'Official GSTR-3B Summary Verification',
+            'contentView' => 'taxation/gst/gstr3b_summary_verification',
+            'breadcrumb' => [
+                ['label' => 'GST Filing', 'url' => 'tax/gst-parties'],
+                ['label' => 'GSTR-3B Payment', 'url' => 'tax/gst-return/' . $partyId . '/gstr3b/payment'],
+                ['label' => 'Official Summary', 'url' => ''],
+            ],
+        ];
+
+        return view('layout/panel', $data);
+    }
+
+    public function fetchGstr3bOfficialSummary(string $partyId)
+    {
+        $partyState = $this->resolveAuthenticatedParty($partyId);
+        if ($partyState instanceof RedirectResponse) {
+            return $partyState;
+        }
+
+        [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
+        $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
+        if (! $this->gstr3bPaymentSummaryIsReady($filing, $snapshot)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', 'The final GSTR-3B summary is available only after payment offset is complete or no offset is required.');
+        }
+
+        $service = new Gstr3bManagedService();
+        $result = $service->fetchReturnSummary(
+            $this->buildManagedApiContext($partyState['party'], $gstin, $returnPeriod, $partyState['auth'])
+        );
+        if (! ($result['ok'] ?? false)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
+                ->with('error', (string) ($result['error'] ?? 'WhiteBooks could not retrieve the official GSTR-3B summary.'));
+        }
+
+        $responseData = is_array($result['data'] ?? null) ? $result['data'] : [];
+        $normalized = $service->normalizeOfficialSummary($responseData);
+        $sections = $service->buildOfficialSummarySections($normalized);
+        if ($normalized === [] || $sections === []) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
+                ->with('error', 'WhiteBooks returned a successful response without a usable table-wise GSTR-3B summary. The previous saved summary was preserved.');
+        }
+
+        $checksum = $this->gstr3bOfficialSummaryChecksum($normalized);
+        $previousRecord = is_array($snapshot['official_retsum'] ?? null) ? $snapshot['official_retsum'] : [];
+        $sameContext = strtoupper(trim((string) ($previousRecord['gstin'] ?? ''))) === strtoupper(trim($gstin))
+            && trim((string) ($previousRecord['ret_period'] ?? '')) === trim($returnPeriod)
+            && trim((string) ($previousRecord['client_id'] ?? '')) === trim((string) config('GstApi')->clientId);
+        $sameSummary = $sameContext && hash_equals((string) ($previousRecord['checksum'] ?? ''), $checksum);
+        $confirmedChecksum = $sameSummary
+            ? (string) ($previousRecord['confirmed_checksum'] ?? '')
+            : '';
+        $snapshot['official_retsum'] = [
+            'response' => $responseData,
+            'data' => $normalized,
+            'gstin' => $gstin,
+            'ret_period' => $returnPeriod,
+            'client_id' => (string) config('GstApi')->clientId,
+            'checksum' => $checksum,
+            'fetched_at' => date('Y-m-d H:i:s'),
+            'source' => 'whitebooks_retsum',
+            'confirmed_checksum' => $confirmedChecksum,
+            'confirmed_at' => $sameSummary ? ($previousRecord['confirmed_at'] ?? '') : '',
+            'confirmed_by' => $sameSummary ? ($previousRecord['confirmed_by'] ?? 0) : 0,
+        ];
+        if (! $sameSummary) {
+            unset($snapshot['gstr3b_evc']);
+        }
+        $providerUpdates = [];
+        if (! $sameSummary && strtolower((string) ($filing['provider_status'] ?? '')) === 'otp_required') {
+            $providerUpdates['provider_status'] = ! empty($snapshot['no_offset_required'])
+                ? 'offset_not_required'
+                : 'offset_completed';
+        }
+        if (! $this->persistGstr3bPaymentSnapshot((int) $partyId, (int) ($filing['id'] ?? 0), $snapshot, $providerUpdates)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
+                ->with('error', 'WhiteBooks returned the official summary, but it could not be saved to the filing record. The previous saved summary remains active.');
+        }
+
+        return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
+            ->with('success', $sameSummary
+                ? 'Official GSTR-3B summary refreshed. Its contents are unchanged.'
+                : 'Official GSTR-3B summary retrieved. Review and confirm the updated data before EVC verification.')
+            ->with('official_summary_fresh', true);
+    }
+
+    public function confirmGstr3bOfficialSummary(string $partyId)
+    {
+        $partyState = $this->resolveAuthenticatedParty($partyId);
+        if ($partyState instanceof RedirectResponse) {
+            return $partyState;
+        }
+
+        [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
+        $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
+        if (! $this->gstr3bPaymentSummaryIsReady($filing, $snapshot)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', 'Complete the payment step before confirming the official summary.');
+        }
+        $officialState = $this->resolveOfficialGstr3bSummaryState($snapshot, $partyState['party'], $gstin, $returnPeriod);
+        $postedChecksum = trim((string) $this->request->getPost('summary_checksum'));
+        if (
+            (string) $this->request->getPost('review_confirmed') !== '1'
+            || ! ($officialState['valid'] ?? false)
+            || $postedChecksum === ''
+            || ! hash_equals((string) $officialState['checksum'], $postedChecksum)
+        ) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
+                ->with('error', 'The current official summary could not be confirmed. Refresh it and review the displayed values again.');
+        }
+
+        $snapshot['official_retsum']['confirmed_checksum'] = $officialState['checksum'];
+        $snapshot['official_retsum']['confirmed_at'] = date('Y-m-d H:i:s');
+        $snapshot['official_retsum']['confirmed_by'] = (int) session()->get('user_id');
+        if (! $this->persistGstr3bPaymentSnapshot((int) $partyId, (int) ($filing['id'] ?? 0), $snapshot)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
+                ->with('error', 'Your confirmation could not be saved. Please confirm the current official summary again.');
+        }
+
+        return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
+            ->with('success', 'GSTR-3B summary confirmation saved. You may continue to EVC verification.');
+    }
+
+    public function gstr3bEvcVerification(string $partyId)
+    {
+        $partyState = $this->resolveAuthenticatedParty($partyId);
+        if ($partyState instanceof RedirectResponse) {
+            return $partyState;
+        }
+
+        [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
+        $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
+        if (! $this->gstr3bPaymentSummaryIsReady($filing, $snapshot)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', 'Complete the payment step before continuing to EVC verification.');
+        }
+        $officialState = $this->resolveOfficialGstr3bSummaryState($snapshot, $partyState['party'], $gstin, $returnPeriod);
+        if (! ($officialState['confirmed'] ?? false)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
+                ->with('error', 'Review and confirm the current official GSTR-3B summary before continuing to EVC.');
+        }
+
+        $evcState = is_array($snapshot['gstr3b_evc'] ?? null) ? $snapshot['gstr3b_evc'] : [];
+        $data = [
+            'party' => $partyState['party'],
+            'gstin' => $gstin,
+            'returnPeriod' => $returnPeriod,
+            'officialSummary' => $officialState['record'],
+            'otpRequestedAt' => (string) ($evcState['otp_requested_at'] ?? ''),
+            'otpRequestMessage' => (string) ($evcState['message'] ?? ''),
+            'requestEvcUrl' => site_url('tax/gst-return/' . $partyId . '/gstr3b/evc/request'),
+            'fileUrl' => site_url('tax/gst-return/' . $partyId . '/gstr3b/file'),
+            'pageTitle' => 'GSTR-3B EVC Verification',
+            'contentView' => 'taxation/gst/gstr3b_evc_verification',
+            'breadcrumb' => [
+                ['label' => 'GST Filing', 'url' => 'tax/gst-parties'],
+                ['label' => 'Official GSTR-3B Summary', 'url' => 'tax/gst-return/' . $partyId . '/gstr3b/payment/summary'],
+                ['label' => 'EVC Verification', 'url' => ''],
+            ],
+        ];
+
+        return view('layout/panel', $data);
+    }
+
+    public function requestGstr3bEvcOtp(string $partyId)
+    {
+        $partyState = $this->resolveAuthenticatedParty($partyId);
+        if ($partyState instanceof RedirectResponse) {
+            return $partyState;
+        }
+
+        [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
+        $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
+        if (! $this->gstr3bPaymentSummaryIsReady($filing, $snapshot)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', 'Complete the payment step before requesting EVC OTP.');
+        }
+        $officialState = $this->resolveOfficialGstr3bSummaryState($snapshot, $partyState['party'], $gstin, $returnPeriod);
+        if (! ($officialState['confirmed'] ?? false)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
+                ->with('error', 'A current confirmed official summary is required before requesting EVC OTP.');
+        }
+
+        $previousEvc = is_array($snapshot['gstr3b_evc'] ?? null) ? $snapshot['gstr3b_evc'] : [];
+        $lastOtpAt = strtotime((string) ($previousEvc['otp_requested_at'] ?? ''));
+        if (
+            hash_equals($officialState['checksum'], (string) ($previousEvc['summary_checksum'] ?? ''))
+            && $lastOtpAt !== false
+            && $lastOtpAt > time() - 60
+        ) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
+                ->with('error', 'An EVC OTP was just requested for this verified summary. Wait before requesting another.');
+        }
+
+        $ctx = $this->buildManagedApiContext($partyState['party'], $gstin, $returnPeriod, $partyState['auth']);
+        $ctx['pan'] = $this->derivePanFromGstin($gstin);
+        $ctx['form_type'] = 'R3B';
+        $result = (new GstApiAuthService())->requestEvcOtp($ctx, (int) ($filing['id'] ?? 0));
+        if (! ($result['ok'] ?? $result['success'] ?? false)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
+                ->with('error', (string) ($result['message'] ?? $result['error'] ?? 'WhiteBooks EVC OTP request failed.'));
+        }
+
+        $snapshot['gstr3b_evc'] = [
+            'otp_requested_at' => date('Y-m-d H:i:s'),
+            'form_type' => 'R3B',
+            'summary_checksum' => $officialState['checksum'],
+            'message' => (string) ($result['message'] ?? 'EVC OTP request accepted by WhiteBooks.'),
+            'response' => is_array($result['data'] ?? null) ? $result['data'] : [],
+        ];
+        if (! $this->persistGstr3bPaymentSnapshot(
+            (int) $partyId,
+            (int) ($filing['id'] ?? 0),
+            $snapshot,
+            ['provider_status' => 'otp_required']
+        )) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
+                ->with('error', 'WhiteBooks accepted the EVC OTP request, but the request state could not be saved. Do not file until the OTP request is recorded.');
+        }
+
+        return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
+            ->with('success', (string) ($result['message'] ?? 'EVC OTP request accepted by WhiteBooks.'));
+    }
+
+    private function gstr3bPaymentSummaryIsReady(array $filing, array $snapshot): bool
+    {
+        $status = strtolower((string) ($filing['provider_status'] ?? ''));
+        return is_array($snapshot['final_retsum'] ?? null)
+            && $snapshot['final_retsum'] !== []
+            && in_array($status, [
+                'offset_completed', 'offset_not_required', 'summary_reviewed',
+                'otp_required', 'evc_requested', 'file_failed', 'evc_failed',
+            ], true);
+    }
+
+    private function gstr3bOffsetAllowed(array $filing): bool
+    {
+        return in_array(strtolower(trim((string) ($filing['provider_status'] ?? ''))), [
+            'ready_for_payment', 'challan_generated', 'offset_failed',
+        ], true);
+    }
+
+    private function resolveOfficialGstr3bSummaryState(array $snapshot, array $party, string $gstin, string $returnPeriod): array
+    {
+        $record = is_array($snapshot['official_retsum'] ?? null) ? $snapshot['official_retsum'] : [];
+        $service = new Gstr3bManagedService();
+        $data = is_array($record['data'] ?? null) ? $record['data'] : [];
+        $sections = $service->buildOfficialSummarySections($data);
+        $checksum = $this->gstr3bOfficialSummaryChecksum($data);
+        $contextMatches = strtoupper(trim((string) ($record['gstin'] ?? ''))) === strtoupper(trim($gstin))
+            && trim((string) ($record['ret_period'] ?? '')) === trim($returnPeriod)
+            && trim((string) ($record['client_id'] ?? '')) === trim((string) config('GstApi')->clientId);
+        $valid = $sections !== []
+            && $contextMatches
+            && $checksum !== ''
+            && hash_equals((string) ($record['checksum'] ?? ''), $checksum);
+        $confirmed = $valid
+            && hash_equals($checksum, (string) ($record['confirmed_checksum'] ?? ''));
+
+        return [
+            'record' => $record,
+            'data' => $data,
+            'sections' => $sections,
+            'checksum' => $checksum,
+            'valid' => $valid,
+            'confirmed' => $confirmed,
+        ];
+    }
+
+    private function gstr3bOfficialSummaryChecksum(array $summary): string
+    {
+        $encoded = json_encode($summary, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        return $encoded === false ? '' : hash('sha256', $encoded);
+    }
+
+    private function persistGstr3bPaymentSnapshot(int $partyId, int $filingId, array $snapshot, array $updates = []): bool
+    {
+        $saved = (new GstFilingModel())->updateProviderState($filingId, array_merge([
+            'provider_response' => json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'provider_synced_at' => date('Y-m-d H:i:s'),
+        ], $updates));
+        if ($saved) {
+            session()->set('gst_gstr3b_saved_snapshot_' . $partyId, $snapshot);
+        }
+
+        return $saved;
+    }
+
+    private function buildGstr3bWorkflowState(array $authStatus, array $filing, array $snapshot = []): array
+    {
+        $providerStatus = strtolower((string) ($filing['provider_status'] ?? ''));
+        $hasAuth = (bool) ($authStatus['is_authenticated'] ?? false);
+        $hasRef = trim((string) ($filing['provider_reference'] ?? '')) !== '';
+        $hasInitialSummary = ! empty($snapshot['initial_retsum'] ?? null) || ! empty($snapshot['first_retsum'] ?? null);
+        $hasFinalSummary = ! empty($snapshot['final_retsum'] ?? null);
+        $hasArn = trim((string) ($filing['filed_arn'] ?? '')) !== '';
+        $officialSummaryState = $this->resolveOfficialGstr3bSummaryState(
+            $snapshot,
+            [],
+            (string) ($filing['gstin'] ?? ''),
+            (string) ($filing['filing_period'] ?? '')
+        );
+        $evcOtpRequested = trim((string) ($snapshot['gstr3b_evc']['otp_requested_at'] ?? '')) !== '';
+        $autoliabFailed = $providerStatus === 'autoliab_failed';
+        $retsaveFailed = in_array($providerStatus, ['save_failed', 'retsave_failed'], true);
+        $retstatusFailed = $providerStatus === 'retstatus_failed';
+        $returnStatusDone = ! $retsaveFailed && (
+            in_array($providerStatus, ['ready_for_payment', 'challan_generated', 'offset_completed', 'offset_not_required', 'otp_required', 'offset_failed', 'evc_failed', 'file_failed', 'filed', 'retsum_failed'], true)
+            || $hasInitialSummary
+        );
+        $returnStatusText = $retstatusFailed
+            ? 'Return status failed'
+            : ($retsaveFailed ? 'Waiting for successful save' : ($returnStatusDone ? 'Saved on GST portal' : 'Return status pending'));
+
+        $steps = [
+            ['label' => 'Authentication', 'state' => $hasAuth ? 'done' : 'pending', 'text' => $hasAuth ? 'Authenticated' : 'Authentication required'],
+            ['label' => 'Auto Liability', 'state' => $autoliabFailed ? 'failed' : (($hasRef || $providerStatus !== '') ? 'done' : 'pending'), 'text' => $autoliabFailed ? 'Auto liability failed' : 'Auto liability fetched'],
+            ['label' => 'Save Return', 'state' => ($hasRef && ! $retsaveFailed) ? 'done' : ($retsaveFailed ? 'failed' : 'pending'), 'text' => $retsaveFailed ? (string) ($filing['provider_error_message'] ?? 'Save failed') : 'Save Return'],
+            ['label' => 'Return Status', 'state' => $returnStatusDone ? 'done' : ($retstatusFailed ? 'failed' : 'pending'), 'text' => $returnStatusText],
+            ['label' => 'Return Summary', 'state' => $hasInitialSummary ? 'done' : 'pending', 'text' => $hasInitialSummary ? 'Summary generated' : 'Waiting for summary'],
+            ['label' => 'Payment / Offset', 'state' => $providerStatus === 'offset_failed' ? 'failed' : (in_array($providerStatus, ['offset_completed', 'offset_not_required', 'otp_required', 'evc_failed', 'file_failed', 'filed'], true) ? 'done' : 'pending'), 'text' => $providerStatus === 'offset_failed' ? 'Offset failed' : ($providerStatus === 'challan_generated' ? 'Challan generated; payment verification pending' : ($providerStatus === 'offset_not_required' ? 'No offset required' : (in_array($providerStatus, ['offset_completed', 'otp_required', 'evc_failed', 'file_failed', 'filed'], true) ? 'Offset completed' : 'Pending offset')))],
+            ['label' => 'Final Summary', 'state' => $hasFinalSummary ? 'done' : 'pending', 'text' => $hasFinalSummary ? 'Updated after offset' : 'Awaiting final summary'],
+            ['label' => 'Official Summary Review', 'state' => ($officialSummaryState['confirmed'] ?? false) ? 'done' : 'pending', 'text' => ($officialSummaryState['confirmed'] ?? false) ? 'Official RETSUM verified' : (($officialSummaryState['valid'] ?? false) ? 'Taxpayer confirmation required' : 'Official RETSUM not fetched')],
+            ['label' => 'EVC OTP', 'state' => ($providerStatus === 'evc_failed' ? 'failed' : (($providerStatus === 'filed' || $evcOtpRequested) ? 'done' : 'pending')), 'text' => $providerStatus === 'evc_failed' ? 'EVC OTP failed' : ($evcOtpRequested ? 'OTP requested' : ($providerStatus === 'filed' ? 'OTP used' : 'EVC verification required'))],
+            ['label' => 'File Return', 'state' => ($providerStatus === 'filed' ? 'done' : ($providerStatus === 'file_failed' ? 'failed' : 'pending')), 'text' => $providerStatus === 'file_failed' ? 'Filing failed' : ($providerStatus === 'filed' ? 'Return filed successfully' : 'Awaiting filing')],
+            ['label' => 'ARN', 'state' => $hasArn ? 'done' : 'pending', 'text' => $hasArn ? 'ARN available' : 'Awaiting ARN'],
+        ];
+
+        return $steps;
+    }
+
     public function saveGstr3bData(string $partyId)
     {
         $partyState = $this->resolveAuthenticatedParty($partyId);
@@ -415,36 +947,46 @@ class GstReturnController extends BaseController
         $party = $partyState['party'];
         [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($party);
         $service = new Gstr3bManagedService();
-        $ctx = $this->buildManagedApiContext($party, $gstin, $returnPeriod);
+        $ctx = $this->buildManagedApiContext($party, $gstin, $returnPeriod, $partyState['auth']);
         $dataset = $this->getGstr3bDataset($party);
+        $filingModel = new GstFilingModel();
+        $savedFiling = $filingModel->find((int) ($filing['id'] ?? 0));
+        $providerSnapshot = json_decode((string) ($savedFiling['provider_response'] ?? ''), true);
+        $providerSnapshot = is_array($providerSnapshot) ? $providerSnapshot : [];
 
-        if (! ($dataset['has_data'] ?? false)) {
-            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
-                ->with('error', 'No GSTR-3B data is available to save for this party right now.');
-        }
-
-        $payload = $service->buildSavePayloadFromDataset($dataset, $gstin, $returnPeriod);
-        $result = $service->savePreparedPayload($ctx, $payload);
+        $payload = $service->buildSavePayloadFromDataset($dataset, $gstin, $returnPeriod, $providerSnapshot);
+        $result = $service->prepareFiling($ctx, $payload);
         $providerData = is_array($result['data'] ?? null) ? $result['data'] : [];
         $reference = $this->extractProviderReference($providerData);
-        $filingModel = new GstFilingModel();
 
         if (! ($result['ok'] ?? false)) {
             $message = (string) ($result['error'] ?? 'Unable to save GSTR-3B to GSTCafe.');
+            $failureStatus = match (strtoupper((string) ($result['step'] ?? ''))) {
+                'AUTOLIAB' => 'autoliab_failed',
+                'RETSAVE' => 'retsave_failed',
+                'RETSTATUS' => 'retstatus_failed',
+                'RETSUM' => 'retsum_failed',
+                default => 'save_failed',
+            };
             $filingModel->updateProviderState((int) ($filing['id'] ?? 0), [
-                'provider_status' => 'save_failed',
+                'provider_status' => $failureStatus,
                 'provider_reference' => $reference,
+                'provider_response' => (string) ($result['raw'] ?? '') !== ''
+                    ? (string) $result['raw']
+                    : json_encode($providerData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'provider_error_code' => (string) ($result['error_code'] ?? ''),
                 'provider_error_message' => $message,
                 'provider_synced_at' => date('Y-m-d H:i:s'),
             ]);
+            session()->remove('gst_gstr3b_saved_snapshot_' . (int) $partyId);
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
                 ->with('error', $message);
         }
 
         $filingModel->updateProviderState((int) ($filing['id'] ?? 0), [
-            'provider_status' => 'saved',
+            'provider_status' => 'ready_for_payment',
             'provider_reference' => $reference,
+            'provider_response' => json_encode($providerData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             'provider_error_code' => '',
             'provider_error_message' => '',
             'provider_synced_at' => date('Y-m-d H:i:s'),
@@ -452,14 +994,352 @@ class GstReturnController extends BaseController
 
         session()->set('gst_gstr3b_saved_snapshot_' . (int) $partyId, [
             'saved_at' => date('d M Y, h:i A'),
+            'gstin' => $gstin,
+            'ret_period' => $returnPeriod,
             'summary' => $dataset['summary'] ?? [],
             'index_rows' => $dataset['index_rows'] ?? [],
             'provider_reference' => $reference,
+            'autoliability' => $providerData['autoliability'] ?? [],
+            'retsave_payload' => $providerData['retsave_payload'] ?? [],
+            'first_retsum' => $providerData['first_retsum'] ?? [],
+            'first_retsum_raw' => $providerData['first_retsum_raw'] ?? '',
+            'initial_retsum' => $providerData['initial_retsum'] ?? [],
+            'initial_retsum_raw' => $providerData['initial_retsum_raw'] ?? '',
+            'offset_payload' => $providerData['offset_payload'] ?? [],
+            'final_retsum' => $providerData['final_retsum'] ?? [],
             'provider_response' => (string) ($result['raw'] ?? ''),
         ]);
 
+        return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+            ->with('success', 'GSTR-3B saved successfully. Payment details are ready.');
+    }
+
+    public function generateChallanGstr3b(string $partyId)
+    {
+        $partyState = $this->resolveAuthenticatedParty($partyId);
+        if ($partyState instanceof RedirectResponse) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
+                ->with('error', 'GST party authentication is required.');
+        }
+
+        [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
+        $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
+        $firstRetsum = is_array($snapshot['first_retsum'] ?? null)
+            ? $snapshot['first_retsum']
+            : (is_array($snapshot['initial_retsum'] ?? null) ? $snapshot['initial_retsum'] : []);
+        if ($firstRetsum === []) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
+                ->with('error', 'Payment details are not ready. Save GSTR-3B data first.');
+        }
+
+        $service = new Gstr3bManagedService();
+        $ctx = $this->buildManagedApiContext($partyState['party'], $gstin, $returnPeriod, $partyState['auth']);
+        $sources = [
+            is_array($snapshot['autoliability'] ?? null) ? $snapshot['autoliability'] : [],
+            is_array($snapshot['retsave_payload'] ?? null) ? $snapshot['retsave_payload'] : [],
+        ];
+        $preview = $service->previewOffsetAllocation($ctx, $firstRetsum, $sources[0], $sources[1]);
+        if (! ($preview['ok'] ?? false)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', (string) ($preview['error'] ?? 'Unable to calculate the actual challan requirement.'));
+        }
+
+        $calculation = is_array($preview['data']['offset_calculation'] ?? null)
+            ? $preview['data']['offset_calculation']
+            : [];
+        $paymentModes = [
+            'e_payment' => 'E-Payment',
+            'over_the_counter' => 'Over The Counter',
+            'neft_rtgs' => 'NEFT/RTGS',
+        ];
+        $paymentMode = trim((string) $this->request->getPost('payment_mode'));
+        $challanReason = trim((string) $this->request->getPost('challan_reason'));
+        if (! array_key_exists($paymentMode, $paymentModes) || $challanReason !== 'any_other_payment') {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->withInput()
+                ->with('error', 'Select a valid payment mode and challan reason.');
+        }
+
+        $details = [];
+        foreach (['email_id', 'mobile_num', 'tp_name', 'address'] as $field) {
+            $details[$field] = trim((string) $this->request->getPost($field));
+        }
+        $missingDetails = array_keys(array_filter($details, static fn (string $value): bool => $value === ''));
+        if ($missingDetails !== []) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->withInput()
+                ->with('error', 'Complete the taxpayer contact details: ' . implode(', ', $missingDetails) . '.');
+        }
+
+        if (! empty($snapshot['challan_response'])) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', 'A challan response is already recorded. Complete payment and verify the fresh cash ledger before continuing.');
+        }
+
+        $built = $service->buildGenerateChallanPayload($ctx, $calculation, $details);
+        if (! ($built['ok'] ?? false)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->withInput()
+                ->with('error', (string) ($built['error'] ?? 'Unable to build the calculated Generate Challan request.'));
+        }
+
+        $challan = $service->generateChallan($ctx, $built['payload']);
+        if (! ($challan['ok'] ?? false)) {
+            $message = (string) ($challan['error'] ?? 'WhiteBooks Generate Challan failed.');
+            (new GstFilingModel())->updateProviderState((int) ($filing['id'] ?? 0), [
+                'provider_status' => 'challan_failed',
+                'provider_error_code' => (string) ($challan['error_code'] ?? ''),
+                'provider_error_message' => $message,
+                'provider_response' => (string) ($challan['raw'] ?? ''),
+                'provider_synced_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', $message);
+        }
+
+        $challanData = is_array($challan['data'] ?? null) ? $challan['data'] : [];
+        $challanCpin = $this->findFirstStringByKeys($challanData, ['cpin', 'challan_id', 'challan_no', 'challan_number']);
+        $challanStatus = $this->findFirstStringByKeys($challanData, ['status_desc', 'status_cd']);
+        $selection = [
+            'payment_mode' => $paymentMode,
+            'payment_mode_label' => $paymentModes[$paymentMode],
+            'challan_reason' => $challanReason,
+            'challan_reason_label' => 'Any Other Payment',
+            'taxpayer_details' => $details,
+        ];
+        $snapshot = array_merge($snapshot, [
+            'challan_selection' => $selection,
+            'challan_payload' => $built['payload'],
+            'challan_response' => $challanData,
+            'challan_raw' => (string) ($challan['raw'] ?? ''),
+            'challan_cpin' => $challanCpin,
+            'challan_status' => $challanStatus,
+            'offset_calculation' => $calculation,
+        ]);
+        session()->set('gst_gstr3b_saved_snapshot_' . (int) $partyId, $snapshot);
+        (new GstFilingModel())->updateProviderState((int) ($filing['id'] ?? 0), [
+            'provider_status' => 'challan_generated',
+            'provider_response' => json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'provider_error_code' => '',
+            'provider_error_message' => '',
+            'provider_synced_at' => date('Y-m-d H:i:s'),
+        ]);
+
+        return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+            ->with('success', 'WhiteBooks returned a challan response. Complete payment, then verify the fresh cash ledger before RETOFFSET.');
+    }
+
+    public function offsetGstr3b(string $partyId)
+    {
+        $partyState = $this->resolveAuthenticatedParty($partyId);
+        if ($partyState instanceof RedirectResponse) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
+                ->with('error', 'GST party authentication is required.');
+        }
+
+        [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
+        if (! $this->gstr3bOffsetAllowed($filing)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
+                ->with('error', 'A successful GSTR-3B RETSAVE is required before RETOFFSET.');
+        }
+        $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
+        $firstRetsum = is_array($snapshot['first_retsum'] ?? null)
+            ? $snapshot['first_retsum']
+            : (is_array($snapshot['initial_retsum'] ?? null) ? $snapshot['initial_retsum'] : []);
+        if ($firstRetsum === []) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
+                ->with('error', 'Payment details are not ready. Save GSTR-3B data first.');
+        }
+
+        $service = new Gstr3bManagedService();
+        $ctx = $this->buildManagedApiContext($partyState['party'], $gstin, $returnPeriod, $partyState['auth']);
+        $preview = $service->previewOffsetAllocation(
+            $ctx,
+            $firstRetsum,
+            is_array($snapshot['autoliability'] ?? null) ? $snapshot['autoliability'] : [],
+            is_array($snapshot['retsave_payload'] ?? null) ? $snapshot['retsave_payload'] : []
+        );
+        if (! ($preview['ok'] ?? false)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', (string) ($preview['error'] ?? 'Unable to verify the fresh cash ledger.'));
+        }
+
+        $previewCalculation = is_array($preview['data']['offset_calculation'] ?? null)
+            ? $preview['data']['offset_calculation']
+            : [];
+        if (($previewCalculation['challan_required_total'] ?? 0) > 0 && empty($snapshot['challan_response'])) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', 'Generate the calculated challan, complete its payment, then verify the fresh cash ledger before RETOFFSET.');
+        }
+        if (($previewCalculation['challan_required_total'] ?? 0) > 0) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', 'The fresh cash ledger does not yet cover the calculated payment requirement. Complete challan payment and verify again.');
+        }
+
+        $result = $service->completeOffset(
+            $ctx,
+            $firstRetsum,
+            is_array($snapshot['autoliability'] ?? null) ? $snapshot['autoliability'] : [],
+            is_array($snapshot['retsave_payload'] ?? null) ? $snapshot['retsave_payload'] : [],
+            is_array($preview['data']['charge_resolution'] ?? null) ? $preview['data']['charge_resolution'] : []
+        );
+        $providerData = is_array($result['data'] ?? null) ? $result['data'] : [];
+        $filingModel = new GstFilingModel();
+
+        if (! ($result['ok'] ?? false)) {
+            $message = (string) ($result['error'] ?? 'GSTR-3B payment offset failed.');
+            $filingModel->updateProviderState((int) ($filing['id'] ?? 0), [
+                'provider_status' => 'offset_failed',
+                'provider_error_code' => (string) ($result['error_code'] ?? ''),
+                'provider_error_message' => $message,
+                'provider_synced_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', $message);
+        }
+
+        $noOffsetRequired = (bool) ($result['no_offset_required'] ?? false);
+        $snapshot = array_merge(is_array($snapshot) ? $snapshot : [], [
+            'no_offset_required' => $noOffsetRequired,
+            'offset_payload' => $providerData['offset_payload'] ?? [],
+            'offset_calculation' => $providerData['offset_calculation'] ?? [],
+            'offset' => $providerData['offset'] ?? [],
+            'final_retsum' => $providerData['final_retsum'] ?? [],
+            'final_retsum_raw' => $providerData['final_retsum_raw'] ?? '',
+        ]);
+        session()->set('gst_gstr3b_saved_snapshot_' . (int) $partyId, $snapshot);
+        $filingModel->updateProviderState((int) ($filing['id'] ?? 0), [
+            'provider_status' => $noOffsetRequired ? 'offset_not_required' : 'offset_completed',
+            'provider_response' => json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'provider_error_code' => '',
+            'provider_error_message' => '',
+            'provider_synced_at' => date('Y-m-d H:i:s'),
+        ]);
+
+        return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+            ->with('success', $noOffsetRequired
+                ? 'No tax, interest, or late fee is payable. RETOFFSET was not submitted; the final RETSUM is ready for filing.'
+                : 'RETOFFSET completed after fresh cash ledger verification. EVC was not requested.');
+    }
+
+    public function fileGstr3b(string $partyId)
+    {
+        $partyState = $this->resolveAuthenticatedParty($partyId);
+        if ($partyState instanceof RedirectResponse) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'success' => false,
+                'message' => 'GST party authentication is required.',
+            ]);
+        }
+
+        [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
+        $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
+        if (! $this->gstr3bPaymentSummaryIsReady($filing, $snapshot)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', 'Complete the payment step before filing GSTR-3B.');
+        }
+        $officialState = $this->resolveOfficialGstr3bSummaryState($snapshot, $partyState['party'], $gstin, $returnPeriod);
+        if (! ($officialState['confirmed'] ?? false)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
+                ->with('error', 'Review and confirm the current official GSTR-3B summary before filing.');
+        }
+
+        $evcState = is_array($snapshot['gstr3b_evc'] ?? null) ? $snapshot['gstr3b_evc'] : [];
+        if (
+            trim((string) ($evcState['otp_requested_at'] ?? '')) === ''
+            || ! hash_equals($officialState['checksum'], (string) ($evcState['summary_checksum'] ?? ''))
+        ) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
+                ->with('error', 'Request EVC OTP for the currently confirmed summary before filing.');
+        }
+
+        $json = $this->request->getJSON(true);
+        $otp = trim((string) (((is_array($json) ? ($json['evc_otp'] ?? '') : '') ?: $this->request->getPost('evc_otp'))));
+        if ($otp === '') {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
+                ->with('error', 'EVC OTP is required for final GSTR-3B filing.');
+        }
+
+        $finalRetsum = is_array($officialState['record']['response'] ?? null)
+            ? $officialState['record']['response']
+            : [];
+        if ($finalRetsum === []) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
+                ->with('error', 'The confirmed official RETSUM response is unavailable. Refresh and verify it again.');
+        }
+
+        if (trim((string) ($filing['filed_arn'] ?? '')) !== '' || strtolower((string) ($filing['provider_status'] ?? '')) === 'filed') {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
+                ->with('error', 'This GSTR-3B filing already has a filed status. Duplicate filing was prevented.');
+        }
+
+        $db = db_connect();
+        $db->table('gst_filings')
+            ->where('id', (int) ($filing['id'] ?? 0))
+            ->where('user_id', (int) session()->get('user_id'))
+            ->whereIn('provider_status', ['otp_required', 'file_failed'])
+            ->update([
+                'provider_status' => 'filing_in_progress',
+                'provider_synced_at' => date('Y-m-d H:i:s'),
+            ]);
+        if ($db->affectedRows() !== 1) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
+                ->with('error', 'A GSTR-3B filing request is already in progress or the EVC request is no longer current. Refresh the filing status before retrying.');
+        }
+
+        $service = new Gstr3bManagedService();
+        $ctx = $this->buildManagedApiContext($partyState['party'], $gstin, $returnPeriod, $partyState['auth']);
+        $ctx['pan'] = $this->derivePanFromGstin($gstin);
+        $result = $service->fileReturn(
+            $ctx,
+            $finalRetsum,
+            $otp
+        );
+        $data = is_array($result['data'] ?? null) ? $result['data'] : [];
+        $arn = $this->extractProviderArn($data);
+        $filingModel = new GstFilingModel();
+
+        if (! ($result['ok'] ?? false) || $arn === '') {
+            $message = (string) ($result['error'] ?? 'GSTR-3B filing failed or ARN was not returned by the provider.');
+            $alreadyFiled = str_contains(strtolower($message), 'already filed')
+                || str_contains(strtolower($message), 'already been filed');
+            $filingModel->updateProviderState((int) ($filing['id'] ?? 0), [
+                'provider_status' => $alreadyFiled ? 'filing_status_check_required' : 'file_failed',
+                'provider_error_code' => (string) ($result['error_code'] ?? 'ARN_MISSING'),
+                'provider_error_message' => $message,
+                'provider_synced_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
+                ->with('error', $alreadyFiled
+                    ? 'WhiteBooks reports that this return may already be filed. No success was recorded because no confirmed filing ARN was returned. Verify the filing status with the GST portal before retrying.'
+                    : $message);
+        }
+
+        $snapshot['file_response'] = $data;
+        $snapshot['filed_at'] = date('Y-m-d H:i:s');
+        $snapshot['filed_arn'] = $arn;
+        $fileStateSaved = $this->persistGstr3bPaymentSnapshot((int) $partyId, (int) ($filing['id'] ?? 0), $snapshot, [
+            'provider_status' => 'filed',
+            'filed_status' => 'filed',
+            'filed_arn' => $arn,
+            'filed_at' => date('Y-m-d H:i:s'),
+            'provider_error_code' => '',
+            'provider_error_message' => '',
+        ]);
+        if (! $fileStateSaved) {
+            log_message('critical', 'WhiteBooks accepted GSTR-3B filing for party {partyId}, but local filing state could not be persisted.', [
+                'partyId' => (int) $partyId,
+            ]);
+
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
+                ->with('error', 'WhiteBooks accepted the GSTR-3B filing and returned ARN ' . $arn . ', but the local filing state could not be saved. Do not retry filing; verify the ARN on the GST portal.');
+        }
+
         return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
-            ->with('success', 'Data saved successfully');
+            ->with('success', 'GSTR-3B filed successfully. ARN: ' . $arn);
     }
 
     public function saveGstr3bTable(string $partyId, string $tableKey)
@@ -516,16 +1396,32 @@ class GstReturnController extends BaseController
 
         $service = new Gstr3bManagedService();
         $dataset = $this->getGstr3bDataset($partyState['party']);
-        $providerPayload = $service->buildSavePayloadFromDataset($dataset, $gstin, $returnPeriod);
-        $result = $service->savePreparedPayload($this->buildManagedApiContext($partyState['party'], $gstin, $returnPeriod), $providerPayload);
+        $savedFiling = $filingModel->find((int) ($filing['id'] ?? 0));
+        $providerSnapshot = json_decode((string) ($savedFiling['provider_response'] ?? ''), true);
+        $providerSnapshot = is_array($providerSnapshot) ? $providerSnapshot : [];
+        $providerPayload = $service->buildSavePayloadFromDataset($dataset, $gstin, $returnPeriod, $providerSnapshot);
+        $result = $service->prepareFiling(
+            $this->buildManagedApiContext($partyState['party'], $gstin, $returnPeriod, $partyState['auth']),
+            $providerPayload
+        );
         $providerData = is_array($result['data'] ?? null) ? $result['data'] : [];
         $reference = $this->extractProviderReference($providerData);
 
         if (! ($result['ok'] ?? false)) {
             $message = trim((string) ($result['error'] ?? 'Unable to save GSTR-3B to GSTCafe.'));
+            $failureStatus = match (strtoupper((string) ($result['step'] ?? ''))) {
+                'AUTOLIAB' => 'autoliab_failed',
+                'RETSAVE' => 'retsave_failed',
+                'RETSTATUS' => 'retstatus_failed',
+                'RETSUM' => 'retsum_failed',
+                default => 'save_failed',
+            };
             $filingModel->updateProviderState((int) ($filing['id'] ?? 0), [
-                'provider_status' => 'save_failed',
+                'provider_status' => $failureStatus,
                 'provider_reference' => $reference,
+                'provider_response' => (string) ($result['raw'] ?? '') !== ''
+                    ? (string) $result['raw']
+                    : json_encode($providerData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'provider_error_code' => (string) ($result['error_code'] ?? ''),
                 'provider_error_message' => $message,
                 'provider_synced_at' => date('Y-m-d H:i:s'),
@@ -540,8 +1436,9 @@ class GstReturnController extends BaseController
         }
 
         $filingModel->updateProviderState((int) ($filing['id'] ?? 0), [
-            'provider_status' => 'saved',
+            'provider_status' => 'ready_for_payment',
             'provider_reference' => $reference,
+            'provider_response' => json_encode($providerData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             'provider_error_code' => '',
             'provider_error_message' => '',
             'provider_synced_at' => date('Y-m-d H:i:s'),
@@ -556,15 +1453,16 @@ class GstReturnController extends BaseController
     }
 
     /* ── Save table data (AJAX) ────────────────────────── */
-    public function saveTable(string $table)
+    public function saveTable(string $table, string $returnType = 'GSTR1')
     {
+        $returnType = strtoupper(trim($returnType));
         if (! in_array($table, self::ALLOWED_TABLES, true)) {
             return $this->response->setJSON(['success' => false, 'message' => 'Invalid table name.']);
         }
 
-        $filingId = (int) session()->get('gst_active_filing_id');
+        $filingId = $this->activeFilingIdForType($returnType);
         if ($filingId <= 0) {
-            return $this->response->setJSON(['success' => false, 'message' => 'No active filing session. Please open GSTR-1 first.']);
+            return $this->response->setJSON(['success' => false, 'message' => 'No active filing session. Please open ' . $returnType . ' first.']);
         }
 
         $rows = $this->request->getJSON(true);
@@ -621,13 +1519,14 @@ class GstReturnController extends BaseController
     }
 
     /* ── Delete a row (AJAX) ───────────────────────────── */
-    public function deleteRow(string $table)
+    public function deleteRow(string $table, string $returnType = 'GSTR1')
     {
+        $returnType = strtoupper(trim($returnType));
         if (! in_array($table, self::ALLOWED_TABLES, true)) {
             return $this->response->setJSON(['success' => false, 'message' => 'Invalid table.']);
         }
 
-        $filingId = (int) session()->get('gst_active_filing_id');
+        $filingId = $this->activeFilingIdForType($returnType);
         if ($filingId <= 0) {
             return $this->response->setJSON(['success' => false, 'message' => 'No active filing session.']);
         }
@@ -657,14 +1556,15 @@ class GstReturnController extends BaseController
     }
 
     /* ── Save meta (GSTIN + period) ────────────────────── */
-    public function saveMeta()
+    public function saveMeta(string $returnType = 'GSTR1')
     {
+        $returnType = strtoupper(trim($returnType));
         $meta = $this->request->getJSON(true);
         if (! is_array($meta)) {
             return $this->response->setJSON(['success' => false, 'message' => 'Invalid data.']);
         }
 
-        $filingId = (int) session()->get('gst_active_filing_id');
+        $filingId = $this->activeFilingIdForType($returnType);
         if ($filingId <= 0) {
             return $this->response->setJSON(['success' => false, 'message' => 'No active filing session.']);
         }
@@ -681,7 +1581,11 @@ class GstReturnController extends BaseController
 
         $resolvedFiling = is_array($result['filing'] ?? null) ? $result['filing'] : null;
         if ($resolvedFiling !== null) {
-            session()->set('gst_active_filing_id', (int) ($resolvedFiling['id'] ?? $filingId));
+            $resolvedId = (int) ($resolvedFiling['id'] ?? $filingId);
+            session()->set('gst_active_filing_id_' . $returnType, $resolvedId);
+            if ($returnType === 'GSTR1') {
+                session()->set('gst_active_filing_id', $resolvedId);
+            }
         }
 
         return $this->response->setJSON([
@@ -692,9 +1596,9 @@ class GstReturnController extends BaseController
     }
 
     /* ── Generate GST-portal JSON ──────────────────────── */
-    public function generateJson()
+    public function generateJson(string $returnType = 'GSTR1')
     {
-        $payload = $this->buildGstr1JsonPayload();
+        $payload = $this->buildGstr1JsonPayload($returnType);
         if (isset($payload['response'])) {
             return $payload['response'];
         }
@@ -709,9 +1613,9 @@ class GstReturnController extends BaseController
             ->setBody($payload['body']);
     }
 
-    public function previewJson()
+    public function previewJson(string $returnType = 'GSTR1')
     {
-        $payload = $this->buildGstr1JsonPayload();
+        $payload = $this->buildGstr1JsonPayload($returnType);
         if (isset($payload['response'])) {
             return $payload['response'];
         }
@@ -744,14 +1648,14 @@ class GstReturnController extends BaseController
         return view('layout/panel', $data);
     }
 
-    public function previewSummaryFragment()
+    public function previewSummaryFragment(string $returnType = 'GSTR1')
     {
 
         //   log_message('info', 'gst/provider/preview-summary api respoce  ' );
 
 
 
-        $data = $this->buildPreviewSummaryViewData();
+        $data = $this->buildPreviewSummaryViewData($returnType);
 
         // log_message('info', 'gst/provider/preview-summary api respoce strat  ' . json_encode($data));
 
@@ -764,45 +1668,792 @@ class GstReturnController extends BaseController
         return view('taxation/gst/gstr1_preview_summary', $data);
     }
 
-    public function saveToProvider()
+    public function saveToProvider(string $returnType = 'GSTR1')
     {
-        $filingId = (int) session()->get('gst_active_filing_id');
-        $userId = (int) session()->get('user_id');
-
-        if ($filingId <= 0 || $userId <= 0) {
-            return $this->response->setStatusCode(400)->setJSON([
+        $returnType = strtoupper(trim($returnType));
+        if (! in_array($returnType, ['GSTR1', 'GSTR1A'], true)) {
+            return $this->response->setStatusCode(422)->setJSON([
                 'success' => false,
-                'message' => 'Active GSTR-1 filing session could not be resolved.',
+                'message' => 'Unsupported GST return type.',
+                'error_code' => 'INVALID_RETURN_TYPE',
             ]);
         }
 
-        $orchestrator = new ManagedDocument();
-        $result = $orchestrator->uploadInvoices($filingId, $userId);
-
-        return $this->response->setStatusCode($result['status'])->setJSON($result);
-    }
-
-    public function proceedToProviderFile()
-    {
-        $filingId = (int) session()->get('gst_active_filing_id');
-        $userId = (int) session()->get('user_id');
+        $filingId = $this->activeFilingIdForType($returnType);
+        $userId   = (int) session()->get('user_id');
 
         if ($filingId <= 0 || $userId <= 0) {
-            return $this->response->setStatusCode(400)->setJSON([
-                'success' => false,
-                'message' => 'Active GSTR-1 filing session could not be resolved.',
-            ]);
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Active GSTR-1 filing session could not be resolved.',
+                ]);
         }
 
-        $orchestrator = new ManagedDocument();
-        $result = $orchestrator->generateAndFetchSummary($filingId, $userId);
+        /*
+        * ==========================================
+        * 1. BUILD GSTR-1 JSON
+        * ==========================================
+        */
+        $payload = $this->buildGstr1JsonPayload($returnType);
 
-        return $this->response->setStatusCode($result['status'])->setJSON($result);
+        if (isset($payload['response'])) {
+            return $payload['response'];
+        }
+
+        $filing = $payload['filing'] ?? [];
+        $json   = $payload['json'] ?? [];
+        // =========================================================
+        // SAVE EXACT GSTR-1 PAYLOAD SNAPSHOT
+        // This is the exact JSON that will be sent to RETSAVE.
+        // Do NOT regenerate it during final EVC filing.
+        // =========================================================
+
+        $gstinSnapshot = preg_replace(
+            '/[^A-Za-z0-9]/',
+            '',
+            strtoupper((string) ($filing['gstin'] ?? ''))
+        );
+
+        $periodSnapshot = preg_replace(
+            '/[^A-Za-z0-9]/',
+            '',
+            (string) ($filing['filing_period'] ?? '')
+        );
+
+        $snapshotDir = WRITEPATH . 'uploads/' . strtolower($returnType) . '/';
+
+        if (!is_dir($snapshotDir)) {
+            mkdir($snapshotDir, 0777, true);
+        }
+
+        $snapshotFilename =
+            $returnType . '_' .
+            $gstinSnapshot .
+            '_' .
+            $periodSnapshot .
+            '_filing_' .
+            $filingId .
+            '.json';
+
+        $snapshotPath = $snapshotDir . $snapshotFilename;
+
+        $snapshotBody = json_encode(
+            $json,
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+        );
+
+        if ($snapshotBody === false || $snapshotBody === '') {
+            return $this->response
+                ->setStatusCode(422)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Unable to create GSTR-1 payload snapshot.',
+                ]);
+        }
+
+        if (file_put_contents($snapshotPath, $snapshotBody) === false) {
+            return $this->response
+                ->setStatusCode(500)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Unable to save GSTR-1 payload snapshot.',
+                ]);
+        }
+
+        // Store the exact snapshot path
+        $filingModel = new GstFilingModel();
+
+        $filingModel->update(
+            $filingId,
+            [
+                'json_path' => $snapshotPath,
+            ]
+        );
+
+        log_message(
+            'info',
+            '[GSTR1 SNAPSHOT] Saved exact RETSAVE payload: ' .
+            json_encode([
+                'filing_id' => $filingId,
+                'path' => $snapshotPath,
+                'sha256' => hash('sha256', $snapshotBody),
+                'bytes' => strlen($snapshotBody),
+            ])
+        );
+        if (!is_array($filing) || !$filing) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'GSTR-1 filing could not be found.',
+                ]);
+        }
+
+        if (!is_array($json) || !$json) {
+            return $this->response
+                ->setStatusCode(422)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'GSTR-1 JSON payload could not be generated.',
+                ]);
+        }
+
+        /*
+        * ==========================================
+        * 2. GET PARTY
+        * ==========================================
+        */
+        $partyId = (int) ($filing['party_id'] ?? 0);
+
+        $partyModel = new GstPartyModel();
+
+        $party = $partyModel->getPartyForUser(
+            $partyId,
+            $userId
+        );
+
+        if (!$party) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'GST party not found.',
+                ]);
+        }
+
+        /*
+        * ==========================================
+        * 3. GET WHITEBOOKS AUTH SESSION
+        * ==========================================
+        */
+
+        $gstinForSession = strtoupper(
+            trim((string) (
+                $filing['gstin']
+                ?? $party['party_gstin']
+                ?? ''
+            ))
+        );
+
+        /*
+        * This is the SAME session created after
+        * successful OTP verification.
+        */
+        $authSession = session()->get(
+            $this->getAuthSessionKey($gstinForSession)
+        );
+
+        $authSession = is_array($authSession)
+            ? $authSession
+            : [];
+
+        /*
+        * ==========================================
+        * 4. CONFIG
+        * ==========================================
+        */
+
+        $config = config('GstApi');
+
+        $gstin = strtoupper(
+            trim(
+                (string) (
+                    $filing['gstin']
+                    ?? $party['party_gstin']
+                    ?? ''
+                )
+            )
+        );
+
+        $returnPeriod = trim(
+            (string) (
+                $filing['filing_period']
+                ?? $party['return_period']
+                ?? ''
+            )
+        );
+
+        $gstUsername = trim(
+            (string) (
+                $party['username']
+                ?? ''
+            )
+        );
+
+        $email = trim(
+            (string) (
+                $party['email']
+                ?? $config->email
+                ?? ''
+            )
+        );
+
+        $stateCode = trim(
+            (string) (
+                $party['state_code']
+                ?? ''
+            )
+        );
+
+        /*
+        * ==========================================
+        * IMPORTANT WHITEBOOKS AUTH VALUES
+        * ==========================================
+        *
+        * These MUST come from the authentication
+        * session created after OTP verification.
+        *
+        * Do NOT generate a new txn.
+        * Do NOT resolve a new IP here.
+        */
+
+        $ipAddress = trim(
+            (string) (
+                $authSession['ip_address']
+                ?? $authSession['ip_usr']
+                ?? ''
+            )
+        );
+
+        $txn = trim(
+            (string) (
+                $authSession['txn']
+                ?? ''
+            )
+        );
+        /*
+        * ==========================================
+        * 5. VALIDATE WHITEBOOKS REQUIRED FIELDS
+        * ==========================================
+        */
+        $missing = [];
+
+        if ($gstin === '') {
+            $missing[] = 'GSTIN';
+        }
+
+        if ($returnPeriod === '') {
+            $missing[] = 'Return Period';
+        }
+
+        if ($email === '') {
+            $missing[] = 'Email';
+        }
+
+        if ($gstUsername === '') {
+            $missing[] = 'GST Username';
+        }
+
+        if ($stateCode === '') {
+            $missing[] = 'State Code';
+        }
+
+        if ($ipAddress === '') {
+            $missing[] = 'IP Address';
+        }
+
+        if ($txn === '') {
+            $missing[] = 'Transaction ID';
+        }
+
+        if ($missing) {
+            return $this->response
+                ->setStatusCode(422)
+                ->setJSON([
+                    'success' => false,
+                    'message' =>
+                        'Required WhiteBooks authentication fields are missing: '
+                        . implode(', ', $missing),
+                ]);
+        }
+
+        /*
+        * ==========================================
+        * 6. WHITEBOOKS GSTR-1 CONTEXT
+        *
+        * NO auth_token
+        * NO sek
+        * ==========================================
+        */
+        $ctx = [
+
+            'gst_username' => $gstUsername,
+
+            'username' => $gstUsername,
+
+            'state_cd' => $stateCode,
+
+            'ip_address' => $ipAddress,
+
+            'txn' => $txn,
+
+            'client_id' => (string) $config->clientId,
+
+            'client_secret' => (string) $config->clientSecret,
+
+            'email' => $email,
+
+            'gstin' => $gstin,
+
+            'ret_period' => $returnPeriod,
+            'return_type' => $returnType,
+        ];
+
+        /*
+        * ==========================================
+        * 7. SAVE TO WHITEBOOKS
+        *
+        * PUT /gstr1/retsave
+        * ==========================================
+        */
+
+
+        $service = new Gstr1ManagedFilingService();
+
+        $result = $service->saveReturn(
+            $ctx,
+            $json,
+            $returnType
+        );
+
+        /*
+        * ==========================================
+        * 8. LOG RESPONSE
+        * ==========================================
+        */
+        log_message(
+            'info',
+            'WHITEBOOKS ' . $returnType . ' RETSAVE RESPONSE: ' .
+            json_encode(
+                $result,
+                JSON_UNESCAPED_UNICODE |
+                JSON_UNESCAPED_SLASHES
+            )
+        );
+
+        /*
+        * ==========================================
+        * 9. SAVE PROVIDER RESPONSE
+        * ==========================================
+        */
+        if (($result['ok'] ?? false) === true) {
+
+            $providerReference =
+                $this->extractProviderReference(
+                    $result['data'] ?? []
+                );
+
+            $filingModel = new GstFilingModel();
+
+            $updateData = [
+                'provider_status' =>
+                    'saved',
+
+                'provider_response' =>
+                    (string) (
+                        $result['raw']
+                        ?? json_encode(
+                            $result['data'] ?? []
+                        )
+                    ),
+
+                'provider_error_code' => '',
+
+                'provider_error_message' => '',
+
+                'provider_synced_at' =>
+                    date('Y-m-d H:i:s'),
+            ];
+
+            if ($providerReference !== '') {
+                $updateData['provider_reference'] =
+                    $providerReference;
+            }
+
+            $filingModel->updateProviderState(
+                $filingId,
+                $updateData
+            );
+
+            /*
+            * Save reference in session too.
+            * Step 2 RETSTATUS will use this.
+            */
+            if ($providerReference !== '') {
+
+                session()->set('gst_' . strtolower($returnType) . '_provider_reference_' . $filingId, $providerReference);
+            }
+
+            return $this->response
+                ->setStatusCode(200)
+                ->setJSON([
+                    'success' => true,
+                    'ok' => true,
+                    'status' => 200,
+                    'status_code' => 200,
+                    'message' =>
+                        $returnType . ' data uploaded successfully to WhiteBooks.',
+                    'reference_id' =>
+                        $providerReference,
+                    'data' =>
+                        $result['data'] ?? [],
+                ]);
+        }
+
+        /*
+        * ==========================================
+        * 10. WHITEBOOKS ERROR
+        * ==========================================
+        */
+        $statusCode = (int) (
+            $result['status']
+            ?? $result['status_code']
+            ?? 500
+        );
+
+        if ($statusCode < 400) {
+            $statusCode = 500;
+        }
+
+        return $this->response
+            ->setStatusCode($statusCode)
+            ->setJSON([
+                'success' => false,
+                'ok' => false,
+                'status' => $statusCode,
+                'status_code' => $statusCode,
+                'message' =>
+                    $result['error']
+                    ?? 'WhiteBooks GSTR-1 upload failed.',
+                'error' =>
+                    $result['error']
+                    ?? 'WhiteBooks GSTR-1 upload failed.',
+                'error_code' =>
+                    $result['error_code']
+                    ?? '',
+                'data' =>
+                    $result['data']
+                    ?? [],
+            ]);
     }
 
-    public function requestProviderEvcOtp()
+    public function proceedToProviderFile(string $returnType = 'GSTR1')
     {
-        $filingId = (int) session()->get('gst_active_filing_id');
+        $returnType = strtoupper(trim($returnType));
+        $requestStartedAt = date('c');
+        $filingId = $this->activeFilingIdForType($returnType);
+        $userId   = (int) session()->get('user_id');
+
+        log_message('info', '[GSTR1 ENDPOINT DEBUG] START request_start=' . $requestStartedAt . ' filing_id=' . $filingId . ' endpoint=/provider/proceed-to-file action=proceedToProviderFile step=REQUEST');
+
+        if ($filingId <= 0 || $userId <= 0) {
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Active GSTR-1 filing session could not be resolved.',
+                ]);
+        }
+
+        /*
+        * ==========================================
+        * 1. CONFIG
+        * ==========================================
+        */
+        $config = config('GstApi');
+
+        /*
+        * ==========================================
+        * 2. GET FILING
+        * ==========================================
+        */
+        $filingModel = new GstFilingModel();
+
+        $filing = $filingModel->getFilingForUser(
+            $filingId,
+            $userId
+        );
+
+        if (!$filing) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'GSTR-1 filing record not found.',
+                ]);
+        }
+
+        /*
+        * ==========================================
+        * 3. GET PARTY
+        * ==========================================
+        */
+        $partyModel = new GstPartyModel();
+
+        $partyId = (int) ($filing['party_id'] ?? 0);
+
+        $party = $partyModel->getPartyForUser(
+            $partyId,
+            $userId
+        );
+
+        if (!$party) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'GST party not found.',
+                ]);
+        }
+
+        /*
+        * ==========================================
+        * 4. GSTIN
+        * ==========================================
+        */
+        $gstin = strtoupper(
+            trim(
+                (string) (
+                    $filing['gstin']
+                    ?? $party['party_gstin']
+                    ?? ''
+                )
+            )
+        );
+
+        /*
+        * ==========================================
+        * 5. RETURN PERIOD
+        * ==========================================
+        */
+        $returnPeriod = trim(
+            (string) (
+                $filing['filing_period']
+                ?? $party['return_period']
+                ?? ''
+            )
+        );
+
+        /*
+        * ==========================================
+        * 6. WHITEBOOKS AUTH SESSION
+        * ==========================================
+        */
+        $authSessionKey =
+            'gst_party_auth_' .
+            $userId .
+            '_' .
+            $gstin;
+
+        $authSession = session()->get($authSessionKey);
+
+        $authSession = is_array($authSession)
+            ? $authSession
+            : [];
+
+        /*
+        * ==========================================
+        * 7. GST USERNAME
+        * ==========================================
+        */
+        $gstUsername = trim(
+            (string) (
+                $party['username']
+                ?? $party['gst_username']
+                ?? $authSession['username']
+                ?? ''
+            )
+        );
+
+        /*
+        * ==========================================
+        * 8. STATE CODE
+        * ==========================================
+        */
+        $stateCode = trim(
+            (string) (
+                $party['state_code']
+                ?? $authSession['state_code']
+                ?? ''
+            )
+        );
+
+        /*
+        * ==========================================
+        * 9. EMAIL
+        * ==========================================
+        */
+        $email = trim(
+            (string) (
+                $party['email']
+                ?? $config->email
+                ?? ''
+            )
+        );
+
+        /*
+        * ==========================================
+        * 10. IP ADDRESS
+        * ==========================================
+        */
+        $ipAddress = trim(
+            (string) (
+                $authSession['ip_address']
+                ?? $authSession['ip_usr']
+                ?? $party['ip_address']
+                ?? session()->get('gst_ip_address')
+                ?? ''
+            )
+        );
+
+        /*
+        * ==========================================
+        * 11. TRANSACTION ID
+        * ==========================================
+        */
+        $txn = trim(
+            (string) (
+                $authSession['txn']
+                ?? ''
+            )
+        );
+
+        /*
+        * ==========================================
+        * 12. VALIDATION
+        * ==========================================
+        */
+        $missing = [];
+
+        if ($gstin === '') {
+            $missing['gstin'] = true;
+        }
+
+        if ($returnPeriod === '') {
+            $missing['return_period'] = false;
+        }
+
+        if ($gstUsername === '') {
+            $missing['gst_username'] = true;
+        }
+
+        if ($stateCode === '') {
+            $missing['state_code'] = true;
+        }
+
+        if ($ipAddress === '') {
+            $missing['ip_address'] = true;
+        }
+
+        if ($txn === '') {
+            $missing['txn'] = true;
+        }
+
+        if ($email === '') {
+            $missing['email'] = false;
+        }
+
+        if (!empty($missing)) {
+            return $this->response
+                ->setStatusCode(422)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Required WhiteBooks fields are missing.',
+                    'missing' => $missing,
+                    'debug' => [
+                        'gstin' => $gstin !== '',
+                        'return_period' => $returnPeriod !== '',
+                        'gst_username' => $gstUsername !== '',
+                        'state_code' => $stateCode !== '',
+                        'ip_address' => $ipAddress !== '',
+                        'txn' => $txn !== '',
+                        'email' => $email !== '',
+                    ],
+                ]);
+        }
+
+        /*
+        * ==========================================
+        * 13. WHITEBOOKS CONTEXT
+        * ==========================================
+        *
+        * New API:
+        * NO auth_token
+        * NO sek
+        */
+        $ctx = [
+            'gstin'         => $gstin,
+            'ret_period'    => $returnPeriod,
+            'gst_username'  => $gstUsername,
+            'username'      => $gstUsername,
+            'state_cd'      => $stateCode,
+            'ip_address'    => $ipAddress,
+            'ip_usr'        => $ipAddress,
+            'txn'           => $txn,
+            'client_id'     => (string) $config->clientId,
+            'client_secret' => (string) $config->clientSecret,
+            'email'         => $email,
+        ];
+
+        /*
+        * ==========================================
+        * 14. PROCEED TO FILE
+        * ==========================================
+        */
+        $orchestrator = new ManagedDocument();
+
+        $result = $orchestrator->generateAndFetchSummary(
+            $filingId,
+            $userId
+        );
+
+        /*
+        * ==========================================
+        * 15. RET00003 = ALREADY READY TO FILE
+        * ==========================================
+        */
+        if (
+            strtoupper(
+                (string) ($result['error_code'] ?? '')
+            ) === 'RET00003'
+        ) {
+            return $this->response
+                ->setStatusCode(200)
+                ->setJSON([
+                    'success' => true,
+                    'ok' => true,
+                    'status' => 200,
+                    'status_code' => 200,
+                    'message' => 'Return Form is already ready to be filed.',
+                    'ready_to_file' => true,
+                    'already_ready' => true,
+                    'data' => $result['data'] ?? [],
+                ]);
+        }
+
+        /*
+        * ==========================================
+        * 16. NORMAL RESPONSE
+        * ==========================================
+        */
+        $status = (int) (
+            $result['status']
+            ?? $result['status_code']
+            ?? 500
+        );
+
+        log_message('info', '[GSTR1 ENDPOINT DEBUG] FINISH request_finish=' . date('c') . ' filing_id=' . $filingId . ' endpoint=/provider/proceed-to-file action=proceedToProviderFile step=RESPONSE status=' . $status . ' success=' . (($result['success'] ?? false) ? '1' : '0'));
+
+        return $this->response
+            ->setStatusCode($status)
+            ->setJSON($result);
+    }
+
+    public function requestProviderEvcOtp(string $returnType = 'GSTR1')
+    {
+        $filingId = $this->activeFilingIdForType(strtoupper(trim($returnType)));
         $userId = (int) session()->get('user_id');
 
         if ($filingId <= 0 || $userId <= 0) {
@@ -818,10 +2469,14 @@ class GstReturnController extends BaseController
         return $this->response->setStatusCode($result['status'])->setJSON($result);
     }
 
-    public function fileProviderReturn()
+    public function fileProviderReturn(string $returnType = 'GSTR1')
     {
-        $filingId = (int) session()->get('gst_active_filing_id');
+        $returnType = strtoupper(trim($returnType));
+        $requestStartedAt = date('c');
+        $filingId = $this->activeFilingIdForType($returnType);
         $userId = (int) session()->get('user_id');
+
+        log_message('info', '[GSTR1 ENDPOINT DEBUG] START request_start=' . $requestStartedAt . ' filing_id=' . $filingId . ' endpoint=/provider/file-gstr1 action=fileProviderReturn step=REQUEST');
 
         if ($filingId <= 0 || $userId <= 0) {
             return $this->response->setStatusCode(400)->setJSON([
@@ -832,21 +2487,21 @@ class GstReturnController extends BaseController
 
         $body = $this->request->getJSON(true) ?? [];
         $evcOtp = trim((string) ($body['evc_otp'] ?? ''));
-        $signId = trim((string) ($body['sign_id'] ?? ''));
 
         $orchestrator = new ManagedDocument();
-        $result = $orchestrator->submitOtpAndFile($filingId, $userId, $evcOtp, $signId);
+        $result = $orchestrator->submitOtpAndFile($filingId, $userId, $evcOtp);
 
             log_message('error', '[submitOtpAndFile error] gst/provider/file-gstr1 api respoce  ' . json_encode($result));
 
 
         $statusCode = $result['status'] ?? 400;
+        log_message('info', '[GSTR1 ENDPOINT DEBUG] FINISH request_finish=' . date('c') . ' filing_id=' . $filingId . ' endpoint=/provider/file-gstr1 action=fileProviderReturn step=RESPONSE status=' . $statusCode . ' success=' . (($result['success'] ?? false) ? '1' : '0'));
         return $this->response->setStatusCode($statusCode)->setJSON($result);
     }
 
-    public function fetchPortalSummary()
+    public function checkFinalFilingStatus(string $returnType = 'GSTR1')
     {
-        $filingId = (int) session()->get('gst_active_filing_id');
+        $filingId = $this->activeFilingIdForType(strtoupper(trim($returnType)));
         $userId = (int) session()->get('user_id');
 
         if ($filingId <= 0 || $userId <= 0) {
@@ -856,52 +2511,323 @@ class GstReturnController extends BaseController
             ]);
         }
 
+        $result = (new ManagedDocument())->checkFinalFilingStatus($filingId, $userId);
+        return $this->response
+            ->setStatusCode((int) ($result['status'] ?? 200))
+            ->setJSON($result);
+    }
+
+    public function fetchPortalSummary(string $returnType = 'GSTR1')
+    {
+        $returnType = strtoupper(trim($returnType));
+        $filingId = $this->activeFilingIdForType($returnType);
+        $userId   = (int) session()->get('user_id');
+
+        if ($filingId <= 0 || $userId <= 0) {
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Active GSTR-1 filing session could not be resolved.',
+                ]);
+        }
+
         $filingModel = new GstFilingModel();
-        $filing = $filingModel->getFilingForUser($filingId, $userId);
+
+        $filing = $filingModel->getFilingForUser(
+            $filingId,
+            $userId
+        );
+
         if (!$filing) {
-            return $this->response->setStatusCode(404)->setJSON([
-                'success' => false,
-                'message' => 'Filing not found.',
-            ]);
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Filing not found.',
+                ]);
         }
 
         $partyModel = new GstPartyModel();
-        $party = $partyModel->getPartyForUser((int)$filing['party_id'], $userId);
+
+        $party = $partyModel->getPartyForUser(
+            (int) $filing['party_id'],
+            $userId
+        );
+
         if (!$party) {
-            return $this->response->setStatusCode(404)->setJSON([
-                'success' => false,
-                'message' => 'Party not found.',
-            ]);
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Party not found.',
+                ]);
         }
 
-        $authModel = new \App\Models\GstPartyAuthModel();
-        $auth = $authModel->buildAuthStatus($party);
-        
         $config = config('GstApi');
+
+        /*
+        * =====================================================
+        * GSTIN
+        * =====================================================
+        */
+        $gstin = strtoupper(trim((string) (
+            $filing['gstin']
+            ?? $party['party_gstin']
+            ?? ''
+        )));
+
+        /*
+        * =====================================================
+        * GST USERNAME
+        * =====================================================
+        */
+        $gstUsername = trim((string) (
+            $party['username']
+            ?? $party['gst_username']
+            ?? ''
+        ));
+
+        /*
+        * =====================================================
+        * STATE CODE
+        * =====================================================
+        */
+        $stateCode = trim((string) (
+            $party['state_code']
+            ?? $party['state_cd']
+            ?? ''
+        ));
+
+        /*
+        * =====================================================
+        * AUTH SESSION
+        *
+        * txn + ip_address MUST come from the same
+        * authentication session created after OTP verification.
+        * =====================================================
+        */
+        $authSessionKey =
+            'gst_party_auth_' .
+            $userId .
+            '_' .
+            $gstin;
+
+        $sessionAuth = session()->get($authSessionKey);
+
+        if (!is_array($sessionAuth)) {
+            $sessionAuth = [];
+        }
+
+        /*
+        * =====================================================
+        * TRANSACTION ID
+        * =====================================================
+        */
+        $txn = trim((string) (
+            $sessionAuth['txn']
+            ?? ''
+        ));
+
+        /*
+        * Fallback only if available
+        */
+        if ($txn === '') {
+            $authModel = new \App\Models\GstPartyAuthModel();
+
+            $auth = $authModel->buildAuthStatus($party);
+
+            $txn = trim((string) (
+                $auth['txn']
+                ?? ''
+            ));
+        }
+
+        /*
+        * =====================================================
+        * IP ADDRESS
+        * =====================================================
+        */
+        $ipAddress = trim((string) (
+            $sessionAuth['ip_address']
+            ?? $sessionAuth['ip_usr']
+            ?? ''
+        ));
+
+        /*
+        * Fallback
+        */
+        if ($ipAddress === '') {
+            $ipAddress = trim((string) (
+                $party['ip_address']
+                ?? session()->get('gst_ip_address')
+                ?? ''
+            ));
+        }
+
+        /*
+        * =====================================================
+        * EMAIL
+        * =====================================================
+        */
+        $email = trim((string) (
+            $party['email']
+            ?? $party['party_email']
+            ?? $config->email
+            ?? ''
+        ));
+
+        /*
+        * =====================================================
+        * RETURN PERIOD
+        * =====================================================
+        */
+        $returnPeriod = trim((string) (
+            $filing['filing_period']
+            ?? $party['return_period']
+            ?? ''
+        ));
+
+        /*
+        * =====================================================
+        * BUILD WHITEBOOKS CONTEXT
+        *
+        * NO auth_token
+        * NO sek
+        * =====================================================
+        */
         $ctx = [
-            'api_id'          => $config->apiId,
-            'api_secret'      => $config->apiSecret,
-            'customer_id'     => $config->customerId,
-            'client_id'       => $config->clientId,
-            'client_secret'   => $config->clientSecret,
-            'app_key'         => $config->appKey,
-            'username'        => (string) ($party['username'] ?? ''),
-            'gstin'           => strtoupper(trim((string) ($filing['gstin'] ?? ''))),
-            'ret_period'      => trim((string) ($filing['filing_period'] ?? '')),
-            'state_cd'        => (string) ($party['state_code'] ?? ''),
-            'auth_token'      => (string) ($auth['auth_token'] ?? ''),
-            'sek'             => (string) ($auth['sek'] ?? ''),
+            'gst_username'  => $gstUsername,
+            'username'      => $gstUsername,
+
+            'state_cd'      => $stateCode,
+            'ip_address'    => $ipAddress,
+            'txn'           => $txn,
+
+            'client_id'     => (string) $config->clientId,
+            'client_secret' => (string) $config->clientSecret,
+
+            'email'         => $email,
+            'gstin'         => $gstin,
+            'ret_period'    => $returnPeriod,
+            'return_type'   => $returnType,
         ];
 
-        $summaryService = new \App\Services\GSTSummaryService();
-        $result = $summaryService->fetchSummary($ctx, $filingId);
+        /*
+        * =====================================================
+        * VALIDATION
+        * =====================================================
+        */
+        $missing = [];
 
-        return $this->response->setStatusCode($result['status'])->setJSON($result);
+        if ($gstin === '') {
+            $missing[] = 'gstin';
+        }
+
+        if ($returnPeriod === '') {
+            $missing[] = 'ret_period';
+        }
+
+        if ($email === '') {
+            $missing[] = 'email';
+        }
+
+        if ($gstUsername === '') {
+            $missing[] = 'gst_username';
+        }
+
+        if ($stateCode === '') {
+            $missing[] = 'state_cd';
+        }
+
+        if ($ipAddress === '') {
+            $missing[] = 'ip_address';
+        }
+
+        if ($txn === '') {
+            $missing[] = 'txn';
+        }
+
+        if (!empty($missing)) {
+
+            log_message(
+                'error',
+                'GSTR1 RETSUM MISSING CONTEXT: ' .
+                json_encode([
+                    'missing' => $missing,
+                    'gstin_present' => $gstin !== '',
+                    'ret_period_present' => $returnPeriod !== '',
+                    'email_present' => $email !== '',
+                    'gst_username_present' => $gstUsername !== '',
+                    'state_cd_present' => $stateCode !== '',
+                    'ip_address_present' => $ipAddress !== '',
+                    'txn_present' => $txn !== '',
+                ], JSON_UNESCAPED_SLASHES)
+            );
+
+            return $this->response
+                ->setStatusCode(422)
+                ->setJSON([
+                    'success' => false,
+                    'message' =>
+                        'Required WhiteBooks GSTR-1 authentication fields are missing: '
+                        . implode(', ', $missing),
+                    'missing' => $missing,
+                ]);
+        }
+
+        /*
+        * =====================================================
+        * CALL WHITEBOOKS RETSUM
+        * =====================================================
+        */
+        $summaryService = new \App\Services\GSTSummaryService();
+
+        $result = $summaryService->fetchSummary(
+            $ctx,
+            $filingId
+        );
+
+        return $this->response
+            ->setStatusCode(
+                (int) ($result['status'] ?? $result['status_code'] ?? 500)
+            )
+            ->setJSON($result);
     }
 
-    private function buildGstr1JsonPayload(): array
+    private function activeFilingIdForType(string $returnType): int
     {
-        $filingId = (int) session()->get('gst_active_filing_id');
+        if (! in_array($returnType, ['GSTR1', 'GSTR1A'], true)) {
+            return 0;
+        }
+
+        $filingId = (int) session()->get('gst_active_filing_id_' . $returnType);
+        if ($filingId <= 0 && $returnType === 'GSTR1') {
+            $filingId = (int) session()->get('gst_active_filing_id');
+        }
+        if ($filingId <= 0) {
+            return 0;
+        }
+
+        $filing = (new GstFilingModel())->getFilingForUser($filingId, (int) session()->get('user_id'));
+        if (! is_array($filing) || strtoupper((string) ($filing['return_type'] ?? '')) !== $returnType) {
+            return 0;
+        }
+
+        return $filingId;
+    }
+
+    private function buildGstr1JsonPayload(string $returnType = 'GSTR1'): array
+    {
+        $returnType = strtoupper(trim($returnType));
+        if (! in_array($returnType, ['GSTR1', 'GSTR1A'], true)) {
+            return ['response' => $this->response->setStatusCode(422)->setJSON([
+                'success' => false,
+                'error' => 'Unsupported GST return type.',
+            ])];
+        }
+
+        $filingId = $this->activeFilingIdForType($returnType);
         if ($filingId <= 0) {
             return ['response' => $this->response->setStatusCode(400)->setJSON(['error' => 'No active filing session.'])];
         }
@@ -1123,7 +3049,7 @@ class GstReturnController extends BaseController
         $jsonWarnings = $validator->validateFinalJson($json);
         $warnings = is_array($jsonWarnings['warnings'] ?? null) ? $jsonWarnings['warnings'] : [];
 
-        $filename = 'GSTR1_' . preg_replace('/[^A-Za-z0-9]/', '', $gstin) . '_' . preg_replace('/[^A-Za-z0-9]/', '', $fp) . '.json';
+        $filename = $returnType . '_' . preg_replace('/[^A-Za-z0-9]/', '', $gstin) . '_' . preg_replace('/[^A-Za-z0-9]/', '', $fp) . '.json';
 
         return [
             'filename' => $filename,
@@ -1146,9 +3072,9 @@ class GstReturnController extends BaseController
         return base64_encode($val);
     }
 
-    private function buildPreviewSummaryViewData(): array
+    private function buildPreviewSummaryViewData(string $returnType = 'GSTR1'): array
     {
-        $payload = $this->buildGstr1JsonPayload();
+        $payload = $this->buildGstr1JsonPayload($returnType);
 
 
 
@@ -1176,9 +3102,18 @@ class GstReturnController extends BaseController
         ];
     }
 
-    private function buildManagedApiContext(array $party, string $gstin, string $filingPeriod): array
+    private function buildManagedApiContext(array $party, string $gstin, string $filingPeriod, ?array $auth = null): array
     {
         $config = config('GstApi');
+        $authContext = is_array($auth) ? $auth : [];
+
+        $ipAddress = trim((string) (
+            $party['ip_address']
+            ?? session()->get('gst_ip_address')
+            ?? ($authContext['ip_address'] ?? '')
+            ?? ($authContext['party']['ip_address'] ?? '')
+            ?? ''
+        ));
 
         return [
             'api_id' => $config->apiId,
@@ -1188,11 +3123,19 @@ class GstReturnController extends BaseController
             'client_secret' => $config->clientSecret,
             'app_key' => $config->appKey,
             'username' => (string) ($party['username'] ?? ''),
+            'gst_username' => (string) ($party['username'] ?? ''),
             'gstin' => $gstin,
+            'user_id' => (int) session()->get('user_id'),
+            'party_id' => (int) ($party['id'] ?? 0),
             'ret_period' => $filingPeriod,
+            'email' => trim((string) ($party['email'] ?? $config->email ?? '')),
             'state_cd' => (string) ($party['state_code'] ?? ''),
+            'ip_address' => $ipAddress,
+            'ip_usr' => $ipAddress,
+            'txn' => trim((string) ($authContext['txn'] ?? $party['txn'] ?? '')),
             'auth_token' => (string) ($party['auth_token'] ?? ''),
             'sek' => (string) ($party['sek'] ?? ''),
+            'whitebooks_new_api' => true,
         ];
     }
 
@@ -1203,15 +3146,8 @@ class GstReturnController extends BaseController
             'reference_id',
             'referenceId',
             'referenceid',
-            'sign_id',
-            'signId',
-            'signid',
             'ref_id',
             'refid',
-            'txn',
-            'ack_num',
-            'acknowledgement_no',
-            'arn',
         ]);
     }
 
@@ -1282,9 +3218,9 @@ class GstReturnController extends BaseController
     }
 
     /* ── Clear all temp data ───────────────────────────── */
-    public function clearAll()
+    public function clearAll(string $returnType = 'GSTR1')
     {
-        $filingId = (int) session()->get('gst_active_filing_id');
+        $filingId = $this->activeFilingIdForType(strtoupper(trim($returnType)));
         if ($filingId <= 0) {
             return $this->response->setJSON(['success' => false, 'message' => 'No active filing session.']);
         }
@@ -1432,48 +3368,177 @@ class GstReturnController extends BaseController
 
     private function getPartyAuthStatus(array $party): array
     {
-        $gstin = strtoupper((string) ($party['party_gstin'] ?? ''));
+        $gstin = strtoupper(
+            trim((string) ($party['party_gstin'] ?? ''))
+        );
 
-        // Try session first (fresh auth tokens during active session)
-        $sessionAuth = session()->get($this->getAuthSessionKey($gstin));
+        $sessionAuth = session()->get(
+            $this->getAuthSessionKey($gstin)
+        );
+
+        $txn = '';
+        $ipAddress = '';
+        $expiresAt = null;
+
+        /*
+        * ------------------------------------------
+        * NEW WHITEBOOKS API AUTH
+        * Authentication is based on status_cd = 1.
+        * auth_token / sek are NOT required.
+        * ------------------------------------------
+        */
+
         if (is_array($sessionAuth)) {
-            $party['auth_token']    = (string) ($sessionAuth['auth_token'] ?? ($party['auth_token'] ?? ''));
-            $party['sek']           = (string) ($sessionAuth['sek'] ?? ($party['sek'] ?? ''));
-            $party['auth_expiry']   = $sessionAuth['expires_at'] ?? ($party['auth_expiry'] ?? null);
-            $party['username']      = (string) ($sessionAuth['username'] ?? ($party['username'] ?? ''));
-            $party['return_period'] = (string) ($sessionAuth['ret_period'] ?? ($party['return_period'] ?? ''));
-            $party['state_code']    = (string) ($sessionAuth['state_code'] ?? ($party['state_code'] ?? ''));
+
+            $party['username'] = (string) (
+                $sessionAuth['username']
+                ?? ($party['username'] ?? '')
+            );
+
+            $party['return_period'] = (string) (
+                $sessionAuth['ret_period']
+                ?? ($party['return_period'] ?? '')
+            );
+
+            $party['state_code'] = (string) (
+                $sessionAuth['state_code']
+                ?? ($party['state_code'] ?? '')
+            );
+
+            $txn = trim((string) (
+                $sessionAuth['txn'] ?? ''
+            ));
+            $ipAddress = trim((string) ($sessionAuth['ip_address'] ?? $sessionAuth['ip_usr'] ?? ''));
+
+            $expiresAt = $sessionAuth['expires_at'] ?? null;
+
         } else {
-            // Fall back to DB auth record
+
             $authModel = new GstPartyAuthModel();
-            $auth = $authModel->getLatestAuth((int) $party['id']);
-            if ($auth) {
-                $party['auth_token']    = (string) ($auth['auth_token'] ?? '');
-                $party['sek']           = (string) ($auth['sek'] ?? '');
-                $party['auth_expiry']   = $auth['expires_at'] !== null ? strtotime($auth['expires_at']) : null;
-                $party['return_period'] = (string) ($auth['return_period'] ?? ($party['return_period'] ?? ''));
+
+            $auth = $authModel->getLatestAuth(
+                (int) ($party['id'] ?? 0)
+            );
+
+            if (is_array($auth)) {
+
+                $party['return_period'] = (string) (
+                    $auth['return_period']
+                    ?? ($party['return_period'] ?? '')
+                );
+
+                $expiresAt = ! empty($auth['expires_at'])
+                    ? strtotime((string) $auth['expires_at'])
+                    : null;
+
+                $rawResponse = json_decode(
+                    (string) ($auth['raw_response'] ?? ''),
+                    true
+                );
+
+                if (is_array($rawResponse)) {
+                    $txn = trim((string) (
+                        $rawResponse['txn'] ?? ''
+                    ));
+                }
+
+                if ($txn === '') {
+                    $txn = trim((string) (
+                        $auth['txn'] ?? ''
+                    ));
+                }
+                $ipAddress = trim((string) ($auth['ip_usr'] ?? ''));
             }
         }
 
-        $authToken = trim((string) ($party['auth_token'] ?? ''));
-        $sek = trim((string) ($party['sek'] ?? ''));
-        $expiresAt = $party['auth_expiry'] ?? null;
-        $expiresAt = is_numeric($expiresAt) ? (int) $expiresAt : null;
-        $isExpired = $expiresAt !== null && $expiresAt <= time();
-        $returnPeriod = (string) ($party['return_period'] ?? '');
-        $formattedReturnPeriod = $this->formatReturnPeriod($returnPeriod);
+        $expiresAt = is_numeric($expiresAt)
+            ? (int) $expiresAt
+            : null;
+
+        $isExpired = $expiresAt !== null
+            && $expiresAt <= time();
+
+        /*
+        * Read API authentication status
+        */
+        $authModel = new GstPartyAuthModel();
+
+        $latestAuth = $authModel->getLatestAuth(
+            (int) ($party['id'] ?? 0)
+        );
+
+        $statusCd = '';
+
+        if (is_array($latestAuth)) {
+
+            $rawResponse = json_decode(
+                (string) ($latestAuth['raw_response'] ?? ''),
+                true
+            );
+
+            if (is_array($rawResponse)) {
+                $statusCd = (string) (
+                    $rawResponse['status_cd'] ?? ''
+                );
+            }
+        }
+
+        /*
+        * NEW API:
+        * status_cd = 1 means authenticated.
+        */
+        $isAuthenticated =
+            $statusCd === '1'
+            && ! $isExpired;
+
+        $returnPeriod = (string) (
+            $party['return_period'] ?? ''
+        );
+
+        $formattedReturnPeriod =
+            $this->formatReturnPeriod($returnPeriod);
 
         return [
             'party' => $party,
-            'auth_token' => $authToken,
-            'sek' => $sek,
+
+            // Kept only for compatibility with existing code.
+            // They are NOT used for authentication.
+            'auth_token' => '',
+            'sek' => '',
+
+            'txn' => $txn,
+            'ip_address' => $ipAddress,
+
             'expires_at' => $expiresAt,
-            'expires_at_label' => $expiresAt !== null ? date('d M Y, h:i A', $expiresAt) : 'Not provided by API',
+
+            'expires_at_label' =>
+                $expiresAt !== null
+                    ? date(
+                        'd M Y, h:i A',
+                        $expiresAt
+                    )
+                    : 'Not provided',
+
             'return_period' => $returnPeriod,
-            'return_period_label' => $formattedReturnPeriod,
-            'is_authenticated' => $authToken !== '' && $sek !== '' && ! $isExpired,
-            'is_expired' => $isExpired,
-            'message' => $this->buildAuthFailureMessage($isExpired, $formattedReturnPeriod),
+
+            'return_period_label' =>
+                $formattedReturnPeriod,
+
+            'status_cd' => $statusCd,
+
+            'is_authenticated' =>
+                $isAuthenticated,
+
+            'is_expired' =>
+                $isExpired,
+
+            'message' =>
+                $isAuthenticated
+                    ? 'GST authentication is active.'
+                    : $this->buildAuthFailureMessage(
+                        $isExpired,
+                        $formattedReturnPeriod
+                    ),
         ];
     }
 
@@ -1558,8 +3623,9 @@ class GstReturnController extends BaseController
             $returnPeriod = date('mY');
         }
 
+        $auth = $this->getPartyAuthStatus($party);
         $service = new Gstr2bManagedService();
-        $result = $service->fetchReturn($this->buildManagedApiContext($party, $gstin, $returnPeriod));
+        $result = $service->fetchReturn($this->buildManagedApiContext($party, $gstin, $returnPeriod, $auth));
 
         return is_array($result['dataset'] ?? null)
             ? $result['dataset']
@@ -2023,11 +4089,21 @@ class GstReturnController extends BaseController
     private function getGstr3bDataset(array $party): array
     {
         [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($party);
+        $auth = $this->getPartyAuthStatus($party);
 
         $service = new Gstr3bManagedService();
         $storedDataset = $this->buildStoredGstr3bDataset($service, $filing, $gstin, $returnPeriod);
+        $hasLocalTables = $this->hasPersistedGstr3bTables((int) ($filing['id'] ?? 0));
+
+        if ($storedDataset === null && $hasLocalTables) {
+            $storedDataset = $service->buildDatasetFromPayload([], $returnPeriod, $gstin, [
+                'retsum_ok' => false,
+                'autoliab_ok' => false,
+            ]);
+        }
+
         if ($storedDataset !== null) {
-            if (! ($storedDataset['has_data'] ?? false) && $this->hasPersistedGstr3bTables((int) ($filing['id'] ?? 0))) {
+            if (! ($storedDataset['has_data'] ?? false) && $hasLocalTables) {
                 $raw = json_decode((string) ($filing['provider_response'] ?? ''), true);
                 $storedDataset = $service->buildDatasetFromPayload([
                     'sup_details' => [],
@@ -2045,22 +4121,32 @@ class GstReturnController extends BaseController
             }
 
             if ($this->gstr3bStoredPayloadNeedsLedgerRefresh($filing) && trim((string) ($party['auth_token'] ?? '')) !== '') {
-                $ledger = $service->fetchLedgerBalances($this->buildManagedApiContext($party, $gstin, $returnPeriod));
+                $ledger = $service->fetchLedgerBalances($this->buildManagedApiContext($party, $gstin, $returnPeriod, $auth));
                 if ($ledger['ok'] ?? false) {
                     $storedDataset = $service->withLedgerBalances($storedDataset, is_array($ledger['data'] ?? null) ? $ledger['data'] : []);
                     $this->persistGstr3bLedgerSnapshot((int) ($filing['id'] ?? 0), $filing, is_array($ledger['data'] ?? null) ? $ledger['data'] : []);
                 }
             }
 
-            if (! $this->hasPersistedGstr3bTables((int) ($filing['id'] ?? 0))) {
+            if (! $hasLocalTables) {
                 $this->persistGstr3bDataset((int) ($filing['id'] ?? 0), $storedDataset);
             }
-            return $service->refreshDatasetFromTables($this->applyGstr3bStoredTables($storedDataset, (int) ($filing['id'] ?? 0)));
+            $storedDataset = $service->refreshDatasetFromTables($this->applyGstr3bStoredTables($storedDataset, (int) ($filing['id'] ?? 0)));
+            if (($storedDataset['has_data'] ?? false) || $hasLocalTables) {
+                return $storedDataset;
+            }
         }
 
-        $result = $service->fetchReturn($this->buildManagedApiContext($party, $gstin, $returnPeriod));
+        $result = $service->fetchReturn($this->buildManagedApiContext($party, $gstin, $returnPeriod, $auth));
         if (! ($result['ok'] ?? false) || ! is_array($result['dataset'] ?? null)) {
-            return $service->emptyDashboardDataset($returnPeriod, $gstin);
+            $empty = $service->emptyDashboardDataset($returnPeriod, $gstin);
+            $empty['alerts'][] = [
+                'icon' => 'bi-exclamation-triangle',
+                'tone' => 'warning',
+                'title' => 'GSTR-3B data unavailable',
+                'text' => (string) ($result['error'] ?? 'No local GSTR-3B tables exist and the provider did not return dashboard data.'),
+            ];
+            return $empty;
         }
 
         $dataset = $result['dataset'];
@@ -2089,11 +4175,43 @@ class GstReturnController extends BaseController
         }
 
         $filingModel = new GstFilingModel();
-        $filing = $filingModel->getOrCreateDraft($userId, $partyId, 'GSTR3B', $gstin, $returnPeriod);
+        $filing = $filingModel->getOrCreateDraft($userId, $partyId, 'GSTR3B', $gstin, $returnPeriod, false);
         $this->cleanupLegacyGstr3bTableKeys((int) ($filing['id'] ?? 0));
         session()->set('gst_active_gstr3b_filing_id', (int) ($filing['id'] ?? 0));
 
         return [$filing, $gstin, $returnPeriod];
+    }
+
+    private function loadGstr3bPaymentSnapshot(string $partyId, array $filing): array
+    {
+        $sessionSnapshot = session()->get('gst_gstr3b_saved_snapshot_' . (int) $partyId);
+        $sessionSnapshot = is_array($sessionSnapshot) ? $sessionSnapshot : [];
+        $expectedPeriod = trim((string) ($filing['filing_period'] ?? ''));
+        $sessionPeriod = trim((string) ($sessionSnapshot['ret_period'] ?? ''));
+        $sessionReference = trim((string) ($sessionSnapshot['provider_reference'] ?? ''));
+        $filingReference = trim((string) ($filing['provider_reference'] ?? ''));
+        if (($sessionPeriod !== '' && $expectedPeriod !== '' && $sessionPeriod !== $expectedPeriod)
+            || ($sessionPeriod === '' && $sessionReference !== $filingReference)) {
+            $sessionSnapshot = [];
+        }
+        $persistedSnapshot = json_decode((string) ($filing['provider_response'] ?? ''), true);
+        $persistedSnapshot = is_array($persistedSnapshot) ? $persistedSnapshot : [];
+
+        $snapshot = array_merge($persistedSnapshot, $sessionSnapshot);
+        if (is_array($persistedSnapshot['official_retsum'] ?? null)) {
+            $persistedOfficial = $persistedSnapshot['official_retsum'];
+            $sessionOfficial = is_array($sessionSnapshot['official_retsum'] ?? null)
+                ? $sessionSnapshot['official_retsum']
+                : [];
+            $snapshot['official_retsum'] = $persistedOfficial;
+            if (array_key_exists('gstr3b_evc', $persistedSnapshot)) {
+                $snapshot['gstr3b_evc'] = $persistedSnapshot['gstr3b_evc'];
+            } elseif (($sessionOfficial['checksum'] ?? '') !== ($persistedOfficial['checksum'] ?? '')) {
+                unset($snapshot['gstr3b_evc']);
+            }
+        }
+
+        return $snapshot;
     }
 
     private function buildStoredGstr3bDataset(Gstr3bManagedService $service, array $filing, string $gstin, string $returnPeriod): ?array
@@ -2155,7 +4273,7 @@ class GstReturnController extends BaseController
         $tableModel = new GstFilingTableModel();
         $counts = $tableModel->getTableCounts($filingId);
         foreach (array_values(self::GSTR3B_TABLES) as $tableKey) {
-            if (array_key_exists($tableKey, $counts)) {
+            if (($counts[$tableKey] ?? 0) > 0) {
                 return true;
             }
         }
@@ -2459,22 +4577,379 @@ class GstReturnController extends BaseController
         $tableModel->saveTableData($filingId, 'hsn', $finalHsnRows);
     }
 
-    public function checkUploadStatus()
+    public function checkUploadStatus(string $returnType = 'GSTR1')
     {
-        $filingId = (int) session()->get('gst_active_filing_id');
-        $userId = (int) session()->get('user_id');
+        $returnType = strtoupper(trim($returnType));
+        $filingId = $this->activeFilingIdForType($returnType);
+        $userId   = (int) session()->get('user_id');
 
         if ($filingId <= 0 || $userId <= 0) {
-            return $this->response->setStatusCode(400)->setJSON([
-                'success' => false,
-                'message' => 'Active GSTR-1 filing session could not be resolved.',
-            ]);
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'Active GSTR-1 filing session could not be resolved.',
+                ]);
         }
 
-        $orchestrator = new ManagedDocument();
-        $result = $orchestrator->getReturnStatus($filingId, $userId);
+        /*
+        * ==========================================
+        * GET FILING
+        * ==========================================
+        */
+        $filingModel = new GstFilingModel();
 
-        return $this->response->setStatusCode($result['status'] ?? 200)->setJSON($result);
+        $filing = $filingModel->getFilingForUser(
+            $filingId,
+            $userId
+        );
+
+        if (!$filing) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'GSTR-1 filing not found.',
+                ]);
+        }
+
+        /*
+        * ==========================================
+        * GET PARTY
+        * ==========================================
+        */
+        $partyModel = new GstPartyModel();
+
+        $party = $partyModel->getPartyForUser(
+            (int) ($filing['party_id'] ?? 0),
+            $userId
+        );
+
+        if (!$party) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON([
+                    'success' => false,
+                    'message' => 'GST party not found.',
+                ]);
+        }
+
+        /*
+        * ==========================================
+        * GET AUTH DATA
+        * ==========================================
+        */
+        $authModel = new \App\Models\GstPartyAuthModel();
+
+        $auth = $authModel->buildAuthStatus($party);
+
+        /*
+        * ==========================================
+        * GET WHITEBOOKS CONFIG
+        * ==========================================
+        */
+        $config = config('GstApi');
+
+        $gstin = strtoupper(
+            trim(
+                (string) (
+                    $filing['gstin']
+                    ?? $party['party_gstin']
+                    ?? ''
+                )
+            )
+        );
+
+        $returnPeriod = trim(
+            (string) (
+                $filing['filing_period']
+                ?? $party['return_period']
+                ?? ''
+            )
+        );
+
+        $gstUsername = trim(
+            (string) (
+                $party['username']
+                ?? ''
+            )
+        );
+
+        $email = trim(
+            (string) (
+                $party['email']
+                ?? $config->email
+                ?? ''
+            )
+        );
+
+        $stateCode = trim(
+            (string) (
+                $party['state_code']
+                ?? ''
+            )
+        );
+
+        $ipAddress = trim(
+            (string) (
+                $party['ip_address']
+                ?? session()->get('gst_ip_address')
+                ?? ($auth['ip_usr'] ?? '')
+                ?? ''
+            )
+        );
+
+        /*
+        * Get IP from the same GST authentication session
+        * that was created during OTP verification.
+        */
+        if ($ipAddress === '') {
+
+            $gstinForSession = strtoupper(
+                trim(
+                    (string) (
+                        $party['party_gstin']
+                        ?? $gstin
+                        ?? ''
+                    )
+                )
+            );
+
+            $authSessionKey =
+                'gst_party_auth_' .
+                $userId .
+                '_' .
+                $gstinForSession;
+
+            $sessionAuth = session()->get($authSessionKey);
+
+            if (is_array($sessionAuth)) {
+
+                $ipAddress = trim(
+                    (string) (
+                        $sessionAuth['ip_address']
+                        ?? $sessionAuth['ip_usr']
+                        ?? ''
+                    )
+                );
+            }
+        }
+
+        /*
+        * ==========================================
+        * GET TRANSACTION ID
+        * ==========================================
+        */
+        $txn = trim(
+            (string) (
+                $auth['txn']
+                ?? ''
+            )
+        );
+
+        /*
+        * Get transaction ID from the same GST
+        * authentication session if not available in auth status.
+        */
+        if ($txn === '') {
+
+            $gstinForSession = strtoupper(
+                trim(
+                    (string) (
+                        $party['party_gstin']
+                        ?? $gstin
+                        ?? ''
+                    )
+                )
+            );
+
+            $authSessionKey =
+                'gst_party_auth_' .
+                $userId .
+                '_' .
+                $gstinForSession;
+
+            $sessionAuth = session()->get($authSessionKey);
+
+            if (is_array($sessionAuth)) {
+
+                $txn = trim(
+                    (string) (
+                        $sessionAuth['txn']
+                        ?? ''
+                    )
+                );
+            }
+        }
+
+        /*
+        * ==========================================
+        * VALIDATE REQUIRED WHITEBOOKS DATA
+        * ==========================================
+        */
+        $missing = [];
+
+        if ($gstin === '') {
+            $missing[] = 'GSTIN';
+        }
+
+        if ($returnPeriod === '') {
+            $missing[] = 'Return Period';
+        }
+
+        if ($email === '') {
+            $missing[] = 'Email';
+        }
+
+        if ($gstUsername === '') {
+            $missing[] = 'GST Username';
+        }
+
+        if ($stateCode === '') {
+            $missing[] = 'State Code';
+        }
+
+        if ($ipAddress === '') {
+            $missing[] = 'IP Address';
+        }
+
+        if ($txn === '') {
+            $missing[] = 'Transaction ID';
+        }
+
+        if ($missing) {
+            return $this->response
+                ->setStatusCode(422)
+                ->setJSON([
+                    'success' => false,
+                    'message' =>
+                        'Required WhiteBooks fields are missing: '
+                        . implode(', ', $missing),
+                ]);
+        }
+
+        /*
+        * ==========================================
+        * WHITEBOOKS CONTEXT
+        *
+        * NO auth_token
+        * NO sek
+        * ==========================================
+        */
+        $ctx = [
+
+            'gst_username' => $gstUsername,
+
+            'username' => $gstUsername,
+
+            'state_cd' => $stateCode,
+
+            'ip_address' => $ipAddress,
+
+            'txn' => $txn,
+
+            'client_id' => (string) (
+                $config->clientId
+            ),
+
+            'client_secret' => (string) (
+                $config->clientSecret
+            ),
+
+            'email' => $email,
+
+            'gstin' => $gstin,
+
+            'ret_period' => $returnPeriod,
+            'return_type' => $returnType,
+        ];
+
+        /*
+        * ==========================================
+        * WHITEBOOKS RETSTATUS
+        * ==========================================
+        *
+        * The reference ID returned by RETSAVE
+        * must be sent to RETSTATUS.
+        */
+        $referenceId = '';
+
+        /*
+        * First try filing DB.
+        */
+        $referenceId = trim(
+            (string) (
+                $filing['provider_reference']
+                ?? $filing['reference_id']
+                ?? ''
+            )
+        );
+
+        /*
+        * Then try the session reference for this return type.
+        */
+        if ($referenceId === '') {
+
+            $referenceId = trim(
+                (string) session()->get('gst_' . strtolower($returnType) . '_provider_reference_' . $filingId)
+            );
+        }
+
+        if ($referenceId === '') {
+            return $this->response
+                ->setStatusCode(422)
+                ->setJSON([
+                    'success' => false,
+                    'message' =>
+                        'WhiteBooks reference ID is not available. '
+                        . 'Please upload the ' . $returnType . ' to the portal first.',
+                ]);
+        }
+
+        /*
+        * ==========================================
+        * CALL WHITEBOOKS
+        * ==========================================
+        */
+        $service = new Gstr1ManagedFilingService();
+
+        $result = $service->checkStatus(
+            $ctx,
+            $referenceId
+        );
+
+        /*
+        * ==========================================
+        * LOG RESPONSE
+        * ==========================================
+        */
+        log_message(
+            'info',
+            'WHITEBOOKS ' . $returnType . ' RETSTATUS RESPONSE: ' .
+            json_encode(
+                $result,
+                JSON_UNESCAPED_UNICODE |
+                JSON_UNESCAPED_SLASHES
+            )
+        );
+
+        /*
+        * ==========================================
+        * RETURN RESULT
+        * ==========================================
+        */
+        $statusCode = (int) (
+            $result['status']
+            ?? $result['status_code']
+            ?? 500
+        );
+
+        if ($statusCode <= 0) {
+            $statusCode = 500;
+        }
+
+        return $this->response
+            ->setStatusCode($statusCode)
+            ->setJSON($result);
     }
 }
-

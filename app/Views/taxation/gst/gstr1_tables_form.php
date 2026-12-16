@@ -1079,7 +1079,7 @@ $uqcOptions = [
   <div class="gt-hero">
 
     <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;position:relative;z-index:1;">
-      <h2><i class="bi bi-file-earmark-text"></i> GSTR-1 Filing</h2>
+      <h2><i class="bi bi-file-earmark-text"></i> <?= strtoupper((string) ($returnType ?? 'GSTR1')) === 'GSTR1A' ? 'GSTR-1A' : 'GSTR-1' ?> Filing</h2>
       <span class="gt-chip"><?= $name ?></span>
       <span class="gt-chip">GSTIN: <?= $pgstin ?></span>
     </div>
@@ -1146,7 +1146,7 @@ $uqcOptions = [
         <button class="btn-invoice-export" onclick="exportCSV()"><i class="bi bi-file-earmark-spreadsheet"></i> Export CSV</button>
         <button class="btn-invoice-danger" onclick="deleteSelected()"><i class="bi bi-trash3"></i> Delete</button>
         <button class="btn-invoice-primary" onclick="saveAll()"><i class="bi bi-floppy"></i> Save & Close</button>
-        <a class="btn-invoice-exit" href="<?= site_url('tax/gst-return/' . $pid) ?>"><i class="bi bi-x-circle"></i> Exit</a>
+        <a class="btn-invoice-exit" href="<?= site_url('tax/gst-return/' . $pid . (strtoupper((string) ($returnType ?? 'GSTR1')) === 'GSTR1A' ? '/gstr1a' : '/gstr1')) ?>"><i class="bi bi-x-circle"></i> Exit</a>
       </div>
     </div>
   </div>
@@ -1378,7 +1378,7 @@ $uqcOptions = [
 </div>
 
 <script>
-  const BASE = '<?= site_url("gst") ?>';
+  const BASE = <?= json_encode((string) ($gstBaseUrl ?? site_url('gst'))) ?>;
   const GSTIN_SEARCH_URL = '<?= site_url("tax/gst-parties/search-gstin") ?>';
   const STATES = <?= json_encode($states) ?>;
   const UQC = <?= json_encode($uqcOptions) ?>;

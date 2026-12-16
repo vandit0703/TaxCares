@@ -178,7 +178,7 @@ $states = [
 <div class="gt-toast" id="gtToast"></div>
 
 <script>
-const BASE = '<?= site_url("gst") ?>';
+const BASE = <?= json_encode((string) ($gstBaseUrl ?? site_url('gst'))) ?>;
 const STATES = <?= json_encode($states) ?>;
 const INIT_ROWS = <?= json_encode($rows, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 const PARTY_GSTIN = '<?= esc(strtoupper((string) (($meta['gstin'] ?? '') ?: ''))) ?>';

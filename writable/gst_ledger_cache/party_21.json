@@ -1,0 +1,164 @@
+{
+    "party_id": 21,
+    "period_code": "082026",
+    "updated_at": "2026-09-22 11:49:56",
+    "data": {
+        "cash": {
+            "data": {
+                "fr_dt": "01/08/2026",
+                "to_dt": "31/08/2026",
+                "cl_bal": {
+                    "igstbal": {
+                        "intr": 0,
+                        "oth": 0,
+                        "tx": 0,
+                        "fee": 0,
+                        "pen": 0,
+                        "tot": 0
+                    },
+                    "sgstbal": {
+                        "intr": 0,
+                        "oth": 0,
+                        "tx": 0,
+                        "fee": 0,
+                        "pen": 0,
+                        "tot": 0
+                    },
+                    "cessbal": {
+                        "intr": 0,
+                        "oth": 0,
+                        "tx": 0,
+                        "fee": 0,
+                        "pen": 0,
+                        "tot": 0
+                    },
+                    "tot_rng_bal": 0,
+                    "cgstbal": {
+                        "intr": 0,
+                        "oth": 0,
+                        "tx": 0,
+                        "fee": 0,
+                        "pen": 0,
+                        "tot": 0
+                    },
+                    "desc": "Closing Balance"
+                },
+                "gstin": "24AJMPG4783D1Z8",
+                "tr": [],
+                "op_bal": {
+                    "igstbal": {
+                        "intr": 0,
+                        "oth": 0,
+                        "tx": 0,
+                        "fee": 0,
+                        "pen": 0,
+                        "tot": 0
+                    },
+                    "sgstbal": {
+                        "intr": 0,
+                        "oth": 0,
+                        "tx": 0,
+                        "fee": 0,
+                        "pen": 0,
+                        "tot": 0
+                    },
+                    "cessbal": {
+                        "intr": 0,
+                        "oth": 0,
+                        "tx": 0,
+                        "fee": 0,
+                        "pen": 0,
+                        "tot": 0
+                    },
+                    "tot_rng_bal": 0,
+                    "cgstbal": {
+                        "intr": 0,
+                        "oth": 0,
+                        "tx": 0,
+                        "fee": 0,
+                        "pen": 0,
+                        "tot": 0
+                    },
+                    "desc": "Opening Balance"
+                }
+            },
+            "status_cd": "1",
+            "status_desc": "GSTR request succeeds"
+        },
+        "itc": {
+            "data": {
+                "provCrdBalList": {
+                    "provCrdBal": []
+                },
+                "itcLdgDtls": {
+                    "fr_dt": "01/08/2026",
+                    "to_dt": "31/08/2026",
+                    "cl_bal": {
+                        "sgstTaxBal": 89181,
+                        "igstTaxBal": 0,
+                        "cgstTaxBal": 119319,
+                        "cessTaxBal": 0,
+                        "tot_rng_bal": 208500,
+                        "desc": "Closing Balance"
+                    },
+                    "gstin": "24AJMPG4783D1Z8",
+                    "tr": [
+                        {
+                            "cessTaxAmt": 0,
+                            "igstTaxBal": 158,
+                            "cgstTaxBal": 388695,
+                            "ref_no": "AB240726198439I",
+                            "cgstTaxAmt": 301891,
+                            "tot_rng_bal": 747568,
+                            "tr_typ": "Cr",
+                            "dt": "14/08/2026",
+                            "ret_period": "072026",
+                            "sgstTaxBal": 358715,
+                            "sgstTaxAmt": 301891,
+                            "igstTaxAmt": 158,
+                            "cessTaxBal": 0,
+                            "tot_tr_amt": 603940,
+                            "desc": "ITC accrued through - Inputs"
+                        },
+                        {
+                            "cessTaxAmt": 0,
+                            "igstTaxBal": 0,
+                            "cgstTaxBal": 119319,
+                            "ref_no": "DI2408260047646",
+                            "cgstTaxAmt": 269376,
+                            "tot_rng_bal": 208500,
+                            "tr_typ": "Dr",
+                            "dt": "14/08/2026",
+                            "ret_period": "072026",
+                            "sgstTaxBal": 89181,
+                            "sgstTaxAmt": 269534,
+                            "igstTaxAmt": 158,
+                            "cessTaxBal": 0,
+                            "tot_tr_amt": 539068,
+                            "desc": "Other than reverse charge"
+                        }
+                    ],
+                    "op_bal": {
+                        "sgstTaxBal": 56824,
+                        "igstTaxBal": 0,
+                        "cgstTaxBal": 86804,
+                        "cessTaxBal": 0,
+                        "tot_rng_bal": 143628,
+                        "desc": "Opening Balance"
+                    }
+                }
+            },
+            "status_cd": "1",
+            "status_desc": "GSTR request succeeds"
+        },
+        "liability": {
+            "status_cd": "0",
+            "status_desc": "WB_ERR_9991 : No issues from White Books, but some issue received from up stream. Please check the details"
+        }
+    },
+    "api_status": {
+        "cash": true,
+        "itc": true,
+        "liability": true
+    }
+}

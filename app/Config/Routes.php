@@ -38,6 +38,7 @@ $routes->get('about', 'aboutus\AboutController::index');
 $routes->get('contact', 'contactus\ContactController::index');
 $routes->post('contact/submit', 'contactus\InquiryController::submit');
 $routes->post('contact/send-enquiry', 'contactus\InquiryController::submit');
+$routes->post('ca-assistance/submit', 'home\CaAssistanceController::submit');
 $routes->get('pricing', 'pricing\PricingController::index');
 $routes->get('terms', 'privacy_terms\TermsController::index');
 $routes->get('privacy', 'privacy_terms\PrivacyController::index');
@@ -65,6 +66,9 @@ $routes->get('tax/gst-registrationv', 'taxation\gst\GSTRegistrationVController::
 $routes->post('tax/gst-registrationv/submit', 'taxation\gst\GSTRegistrationVController::submit');
 $routes->get('tax/gst-filing', 'taxation\gst\GSTFilingController::index');
 $routes->get('tax/gst-notices', 'taxation\gst\GSTNoticesController::index');
+$routes->get('tax/gst-notices/(:num)', 'taxation\gst\GSTNoticesController::index/$1');
+$routes->post('tax/gst-notices/fetch/(:num)', 'taxation\gst\GSTNoticesController::fetch/$1');
+$routes->get('tax/gst-reports', 'taxation\gst\GSTReportsController::index');
 $routes->get('tax/gstr-9', 'taxation\gst\GSTR9Controller::index');
 $routes->get('tax/gstr-9c-audit', 'taxation\gst\GSTR9CController::index');
 
@@ -80,6 +84,7 @@ $routes->get('tax/gst-parties/logout-portal', 'taxation\gst\GstPartiesController
 
 $routes->get('tax/gst-ledger-balance/(:segment)', 'taxation\gst\GstPartiesController::ledger_balance/$1');
 $routes->post('tax/gst-ledger-balance/ajax-get-data', 'taxation\gst\GstPartiesController::ajax_get_ledger_data');
+$routes->post('tax/gst-return-status/(:num)', 'taxation\gst\GSTReturnStatusController::fetch/$1');
 
 // orignal
 $routes->get('tax/gst-return-before/(:segment)', 'taxation\gst\GstReturnController::before_select/$1');
@@ -89,6 +94,8 @@ $routes->get('tax/gst-return-before/(:segment)', 'taxation\gst\GstReturnControll
 
 $routes->get('tax/gst-return/(:segment)', 'taxation\gst\GstReturnController::select/$1');
 $routes->get('tax/gst-return/(:segment)/gstr1', 'taxation\gst\GstReturnController::gstr1Index/$1');
+$routes->get('tax/gst-return/(:segment)/gstr1a', 'taxation\gst\GstReturnController::gstr1aIndex/$1');
+$routes->get('tax/gst-return/(:segment)/gstr1a/form', 'taxation\gst\GstReturnController::gstr1aForm/$1');
 
 $routes->get('tax/gst-return/(:segment)/gstr1-form', 'taxation\gst\GstReturnController::gstr1Form/$1');
 
@@ -97,6 +104,15 @@ $routes->get('tax/gst-return/(:segment)/gstr2b/download', 'taxation\gst\GstRetur
 $routes->get('tax/gst-return/(:segment)/gstr2b/(:segment)', 'taxation\gst\GstReturnController::gstr2bSection/$1/$2');
 $routes->get('tax/gst-return/(:segment)/gstr3b', 'taxation\gst\GstReturnController::gstr3bIndex/$1');
 $routes->get('tax/gst-return/(:segment)/gstr3b/save-data', 'taxation\gst\GstReturnController::saveGstr3bData/$1');
+$routes->get('tax/gst-return/(:segment)/gstr3b/payment', 'taxation\gst\GstReturnController::gstr3bSection/$1/payment');
+$routes->post('tax/gst-return/(:segment)/gstr3b/payment/summary/fetch', 'taxation\gst\GstReturnController::fetchGstr3bOfficialSummary/$1');
+$routes->get('tax/gst-return/(:segment)/gstr3b/payment/summary', 'taxation\gst\GstReturnController::gstr3bOfficialSummary/$1');
+$routes->post('tax/gst-return/(:segment)/gstr3b/payment/summary/confirm', 'taxation\gst\GstReturnController::confirmGstr3bOfficialSummary/$1');
+$routes->get('tax/gst-return/(:segment)/gstr3b/evc', 'taxation\gst\GstReturnController::gstr3bEvcVerification/$1');
+$routes->post('tax/gst-return/(:segment)/gstr3b/evc/request', 'taxation\gst\GstReturnController::requestGstr3bEvcOtp/$1');
+$routes->post('tax/gst-return/(:segment)/gstr3b/payment/challan', 'taxation\gst\GstReturnController::generateChallanGstr3b/$1');
+$routes->post('tax/gst-return/(:segment)/gstr3b/payment/offset', 'taxation\gst\GstReturnController::offsetGstr3b/$1');
+$routes->post('tax/gst-return/(:segment)/gstr3b/file', 'taxation\gst\GstReturnController::fileGstr3b/$1');
 $routes->post('tax/gst-return/(:segment)/gstr3b/table/(:segment)/save', 'taxation\gst\GstReturnController::saveGstr3bTable/$1/$2');
 $routes->get('tax/gst-return/(:segment)/gstr3b/(:segment)', 'taxation\gst\GstReturnController::gstr3bSection/$1/$2');
 $routes->get('tax/gst-invoice', 'taxation\gst\GstInvoiceController::index');
@@ -143,7 +159,29 @@ $routes->post('gst/provider/proceed-to-file', 'taxation\gst\GstReturnController:
 $routes->get('gst/provider/fetch-summary', 'taxation\gst\GstReturnController::fetchPortalSummary');
 $routes->post('gst/provider/request-evc-otp', 'taxation\gst\GstReturnController::requestProviderEvcOtp');
 $routes->post('gst/provider/file-gstr1', 'taxation\gst\GstReturnController::fileProviderReturn');
+$routes->get('gst/provider/check-final-status', 'taxation\gst\GstReturnController::checkFinalFilingStatus');
 $routes->post('gst/clear-all', 'taxation\gst\GstReturnController::clearAll');
+
+// GSTR-1A reuses the GSTR-1 local editor, but keeps drafts and actions type-scoped.
+$routes->get('gst/gstr1a/hsn-summary', 'taxation\gst\HsnController::index/GSTR1A');
+$routes->get('gst/gstr1a/documents-issued', 'taxation\gst\DocumentsIssuedController::index/GSTR1A');
+$routes->get('gst/gstr1a/b2cs', 'taxation\gst\B2csController::index/GSTR1A');
+$routes->get('gst/gstr1a/nil-exempt-non-gst', 'taxation\gst\NilExemptController::index/GSTR1A');
+$routes->get('gst/gstr1a/credit-debit-notes', 'taxation\gst\CreditDebitController::index/GSTR1A');
+$routes->get('gst/gstr1a/search-hsn', 'taxation\gst\GstReturnController::searchHsn');
+$routes->post('gst/gstr1a/save-meta', 'taxation\gst\GstReturnController::saveMeta/GSTR1A');
+$routes->post('gst/gstr1a/save/(:segment)', 'taxation\gst\GstReturnController::saveTable/$1/GSTR1A');
+$routes->get('gst/gstr1a/generate-json', 'taxation\gst\GstReturnController::generateJson/GSTR1A');
+$routes->get('gst/gstr1a/preview-json', 'taxation\gst\GstReturnController::previewJson/GSTR1A');
+$routes->get('gst/gstr1a/preview-summary-fragment', 'taxation\gst\GstReturnController::previewSummaryFragment/GSTR1A');
+$routes->post('gst/gstr1a/provider/save-gstr1', 'taxation\gst\GstReturnController::saveToProvider/GSTR1A');
+$routes->get('gst/gstr1a/provider/check-status', 'taxation\gst\GstReturnController::checkUploadStatus/GSTR1A');
+$routes->post('gst/gstr1a/provider/proceed-to-file', 'taxation\gst\GstReturnController::proceedToProviderFile/GSTR1A');
+$routes->get('gst/gstr1a/provider/fetch-summary', 'taxation\gst\GstReturnController::fetchPortalSummary/GSTR1A');
+$routes->post('gst/gstr1a/provider/request-evc-otp', 'taxation\gst\GstReturnController::requestProviderEvcOtp/GSTR1A');
+$routes->post('gst/gstr1a/provider/file-gstr1', 'taxation\gst\GstReturnController::fileProviderReturn/GSTR1A');
+$routes->get('gst/gstr1a/provider/check-final-status', 'taxation\gst\GstReturnController::checkFinalFilingStatus/GSTR1A');
+$routes->post('gst/gstr1a/clear-all', 'taxation\gst\GstReturnController::clearAll/GSTR1A');
 
 /*
 |--------------------------------------------------------------------------
@@ -349,6 +387,10 @@ $routes->group('admin', ['filter' => 'admin'], static function ($routes) {
     $routes->post('inquiries/(:num)/send-email', 'admin\InquiriesController::sendEmail/$1');
     $routes->post('inquiries/(:num)/save-row', 'admin\InquiriesController::saveRow/$1');
 
+    // CA Assistance Requests
+    $routes->get('ca-assistance-requests', 'admin\CaAssistanceRequestsController::index');
+    $routes->post('ca-assistance-requests/(:num)/update', 'admin\CaAssistanceRequestsController::update/$1');
+
     // GST Registration Inquiries
     $routes->get('gst-registration-inquiries', 'admin\GstRegistrationInquiriesController::index');
     $routes->get('gst-registration-inquiries/(:num)', 'admin\GstRegistrationInquiriesController::show/$1');
@@ -414,6 +456,5 @@ $routes->group('developer', static function ($routes) {
     $routes->post('settings/save', 'developer\DeveloperController::saveSettings');
     $routes->get('logout', 'developer\DeveloperController::logout');
 });
-
 
 

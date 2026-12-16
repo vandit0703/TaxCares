@@ -117,6 +117,9 @@ class Filters extends BaseFilters
             'itr-wizard/*',
             'auth/login/*',
             'auth/register/*',
+            'ca-assistance/submit',
+            'tax/gst-notices/fetch/*',
+            'tax/gst-return-status/*',
         ]],
         'auth' => ['before' => [
             'dashboard',
@@ -131,6 +134,8 @@ class Filters extends BaseFilters
             'tax/gst-parties',
             'tax/gst-parties/*',
             'tax/gst-return/*',
+            'tax/gst-notices/*',
+            'tax/gst-return-status/*',
             'tax/gst-invoice',
             'tax/gst-invoice/*',
             'notifications',

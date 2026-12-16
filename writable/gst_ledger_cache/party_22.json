@@ -1,0 +1,15 @@
+{
+    "party_id": 22,
+    "period_code": "092026",
+    "updated_at": "2026-10-14 11:51:24",
+    "data": {
+        "cash": null,
+        "itc": null,
+        "liability": null
+    },
+    "api_status": {
+        "cash": false,
+        "itc": false,
+        "liability": false
+    }
+}

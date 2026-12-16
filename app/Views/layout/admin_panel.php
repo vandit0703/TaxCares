@@ -29,6 +29,7 @@ $navItems = [
 		['label' => 'Roles & Permissions', 'icon' => 'bi-diagram-3', 'url' => site_url('admin/roles'), 'match' => 'admin/roles', 'can' => admin_can('roles.view')],
 		['label' => 'Customers', 'icon' => 'bi-people', 'url' => site_url('admin/users'), 'match' => 'admin/users', 'can' => admin_can('users.view')],
 		['label' => 'Inquiries', 'icon' => 'bi-chat-left-dots', 'url' => site_url('admin/inquiries'), 'match' => 'admin/inquiries', 'can' => admin_can('inquiries.view')],
+		['label' => 'CA Assistance Requests', 'icon' => 'bi-person-workspace', 'url' => site_url('admin/ca-assistance-requests'), 'match' => 'admin/ca-assistance-requests', 'can' => admin_can('ca_assistance.view')],
 		['label' => 'GST Registration', 'icon' => 'bi-file-earmark-person', 'url' => site_url('admin/gst-registration-inquiries'), 'match' => 'admin/gst-registration-inquiries', 'can' => admin_can('inquiries.view')],
 		['label' => 'Subscribers', 'icon' => 'bi-envelope-paper', 'url' => site_url('admin/subscribers'), 'match' => 'admin/subscribers', 'can' => admin_can('subscribers.view')],
 		['label' => 'Notifications', 'icon' => 'bi-bell', 'url' => site_url('admin/notifications'), 'match' => 'admin/notifications', 'can' => admin_can('notifications.view')],

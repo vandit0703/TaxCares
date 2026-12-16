@@ -198,10 +198,10 @@ $uqcOptions = [
 <div class="gt-toast" id="gtToast"></div>
 
 <script>
-const BASE = '<?= site_url("gst") ?>';
+const BASE = <?= json_encode((string) ($gstBaseUrl ?? site_url('gst'))) ?>;
 const UQC = <?= json_encode($uqcOptions) ?>;
 const INIT_ROWS = <?= json_encode($rows, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
-const HSN_SEARCH_URL = '<?= site_url("gst/search-hsn") ?>';
+const HSN_SEARCH_URL = <?= json_encode((string) site_url((strtoupper((string) ($returnType ?? 'GSTR1')) === 'GSTR1A' ? 'gst/gstr1a' : 'gst') . '/search-hsn')) ?>;
 let rowCounter = 0;
 let acDebounce = null;
 

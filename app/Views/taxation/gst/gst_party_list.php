@@ -25,18 +25,34 @@ $returnPeriodOptionsJson = json_encode($returnPeriodOptions, JSON_HEX_TAG | JSON
 $activeSessions = 0;
 $expiredSessions = 0;
 $loginRequiredCount = 0;
-foreach ($parties as $partyMetric) {
-  $authTokenMetric = trim((string) ($partyMetric['auth_token'] ?? ''));
-  $authExpiryMetric = isset($partyMetric['auth_expiry']) && is_numeric($partyMetric['auth_expiry']) ? (int) $partyMetric['auth_expiry'] : null;
-  $isExpiredMetric = $authExpiryMetric !== null && $authExpiryMetric <= time();
 
-  if ($authTokenMetric !== '' && ! $isExpiredMetric) {
-    $activeSessions++;
-  } elseif ($isExpiredMetric) {
-    $expiredSessions++;
-  } else {
-    $loginRequiredCount++;
-  }
+foreach ($parties as $partyMetric) {
+
+    $isAuthenticatedMetric =
+        ! empty($partyMetric['is_authenticated']);
+
+    $authExpiryMetric =
+        isset($partyMetric['auth_expiry'])
+        && is_numeric($partyMetric['auth_expiry'])
+            ? (int) $partyMetric['auth_expiry']
+            : null;
+
+    $isExpiredMetric =
+        $authExpiryMetric !== null
+        && $authExpiryMetric <= time();
+
+    if ($isAuthenticatedMetric) {
+
+        $activeSessions++;
+
+    } elseif ($isExpiredMetric) {
+
+        $expiredSessions++;
+
+    } else {
+
+        $loginRequiredCount++;
+    }
 }
 
 // Avatar colour palette (cycles by index)
@@ -888,9 +904,19 @@ $avatarColors = [
         $words    = array_filter(explode(' ', trim((string) $party['party_name'])));
         $initials = strtoupper(implode('', array_map(fn($w) => $w[0], array_slice(array_values($words), 0, 2))));
         $gstType  = 'Regular';
-        $authToken = trim((string) ($party['auth_token'] ?? ''));
-        $authExpiry = isset($party['auth_expiry']) && is_numeric($party['auth_expiry']) ? (int) $party['auth_expiry'] : null;
-        $isExpired = $authExpiry !== null && $authExpiry <= time();
+        $isAuthenticated =
+            ! empty($party['is_authenticated']);
+
+        $authExpiry =
+            isset($party['auth_expiry'])
+            && is_numeric($party['auth_expiry'])
+                ? (int) $party['auth_expiry']
+                : null;
+
+        $isExpired =
+            $authExpiry !== null
+            && $authExpiry <= time();
+             
         $returnPeriod = (string) ($party['return_period'] ?? '');
         $formattedReturnPeriod = preg_match('/^(0[1-9]|1[0-2])([0-9]{4})$/', $returnPeriod, $matches) ? $matches[1] . '/' . $matches[2] : '';
         $financialYear = '';
@@ -903,33 +929,57 @@ $avatarColors = [
                 $financialYear = 'FY ' . ($rpYear - 1) . '-' . substr((string)$rpYear, 2);
             }
         }
-        if ($authToken !== '' && ! $isExpired) {
+        if ($isAuthenticated) {
+
             $authClass = 'ok';
             $authIcon = 'bi-shield-check';
             $authLabel = 'Login active';
-            $authCopy = 'Return access is enabled' . ($formattedReturnPeriod !== '' ? ' for ' . $formattedReturnPeriod : '') . ($authExpiry !== null ? ' until ' . date('d M Y, h:i A', $authExpiry) : '.');
-          $primaryActionClass = 'btn-select-party';
-          $primaryActionIcon = 'bi-arrow-right-circle';
-          $primaryActionLabel = 'File Return';
-          $primaryActionType = 'link';
+
+            $authCopy =
+                'Return access is enabled'
+                . ($formattedReturnPeriod !== ''
+                    ? ' for ' . $formattedReturnPeriod
+                    : '')
+                . ($authExpiry !== null
+                    ? ' until ' . date('d M Y, h:i A', $authExpiry)
+                    : '.');
+
+            $primaryActionClass = 'btn-select-party';
+            $primaryActionIcon = 'bi-arrow-right-circle';
+            $primaryActionLabel = 'File Return';
+            $primaryActionType = 'link';
+
         } elseif ($isExpired) {
+
             $authClass = 'bad';
             $authIcon = 'bi-shield-x';
             $authLabel = 'Login expired';
-          $authCopy = 'Your GST login session ended' . ($formattedReturnPeriod !== '' ? ' for ' . $formattedReturnPeriod : '') . '. Re-authenticate to continue filing.';
-          $primaryActionClass = 'btn-reauth-party';
-          $primaryActionIcon = 'bi-arrow-clockwise';
-          $primaryActionLabel = 'Re-login';
-          $primaryActionType = 'reauth';
+
+            $authCopy =
+                'Your GST login session ended'
+                . ($formattedReturnPeriod !== ''
+                    ? ' for ' . $formattedReturnPeriod
+                    : '')
+                . '. Re-authenticate to continue filing.';
+
+            $primaryActionClass = 'btn-reauth-party';
+            $primaryActionIcon = 'bi-arrow-clockwise';
+            $primaryActionLabel = 'Re-login';
+            $primaryActionType = 'reauth';
+
         } else {
+
             $authClass = 'warn';
             $authIcon = 'bi-shield-exclamation';
             $authLabel = 'Login required';
-          $authCopy = 'This party needs GST OTP verification before returns can be opened.';
-          $primaryActionClass = 'btn-reauth-party warn';
-          $primaryActionIcon = 'bi-shield-lock';
-          $primaryActionLabel = 'Login';
-          $primaryActionType = 'reauth';
+
+            $authCopy =
+                'This party needs GST OTP verification before returns can be opened.';
+
+            $primaryActionClass = 'btn-reauth-party warn';
+            $primaryActionIcon = 'bi-shield-lock';
+            $primaryActionLabel = 'Login';
+            $primaryActionType = 'reauth';
         }
       ?>
         <div class="pl-card"
@@ -1129,7 +1179,6 @@ $avatarColors = [
           </div>
         </div>
         <div id="step2Error" class="pl-otp-error" style="display:none;"></div>
-        <div id="debugOtp" class="pl-debug-otp" style="display:none;"></div>
       </div>
       <div class="pl-modal-foot pl-modal-foot-between">
         <button type="button" class="btn-modal-back" id="btnBackStep1">
@@ -1544,7 +1593,6 @@ $avatarColors = [
   const monthInput = document.getElementById('period_month');
   const otpGstinDisplay = document.getElementById('otpGstinDisplay');
   const otpStatusCopy = step2 ? step2.querySelector('.pl-otp-muted') : null;
-  const debugOtp = document.getElementById('debugOtp');
   const successPartyName = document.getElementById('successPartyName');
   const otpBoxes = Array.from(document.querySelectorAll('.pl-otp-box'));
 
@@ -1834,8 +1882,6 @@ $avatarColors = [
     syncReturnPeriodPicker(defaultReturnPeriod);
     otpGstinDisplay.textContent = '';
     successPartyName.textContent = '';
-    debugOtp.style.display = 'none';
-    debugOtp.textContent = '';
     resetOtpBoxes();
     btnGetOtp.disabled = false;
     btnVerifyOtp.disabled = false;
@@ -2079,10 +2125,6 @@ $avatarColors = [
             ? 'If you received the OTP, enter it below to continue verification.'
             : 'OTP sent to registered mobile/email';
         }
-        if (data.debug_otp) {
-          debugOtp.textContent = 'Development OTP: ' + data.debug_otp;
-          debugOtp.style.display = '';
-        }
         setStep(2);
         if (data.warning) {
           showError(err2, data.warning);
@@ -2138,7 +2180,17 @@ $avatarColors = [
           return;
         }
 
-        successPartyName.textContent = (data.is_reauth ? 'Authentication refreshed for ' : 'Party added for ') + data.party.party_gstin + ' - ' + data.party.party_name;
+        if (data.is_reauth) {
+          window.location.href = '<?= site_url('tax/gst-ledger-balance/') ?>' + data.party.id;
+          return;
+        }
+
+        successPartyName.textContent =
+          'Party added for ' +
+          data.party.party_gstin +
+          ' - ' +
+          data.party.party_name;
+
         setStep(3);
       })
       .catch(function () {

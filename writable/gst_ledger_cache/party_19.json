@@ -1,0 +1,280 @@
+{
+    "party_id": 19,
+    "period_code": "092026",
+    "updated_at": "2026-10-28 10:46:52",
+    "date_range": {
+        "cash": {
+            "from": "01-04-2026",
+            "to": "30-09-2026"
+        },
+        "itc": {
+            "from": "01-09-2026",
+            "to": "30-09-2026"
+        },
+        "registration_date": "10-12-2020"
+    },
+    "balances": {
+        "cash": {
+            "igst": 0,
+            "cgst": 50,
+            "sgst": 50,
+            "cess": 0
+        },
+        "itc": {
+            "igst": 0,
+            "cgst": 43215,
+            "sgst": 43059,
+            "cess": 0
+        }
+    },
+    "data": {
+        "cash": {
+            "success": true,
+            "http_status": 200,
+            "status_cd": "1",
+            "provider_error_code": "",
+            "provider_error_message": "",
+            "data": {
+                "data": {
+                    "fr_dt": "01/04/2026",
+                    "to_dt": "30/09/2026",
+                    "cl_bal": {
+                        "igstbal": {
+                            "intr": 0,
+                            "oth": 0,
+                            "tx": 0,
+                            "fee": 0,
+                            "pen": 0,
+                            "tot": 0
+                        },
+                        "sgstbal": {
+                            "intr": 0,
+                            "oth": 0,
+                            "tx": 50,
+                            "fee": 0,
+                            "pen": 0,
+                            "tot": 50
+                        },
+                        "cessbal": {
+                            "intr": 0,
+                            "oth": 0,
+                            "tx": 0,
+                            "fee": 0,
+                            "pen": 0,
+                            "tot": 0
+                        },
+                        "tot_rng_bal": 100,
+                        "cgstbal": {
+                            "intr": 0,
+                            "oth": 0,
+                            "tx": 50,
+                            "fee": 0,
+                            "pen": 0,
+                            "tot": 50
+                        },
+                        "desc": "Closing Balance"
+                    },
+                    "gstin": "24FNHPM5444R1Z9",
+                    "tr": [
+                        {
+                            "sgst": {
+                                "intr": 0,
+                                "oth": 0,
+                                "tx": 50,
+                                "fee": 0,
+                                "pen": 0,
+                                "tot": 50
+                            },
+                            "refNo": "DHD5NJV1R3X5Q5",
+                            "sgstbal": {
+                                "intr": 0,
+                                "oth": 0,
+                                "tx": 50,
+                                "fee": 0,
+                                "pen": 0,
+                                "tot": 50
+                            },
+                            "dpt_dt": "28/07/2026",
+                            "cessbal": {
+                                "intr": 0,
+                                "oth": 0,
+                                "tx": 0,
+                                "fee": 0,
+                                "pen": 0,
+                                "tot": 0
+                            },
+                            "cgst": {
+                                "intr": 0,
+                                "oth": 0,
+                                "tx": 50,
+                                "fee": 0,
+                                "pen": 0,
+                                "tot": 50
+                            },
+                            "cess": {
+                                "intr": 0,
+                                "oth": 0,
+                                "tx": 0,
+                                "fee": 0,
+                                "pen": 0,
+                                "tot": 0
+                            },
+                            "tot_rng_bal": 100,
+                            "igst": {
+                                "intr": 0,
+                                "oth": 0,
+                                "tx": 0,
+                                "fee": 0,
+                                "pen": 0,
+                                "tot": 0
+                            },
+                            "tr_typ": "Cr",
+                            "ret_period": "-",
+                            "rpt_dt": "28/07/2026",
+                            "igstbal": {
+                                "intr": 0,
+                                "oth": 0,
+                                "tx": 0,
+                                "fee": 0,
+                                "pen": 0,
+                                "tot": 0
+                            },
+                            "dpt_time": "15:57:29",
+                            "tot_tr_amt": 100,
+                            "cgstbal": {
+                                "intr": 0,
+                                "oth": 0,
+                                "tx": 50,
+                                "fee": 0,
+                                "pen": 0,
+                                "tot": 50
+                            },
+                            "desc": "Amount deposited"
+                        }
+                    ],
+                    "op_bal": {
+                        "igstbal": {
+                            "intr": 0,
+                            "oth": 0,
+                            "tx": 0,
+                            "fee": 0,
+                            "pen": 0,
+                            "tot": 0
+                        },
+                        "sgstbal": {
+                            "intr": 0,
+                            "oth": 0,
+                            "tx": 0,
+                            "fee": 0,
+                            "pen": 0,
+                            "tot": 0
+                        },
+                        "cessbal": {
+                            "intr": 0,
+                            "oth": 0,
+                            "tx": 0,
+                            "fee": 0,
+                            "pen": 0,
+                            "tot": 0
+                        },
+                        "tot_rng_bal": 0,
+                        "cgstbal": {
+                            "intr": 0,
+                            "oth": 0,
+                            "tx": 0,
+                            "fee": 0,
+                            "pen": 0,
+                            "tot": 0
+                        },
+                        "desc": "Opening Balance"
+                    }
+                },
+                "status_cd": "1",
+                "status_desc": "GSTR request succeeds"
+            },
+            "raw": "{\"data\":{\"fr_dt\":\"01/04/2026\",\"to_dt\":\"30/09/2026\",\"cl_bal\":{\"igstbal\":{\"intr\":0,\"oth\":0,\"tx\":0,\"fee\":0,\"pen\":0,\"tot\":0},\"sgstbal\":{\"intr\":0,\"oth\":0,\"tx\":50,\"fee\":0,\"pen\":0,\"tot\":50},\"cessbal\":{\"intr\":0,\"oth\":0,\"tx\":0,\"fee\":0,\"pen\":0,\"tot\":0},\"tot_rng_bal\":100,\"cgstbal\":{\"intr\":0,\"oth\":0,\"tx\":50,\"fee\":0,\"pen\":0,\"tot\":50},\"desc\":\"Closing Balance\"},\"gstin\":\"24FNHPM5444R1Z9\",\"tr\":[{\"sgst\":{\"intr\":0,\"oth\":0,\"tx\":50,\"fee\":0,\"pen\":0,\"tot\":50},\"refNo\":\"DHD5NJV1R3X5Q5\",\"sgstbal\":{\"intr\":0,\"oth\":0,\"tx\":50,\"fee\":0,\"pen\":0,\"tot\":50},\"dpt_dt\":\"28/07/2026\",\"cessbal\":{\"intr\":0,\"oth\":0,\"tx\":0,\"fee\":0,\"pen\":0,\"tot\":0},\"cgst\":{\"intr\":0,\"oth\":0,\"tx\":50,\"fee\":0,\"pen\":0,\"tot\":50},\"cess\":{\"intr\":0,\"oth\":0,\"tx\":0,\"fee\":0,\"pen\":0,\"tot\":0},\"tot_rng_bal\":100,\"igst\":{\"intr\":0,\"oth\":0,\"tx\":0,\"fee\":0,\"pen\":0,\"tot\":0},\"tr_typ\":\"Cr\",\"ret_period\":\"-\",\"rpt_dt\":\"28/07/2026\",\"igstbal\":{\"intr\":0,\"oth\":0,\"tx\":0,\"fee\":0,\"pen\":0,\"tot\":0},\"dpt_time\":\"15:57:29\",\"tot_tr_amt\":100,\"cgstbal\":{\"intr\":0,\"oth\":0,\"tx\":50,\"fee\":0,\"pen\":0,\"tot\":50},\"desc\":\"Amount deposited\"}],\"op_bal\":{\"igstbal\":{\"intr\":0,\"oth\":0,\"tx\":0,\"fee\":0,\"pen\":0,\"tot\":0},\"sgstbal\":{\"intr\":0,\"oth\":0,\"tx\":0,\"fee\":0,\"pen\":0,\"tot\":0},\"cessbal\":{\"intr\":0,\"oth\":0,\"tx\":0,\"fee\":0,\"pen\":0,\"tot\":0},\"tot_rng_bal\":0,\"cgstbal\":{\"intr\":0,\"oth\":0,\"tx\":0,\"fee\":0,\"pen\":0,\"tot\":0},\"desc\":\"Opening Balance\"}},\"status_cd\":\"1\",\"status_desc\":\"GSTR request succeeds\"}",
+            "error": ""
+        },
+        "itc": {
+            "success": true,
+            "http_status": 200,
+            "status_cd": "1",
+            "provider_error_code": "",
+            "provider_error_message": "",
+            "data": {
+                "data": {
+                    "provCrdBalList": {
+                        "provCrdBal": []
+                    },
+                    "itcLdgDtls": {
+                        "fr_dt": "01/09/2026",
+                        "to_dt": "30/09/2026",
+                        "cl_bal": {
+                            "sgstTaxBal": 43059,
+                            "igstTaxBal": 0,
+                            "cgstTaxBal": 43215,
+                            "cessTaxBal": 0,
+                            "tot_rng_bal": 86274,
+                            "desc": "Closing Balance"
+                        },
+                        "gstin": "24FNHPM5444R1Z9",
+                        "tr": [
+                            {
+                                "cessTaxAmt": 0,
+                                "igstTaxBal": 0,
+                                "cgstTaxBal": 57864,
+                                "ref_no": "AB2408261475109",
+                                "cgstTaxAmt": 51457,
+                                "tot_rng_bal": 115572,
+                                "tr_typ": "Cr",
+                                "dt": "14/09/2026",
+                                "ret_period": "082026",
+                                "sgstTaxBal": 57708,
+                                "sgstTaxAmt": 51457,
+                                "igstTaxAmt": 0,
+                                "cessTaxBal": 0,
+                                "tot_tr_amt": 102914,
+                                "desc": "ITC accrued through - Inputs"
+                            },
+                            {
+                                "cessTaxAmt": 0,
+                                "igstTaxBal": 0,
+                                "cgstTaxBal": 43215,
+                                "ref_no": "DI2409260027126",
+                                "cgstTaxAmt": 14649,
+                                "tot_rng_bal": 86274,
+                                "tr_typ": "Dr",
+                                "dt": "14/09/2026",
+                                "ret_period": "082026",
+                                "sgstTaxBal": 43059,
+                                "sgstTaxAmt": 14649,
+                                "igstTaxAmt": 0,
+                                "cessTaxBal": 0,
+                                "tot_tr_amt": 29298,
+                                "desc": "Other than reverse charge"
+                            }
+                        ],
+                        "op_bal": {
+                            "sgstTaxBal": 6251,
+                            "igstTaxBal": 0,
+                            "cgstTaxBal": 6407,
+                            "cessTaxBal": 0,
+                            "tot_rng_bal": 12658,
+                            "desc": "Opening Balance"
+                        }
+                    }
+                },
+                "status_cd": "1",
+                "status_desc": "GSTR request succeeds"
+            },
+            "raw": "{\"data\":{\"provCrdBalList\":{\"provCrdBal\":[]},\"itcLdgDtls\":{\"fr_dt\":\"01/09/2026\",\"to_dt\":\"30/09/2026\",\"cl_bal\":{\"sgstTaxBal\":43059,\"igstTaxBal\":0,\"cgstTaxBal\":43215,\"cessTaxBal\":0,\"tot_rng_bal\":86274,\"desc\":\"Closing Balance\"},\"gstin\":\"24FNHPM5444R1Z9\",\"tr\":[{\"cessTaxAmt\":0,\"igstTaxBal\":0,\"cgstTaxBal\":57864,\"ref_no\":\"AB2408261475109\",\"cgstTaxAmt\":51457,\"tot_rng_bal\":115572,\"tr_typ\":\"Cr\",\"dt\":\"14/09/2026\",\"ret_period\":\"082026\",\"sgstTaxBal\":57708,\"sgstTaxAmt\":51457,\"igstTaxAmt\":0,\"cessTaxBal\":0,\"tot_tr_amt\":102914,\"desc\":\"ITC accrued through - Inputs\"},{\"cessTaxAmt\":0,\"igstTaxBal\":0,\"cgstTaxBal\":43215,\"ref_no\":\"DI2409260027126\",\"cgstTaxAmt\":14649,\"tot_rng_bal\":86274,\"tr_typ\":\"Dr\",\"dt\":\"14/09/2026\",\"ret_period\":\"082026\",\"sgstTaxBal\":43059,\"sgstTaxAmt\":14649,\"igstTaxAmt\":0,\"cessTaxBal\":0,\"tot_tr_amt\":29298,\"desc\":\"Other than reverse charge\"}],\"op_bal\":{\"sgstTaxBal\":6251,\"igstTaxBal\":0,\"cgstTaxBal\":6407,\"cessTaxBal\":0,\"tot_rng_bal\":12658,\"desc\":\"Opening Balance\"}}},\"status_cd\":\"1\",\"status_desc\":\"GSTR request succeeds\"}",
+            "error": ""
+        },
+        "liability": null
+    },
+    "api_status": {
+        "cash": true,
+        "itc": true,
+        "liability": false
+    }
+}

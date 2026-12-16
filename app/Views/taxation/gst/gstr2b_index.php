@@ -23,14 +23,14 @@ $emptyState = gst_ui_empty_message('gstr2b');
   <section class="gst-hero">
     <div class="d-flex justify-content-between gap-3 flex-wrap align-items-start">
       <div>
-        <h2 class="gst-hero-title"><i class="bi bi-file-earmark-bar-graph"></i> GSTR-2B Command Center</h2>
+        <h2 class="gst-hero-title"><i class="bi bi-file-earmark-bar-graph"></i> GSTR-2B Command Center&nbsp;&nbsp;<span class="gst-chip">GSTIN: <?= $gstin ?></span></h2>
         <!-- <p class="gst-hero-copy">Enterprise-grade inward tax intelligence for invoices, notes, imports, ISD, amendments, and operator-reported entries without exposing raw API structures.</p> -->
-        <div class="gst-chip-row">
+        <!-- <div class="gst-chip-row">
           <span class="gst-chip"><?= $name ?></span>
           <span class="gst-chip">GSTIN: <?= $gstin ?></span>
           <span class="gst-chip">Period: <?= esc((string) ($summary['period'] ?? '-')) ?></span>
           <span class="gst-chip">Generated: <?= esc((string) ($summary['generated_on'] ?? '-')) ?></span>
-        </div>
+        </div> -->
       </div>
       <!-- <div class="gst-soft-panel" style="min-width:300px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#fff;">
         <div class="gst-panel-title" style="color:#fff;">ITC posture</div>

@@ -15,8 +15,17 @@ class GSTUploadService
         $this->api = $api ?? new GSTApiService($this->config);
     }
 
-    public function uploadReturn(array $ctx, array $payload, int $filingId = 0): array
+    public function uploadReturn(array $ctx, array $payload, int $filingId = 0, string $returnType = 'GSTR1'): array
     {
-        return $this->api->executeRequest('PUT', $this->config->saveGstr1Endpoint, $ctx, $payload, 'UPLOAD_INVOICES', $filingId);
+        $returnType = strtoupper(trim($returnType));
+        $endpoint = $this->config->endpointForReturnType($this->config->saveGstr1Endpoint, $returnType);
+        if ($endpoint === '') {
+            $result = $this->api->formatResponse(500, false, 'Configured managed save endpoint has no matching return path.', [], ['ENDPOINT_NOT_CONFIGURED']);
+            $result['error_code'] = 'ENDPOINT_NOT_CONFIGURED';
+            return $result;
+        }
+
+        $ctx['return_type'] = $returnType;
+        return $this->api->executeRequest('PUT', $endpoint, $ctx, $payload, 'UPLOAD_INVOICES', $filingId);
     }
 }

@@ -35,6 +35,15 @@ class GSTReturnService
 
         $gstin = strtoupper(trim((string) ($filing['gstin'] ?? '')));
         $fp    = trim((string) ($filing['filing_period'] ?? ''));
+        $returnType = strtoupper(trim((string) ($filing['return_type'] ?? 'GSTR1')));
+        if (! in_array($returnType, ['GSTR1', 'GSTR1A'], true)) {
+            return [
+                'success' => false,
+                'message' => 'Unsupported GST return type.',
+                'errors' => ['INVALID_RETURN_TYPE'],
+                'data' => [],
+            ];
+        }
 
         if ($gstin === '' || $fp === '') {
             return [
@@ -250,11 +259,11 @@ class GSTReturnService
         $warnings = $validation['warnings'] ?? [];
 
         // Save JSON file to filesystem
-        $dir = WRITEPATH . 'uploads/gstr1/';
+        $dir = WRITEPATH . 'uploads/' . strtolower($returnType) . '/';
         if (!is_dir($dir)) {
             mkdir($dir, 0777, true);
         }
-        $filename = 'GSTR1_' . $gstin . '_' . $fp . '.json';
+        $filename = $returnType . '_' . $gstin . '_' . $fp . '.json';
         $jsonPath = $dir . $filename;
         $body = json_encode($json, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         file_put_contents($jsonPath, $body);
@@ -270,6 +279,7 @@ class GSTReturnService
             'data'    => [
                 'filename'  => $filename,
                 'json_path' => $jsonPath,
+                'return_type' => $returnType,
                 'warnings'  => $warnings,
                 'json'      => $json,
                 'body'      => $body,

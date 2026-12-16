@@ -1,0 +1,75 @@
+{
+    "party_id": 20,
+    "period_code": "082026",
+    "updated_at": "2026-09-07 10:36:58",
+    "data": {
+        "cash": {
+            "error": {
+                "errorCode": "LG9097",
+                "errorMessage": "No data available for selected period and prior to the selected period"
+            },
+            "status_cd": "0"
+        },
+        "itc": {
+            "data": {
+                "provCrdBalList": {
+                    "provCrdBal": []
+                },
+                "itcLdgDtls": {
+                    "fr_dt": "01/08/2026",
+                    "to_dt": "31/08/2026",
+                    "cl_bal": {
+                        "sgstTaxBal": 181,
+                        "igstTaxBal": 0,
+                        "cgstTaxBal": 181,
+                        "cessTaxBal": 0,
+                        "tot_rng_bal": 362,
+                        "desc": "Closing Balance"
+                    },
+                    "gstin": "24FNZPS5329P1ZP",
+                    "tr": [
+                        {
+                            "cessTaxAmt": 0,
+                            "igstTaxBal": 0,
+                            "cgstTaxBal": 181,
+                            "ref_no": "AB240726749862O",
+                            "cgstTaxAmt": 0,
+                            "tot_rng_bal": 362,
+                            "tr_typ": "Cr",
+                            "dt": "19/08/2026",
+                            "ret_period": "072026",
+                            "sgstTaxBal": 181,
+                            "sgstTaxAmt": 0,
+                            "igstTaxAmt": 0,
+                            "cessTaxBal": 0,
+                            "tot_tr_amt": 0,
+                            "desc": "ITC accrued through - Inputs"
+                        }
+                    ],
+                    "op_bal": {
+                        "sgstTaxBal": 181,
+                        "igstTaxBal": 0,
+                        "cgstTaxBal": 181,
+                        "cessTaxBal": 0,
+                        "tot_rng_bal": 362,
+                        "desc": "Opening Balance"
+                    }
+                }
+            },
+            "status_cd": "1",
+            "status_desc": "GSTR request succeeds"
+        },
+        "liability": {
+            "error": {
+                "errorCode": "LG9087",
+                "errorMessage": "No Liabilities found for the given Return Period"
+            },
+            "status_cd": "0"
+        }
+    },
+    "api_status": {
+        "cash": true,
+        "itc": true,
+        "liability": true
+    }
+}

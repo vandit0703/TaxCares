@@ -45,6 +45,14 @@ class GSTApiService
             : $this->config->baseUrl() . '/' . ltrim($endpoint, '/');
 
         $headers = $this->buildHeaders($ctx);
+
+        log_message('error', 'PROCEED DEBUG: ' . json_encode([
+            'step' => $step,
+            'endpoint' => $this->maskUrl($url),
+            'whitebooks_new_api' => $ctx['whitebooks_new_api'] ?? false,
+            'header_keys' => array_keys($headers),
+        ]));
+
         $options = [
             'headers'     => $headers,
             'http_errors' => false,
@@ -69,6 +77,18 @@ class GSTApiService
             $statusCode = $response->getStatusCode();
             $rawResponse = $response->getBody();
 
+            if ($step === 'FETCH_SUMMARY') {
+                log_message('error', '[GST EVC DEBUG] SUMMARY HTTP RESULT RAW: ' . json_encode([
+                    'step' => $step,
+                    'http_status' => $statusCode,
+                    'response_type' => get_debug_type($rawResponse),
+                    'response_length' => strlen((string) $rawResponse),
+                    'response_preview' => $this->sanitizeDiagnosticPreview($rawResponse),
+                    'elapsed_ms' => (int) round((microtime(true) - $startTime) * 1000),
+                    'timeout_seconds' => $this->config->timeout,
+                ], JSON_UNESCAPED_SLASHES));
+            }
+
             $data = json_decode($rawResponse, true);
             if (!is_array($data)) {
                 $data = [];
@@ -90,6 +110,17 @@ class GSTApiService
                 $formatted['error_code'] = $errorCode;
             }
         } catch (Throwable $e) {
+            if ($step === 'FETCH_SUMMARY') {
+                log_message('error', '[GST EVC DEBUG] SUMMARY HTTP EXCEPTION: ' . json_encode([
+                    'step' => $step,
+                    'exception_class' => get_class($e),
+                    'message' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                    'elapsed_ms' => (int) round((microtime(true) - $startTime) * 1000),
+                    'timeout_seconds' => $this->config->timeout,
+                ], JSON_UNESCAPED_SLASHES));
+            }
             $statusCode = 502; // Bad Gateway / connection issue
             $errorCode = 'CONNECTION_FAILURE';
             $errorMessage = 'Transport failure: ' . $e->getMessage();
@@ -106,11 +137,11 @@ class GSTApiService
             'filing_id'        => $filingId,
             'step'             => $step,
             'status'           => $formatted['success'] ? 'SUCCESS' : 'FAILED',
-            'request_url'      => $url,
-            'request_headers'  => json_encode($headers, JSON_UNESCAPED_SLASHES),
-            'request_payload'  => $jsonBody !== null ? json_encode($jsonBody, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : '',
+            'request_url'      => $this->maskUrl($url),
+            'request_headers'  => json_encode($this->maskSensitiveHeaders($headers), JSON_UNESCAPED_SLASHES),
+            'request_payload'  => $jsonBody !== null ? $this->maskSecrets(json_encode($jsonBody, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) : '',
             'response_headers' => isset($response) ? json_encode($response->headers(), JSON_UNESCAPED_SLASHES) : '',
-            'response_body'    => $rawResponse,
+            'response_body'    => $this->maskSecrets((string) $rawResponse),
             'response_time'    => $responseTime,
             'error_code'       => $errorCode,
             'error_message'    => $errorMessage,
@@ -139,7 +170,7 @@ class GSTApiService
             "Response Headers: %s\n" .
             "Response Body: %s",
             $formatted['success'] ? 'SUCCESS' : 'FAILURE',
-            $method, $url, $statusCode, $responseTime,
+            $method, $this->maskUrl($url), $statusCode, $responseTime,
             $errorCode,
             $errorMessage,
             $refId,
@@ -157,6 +188,123 @@ class GSTApiService
         }
 
         return $formatted;
+    }
+
+    /**
+     * Secrets must never reach the log file or the gst_filing_logs table.
+     */
+    private function maskSensitiveHeaders(array $headers): array
+    {
+        foreach ([
+            'clientid',
+            'client-secret',
+            'client_id',
+            'client_secret',
+            'auth-token',
+            'auth_token',
+            'sek',
+            'app_key',
+            'APIId',
+            'APISecret',
+            'Cookie',
+        ] as $key) {
+            if (isset($headers[$key]) && (string) $headers[$key] !== '') {
+                $headers[$key] = '***MASKED***';
+            }
+        }
+
+        return $headers;
+    }
+
+    /**
+     * Mask secret-bearing JSON values in request payloads and response bodies.
+     * The provider echoes request headers back inside the response body.
+     */
+    private function maskSecrets(string $json): string
+    {
+        if ($json === '') {
+            return $json;
+        }
+
+        foreach ([
+            'client_secret',
+            'client-secret',
+            'clientid',
+            'client_id',
+            'auth_token',
+            'authToken',
+            'auth-token',
+            'sek',
+            'app_key',
+            'appKey',
+            'otp',
+            'evcOtp',
+        ] as $key) {
+            $json = (string) preg_replace(
+                '/("' . preg_quote($key, '/') . '"\s*:\s*")[^"]*(")/i',
+                '$1***MASKED***$2',
+                $json
+            );
+        }
+
+        return $json;
+    }
+
+    /**
+     * Strip OTP / signature values out of a logged URL.
+     */
+    private function maskUrl(string $url): string
+    {
+        return (string) preg_replace_callback(
+            '/([?&](otp|evcOtp|signId|app_key|email|gstin|retperiod|ret_period)=)([^&]*)/i',
+            static fn (array $match): string => $match[1] . '***MASKED***',
+            $url
+        );
+    }
+
+    private function sanitizeDiagnosticPreview(string $raw): string
+    {
+        $data = json_decode($raw, true);
+
+        if (is_array($data)) {
+            $data = $this->sanitizeDiagnosticValue($data);
+            $preview = json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        } else {
+            $preview = preg_replace('/[^\x20-\x7E\r\n\t]/', '', $raw) ?: '';
+        }
+
+        if ($preview === false || $preview === '') {
+            return '[EMPTY]';
+        }
+
+        return strlen($preview) > 1200
+            ? substr($preview, 0, 1200) . '...[TRUNCATED]'
+            : $preview;
+    }
+
+    private function sanitizeDiagnosticValue(mixed $value): mixed
+    {
+        if (!is_array($value)) {
+            return $value;
+        }
+
+        $sanitized = [];
+        foreach ($value as $key => $item) {
+            $lowerKey = strtolower((string) $key);
+
+            if (is_array($item)) {
+                $sanitized[$key] = $this->sanitizeDiagnosticValue($item);
+            } elseif (in_array($lowerKey, [
+                'email', 'gstin', 'gst_username', 'username', 'pan', 'ip_address',
+                'client_id', 'client_secret', 'txn', 'auth_token', 'sek', 'otp', 'evcotp',
+            ], true)) {
+                $sanitized[$key] = '[REDACTED]';
+            } else {
+                $sanitized[$key] = $item;
+            }
+        }
+
+        return $sanitized;
     }
 
     private function extractErrorMessage(array $data, string $default): string
@@ -215,36 +363,43 @@ class GSTApiService
 
     private function buildHeaders(array $ctx): array
     {
-        // Resolve client IP for ip-usr header (mandated by GSTN)
-        $ip = '';
-        if (!empty($ctx['ip_usr'])) {
-            $ip = $ctx['ip_usr'];
-        } elseif (!empty($ctx['ip-usr'])) {
-            $ip = $ctx['ip-usr'];
-        } else {
-            if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
-                $ip = $_SERVER['HTTP_CF_CONNECTING_IP'];
-            } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-                $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-                $ip = trim($parts[0]);
-            } elseif (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-                $ip = $_SERVER['HTTP_CLIENT_IP'];
-            } else {
-                $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-            }
-            if (!filter_var($ip, FILTER_VALIDATE_IP)) {
-                $ip = '';
-            }
-            if (empty($ip) || $ip === '127.0.0.1' || $ip === '::1' || strpos($ip, '192.168.') === 0 || strpos($ip, '10.') === 0 || preg_match('/^172\.(1[6-9]|2[0-9]|3[0-1])\./', $ip)) {
-                $ip = '103.241.12.1'; // Public IP fallback for local dev/testing
-            }
+        $ip = trim((string) ($ctx['ip_usr'] ?? $ctx['ip-usr'] ?? $ctx['ip_address'] ?? ''));
+
+        if ($ip === '' || ! GstIpResolver::isUsable($ip)) {
+            $ip = GstIpResolver::resolve();
         }
+
+        /*
+        * ==========================================
+        * WHITEBOOKS NEW API HEADERS
+        * ==========================================
+        *
+        * Used when the caller explicitly requests
+        * the new WhiteBooks header format.
+        */
+        if (!empty($ctx['whitebooks_new_api'])) {
+
+            $headers = [
+                'Content-Type'  => 'application/json',
+                'gst_username'  => (string) ($ctx['username'] ?? $ctx['gst_username'] ?? ''),
+                'state_cd'      => (string) ($ctx['state_cd'] ?? ''),
+                'ip_address'    => $ip,
+                'txn'           => (string) ($ctx['txn'] ?? ''),
+                'client_id'     => (string) ($ctx['client_id'] ?? $this->config->clientId),
+                'client_secret' => (string) ($ctx['client_secret'] ?? $this->config->clientSecret),
+            ];
+
+            return $headers;
+        }
+
+        /*
+        * ==========================================
+        * EXISTING / MANAGED API HEADERS
+        * ==========================================
+        */
 
         $headers = [
             'Content-Type'  => 'application/json',
-            'APIId'         => (string) ($ctx['api_id'] ?? $this->config->apiId),
-            'APISecret'     => (string) ($ctx['api_secret'] ?? $this->config->apiSecret),
-            'CustomerId'    => (string) ($ctx['customer_id'] ?? $this->config->customerId),
             'clientid'      => (string) ($ctx['client_id'] ?? $this->config->clientId),
             'client-secret' => (string) ($ctx['client_secret'] ?? $this->config->clientSecret),
             'username'      => (string) ($ctx['username'] ?? ''),
@@ -266,7 +421,6 @@ class GSTApiService
             $headers['Cookie'] = implode('; ', (array) $ctx['cookie_headers']);
         }
 
-        // Merge extra_headers if present
         if (!empty($ctx['extra_headers']) && is_array($ctx['extra_headers'])) {
             foreach ($ctx['extra_headers'] as $k => $v) {
                 $headers[trim((string) $k)] = trim((string) $v);

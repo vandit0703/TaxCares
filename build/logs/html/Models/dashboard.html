@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <title>Dashboard for F:\1taxcares\dev\app\Models</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="../_css/bootstrap.min.css?v=11.0.12" rel="stylesheet" type="text/css">
+  <link href="../_css/nv.d3.min.css?v=11.0.12" rel="stylesheet" type="text/css">
+  <link href="../_css/style.css?v=11.0.12" rel="stylesheet" type="text/css">
+  <link href="../_css/custom.css" rel="stylesheet" type="text/css">
+ </head>
+ <body>
+  <header>
+   <div class="container-fluid">
+    <div class="row">
+     <div class="col-md-12">
+      <nav aria-label="breadcrumb">
+       <ol class="breadcrumb">
+         <li class="breadcrumb-item"><a href="../index.html">F:\1taxcares\dev\app</a></li>
+         <li class="breadcrumb-item"><a href="index.html">Models</a></li>
+         <li class="breadcrumb-item active">(Dashboard)</li>
+
+       </ol>
+      </nav>
+     </div>
+    </div>
+   </div>
+  </header>
+  <div class="container-fluid">
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Classes</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="classCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="classComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="AdminActivityLogModel.php.html#7">App\Models\AdminActivityLogModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminLoginAttemptModel.php.html#7">App\Models\AdminLoginAttemptModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminPasswordResetModel.php.html#7">App\Models\AdminPasswordResetModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminSessionModel.php.html#7">App\Models\AdminSessionModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminSettingModel.php.html#7">App\Models\AdminSettingModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminUserModel.php.html#7">App\Models\AdminUserModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CouponModel.php.html#7">App\Models\CouponModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstFilingModel.php.html#7">App\Models\GstFilingModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstFilingTableModel.php.html#7">App\Models\GstFilingTableModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#8">App\Models\GstPartyAuthModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyModel.php.html#7">App\Models\GstPartyModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstRegistrationInquiryModel.php.html#7">App\Models\GstRegistrationInquiryModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="HsnSacCodeModel.php.html#7">App\Models\HsnSacCodeModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#7">App\Models\ItrFilingModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrPartyModel.php.html#7">App\Models\ItrPartyModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="NewsletterSubscriberModel.php.html#7">App\Models\NewsletterSubscriberModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="NotificationModel.php.html#7">App\Models\NotificationModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtpVerificationModel.php.html#7">App\Models\OtpVerificationModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentModel.php.html#7">App\Models\PaymentModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="UserDocumentModel.php.html#7">App\Models\UserDocumentModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="UserModel.php.html#7">App\Models\UserModel</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="WebsiteInquiryModel.php.html#7">App\Models\WebsiteInquiryModel</a></td><td class="text-right">0%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="ItrFilingModel.php.html#7">App\Models\ItrFilingModel</a></td><td class="text-right">1122</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#8">App\Models\GstPartyAuthModel</a></td><td class="text-right">870</td></tr>
+       <tr><td><a href="GstFilingModel.php.html#7">App\Models\GstFilingModel</a></td><td class="text-right">420</td></tr>
+       <tr><td><a href="PaymentModel.php.html#7">App\Models\PaymentModel</a></td><td class="text-right">182</td></tr>
+       <tr><td><a href="ItrPartyModel.php.html#7">App\Models\ItrPartyModel</a></td><td class="text-right">132</td></tr>
+       <tr><td><a href="GstFilingTableModel.php.html#7">App\Models\GstFilingTableModel</a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="CouponModel.php.html#7">App\Models\CouponModel</a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="OtpVerificationModel.php.html#7">App\Models\OtpVerificationModel</a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="WebsiteInquiryModel.php.html#7">App\Models\WebsiteInquiryModel</a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="UserDocumentModel.php.html#7">App\Models\UserDocumentModel</a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="NewsletterSubscriberModel.php.html#7">App\Models\NewsletterSubscriberModel</a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="UserModel.php.html#7">App\Models\UserModel</a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="AdminLoginAttemptModel.php.html#7">App\Models\AdminLoginAttemptModel</a></td><td class="text-right">12</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Methods</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="methodCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="methodComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="AdminActivityLogModel.php.html#27"><abbr title="App\Models\AdminActivityLogModel::recent">recent</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminLoginAttemptModel.php.html#16"><abbr title="App\Models\AdminLoginAttemptModel::recordAttempt">recordAttempt</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminLoginAttemptModel.php.html#29"><abbr title="App\Models\AdminLoginAttemptModel::countRecentFailures">countRecentFailures</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminPasswordResetModel.php.html#16"><abbr title="App\Models\AdminPasswordResetModel::createReset">createReset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminPasswordResetModel.php.html#28"><abbr title="App\Models\AdminPasswordResetModel::findValidToken">findValidToken</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminSessionModel.php.html#26"><abbr title="App\Models\AdminSessionModel::createSession">createSession</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminSessionModel.php.html#40"><abbr title="App\Models\AdminSessionModel::findActiveByToken">findActiveByToken</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminSessionModel.php.html#48"><abbr title="App\Models\AdminSessionModel::touchSession">touchSession</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminSessionModel.php.html#53"><abbr title="App\Models\AdminSessionModel::revokeByToken">revokeByToken</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminSettingModel.php.html#18"><abbr title="App\Models\AdminSettingModel::getValue">getValue</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminUserModel.php.html#25"><abbr title="App\Models\AdminUserModel::findByEmail">findByEmail</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="CouponModel.php.html#25"><abbr title="App\Models\CouponModel::searchAndPaginate">searchAndPaginate</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstFilingModel.php.html#43"><abbr title="App\Models\GstFilingModel::getOrCreateDraft">getOrCreateDraft</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstFilingModel.php.html#96"><abbr title="App\Models\GstFilingModel::getFilingForUser">getFilingForUser</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstFilingModel.php.html#106"><abbr title="App\Models\GstFilingModel::updateMeta">updateMeta</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstFilingModel.php.html#154"><abbr title="App\Models\GstFilingModel::updateProviderState">updateProviderState</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstFilingTableModel.php.html#26"><abbr title="App\Models\GstFilingTableModel::loadTableData">loadTableData</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstFilingTableModel.php.html#43"><abbr title="App\Models\GstFilingTableModel::saveTableData">saveTableData</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstFilingTableModel.php.html#75"><abbr title="App\Models\GstFilingTableModel::deleteTableData">deleteTableData</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstFilingTableModel.php.html#85"><abbr title="App\Models\GstFilingTableModel::deleteAllForFiling">deleteAllForFiling</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstFilingTableModel.php.html#93"><abbr title="App\Models\GstFilingTableModel::getTableCounts">getTableCounts</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#35"><abbr title="App\Models\GstPartyAuthModel::getLatestAuth">getLatestAuth</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#67"><abbr title="App\Models\GstPartyAuthModel::saveAuth">saveAuth</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#120"><abbr title="App\Models\GstPartyAuthModel::hasValidAuth">hasValidAuth</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#147"><abbr title="App\Models\GstPartyAuthModel::clearAuth">clearAuth</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#156"><abbr title="App\Models\GstPartyAuthModel::buildAuthStatus">buildAuthStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#223"><abbr title="App\Models\GstPartyAuthModel::encryptField">encryptField</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#243"><abbr title="App\Models\GstPartyAuthModel::decryptField">decryptField</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#259"><abbr title="App\Models\GstPartyAuthModel::buildAuthMessage">buildAuthMessage</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyModel.php.html#30"><abbr title="App\Models\GstPartyModel::getPartiesForUser">getPartiesForUser</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyModel.php.html#41"><abbr title="App\Models\GstPartyModel::getPartyForUser">getPartyForUser</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyModel.php.html#52"><abbr title="App\Models\GstPartyModel::findByGstin">findByGstin</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyModel.php.html#63"><abbr title="App\Models\GstPartyModel::findByGstinAny">findByGstinAny</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPartyModel.php.html#73"><abbr title="App\Models\GstPartyModel::deactivate">deactivate</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstRegistrationInquiryModel.php.html#32"><abbr title="App\Models\GstRegistrationInquiryModel::createInquiry">createInquiry</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstRegistrationInquiryModel.php.html#38"><abbr title="App\Models\GstRegistrationInquiryModel::markStatus">markStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="HsnSacCodeModel.php.html#30"><abbr title="App\Models\HsnSacCodeModel::searchByCode">searchByCode</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#29"><abbr title="App\Models\ItrFilingModel::getOrCreateDraft">getOrCreateDraft</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#62"><abbr title="App\Models\ItrFilingModel::getFilingForUser">getFilingForUser</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#72"><abbr title="App\Models\ItrFilingModel::getLatestFinalizedFilingForUser">getLatestFinalizedFilingForUser</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#83"><abbr title="App\Models\ItrFilingModel::updateCurrentStep">updateCurrentStep</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#91"><abbr title="App\Models\ItrFilingModel::updateFinancialYear">updateFinancialYear</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#102"><abbr title="App\Models\ItrFilingModel::saveStepData">saveStepData</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#136"><abbr title="App\Models\ItrFilingModel::getStepData">getStepData</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#157"><abbr title="App\Models\ItrFilingModel::getAllStepData">getAllStepData</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#177"><abbr title="App\Models\ItrFilingModel::getCompletedSteps">getCompletedSteps</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#192"><abbr title="App\Models\ItrFilingModel::submitFiling">submitFiling</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#200"><abbr title="App\Models\ItrFilingModel::getUserFilings">getUserFilings</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#210"><abbr title="App\Models\ItrFilingModel::getPartyFilings">getPartyFilings</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#221"><abbr title="App\Models\ItrFilingModel::getFilingStats">getFilingStats</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#241"><abbr title="App\Models\ItrFilingModel::getRecentActivity">getRecentActivity</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrPartyModel.php.html#26"><abbr title="App\Models\ItrPartyModel::getPartiesForUser">getPartiesForUser</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrPartyModel.php.html#34"><abbr title="App\Models\ItrPartyModel::getPartyForUser">getPartyForUser</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrPartyModel.php.html#42"><abbr title="App\Models\ItrPartyModel::findByPan">findByPan</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ItrPartyModel.php.html#55"><abbr title="App\Models\ItrPartyModel::getOrCreateDefaultForUser">getOrCreateDefaultForUser</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="NewsletterSubscriberModel.php.html#29"><abbr title="App\Models\NewsletterSubscriberModel::findByEmail">findByEmail</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="NewsletterSubscriberModel.php.html#34"><abbr title="App\Models\NewsletterSubscriberModel::subscribeOrReactivate">subscribeOrReactivate</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="NewsletterSubscriberModel.php.html#62"><abbr title="App\Models\NewsletterSubscriberModel::unsubscribeByEmail">unsubscribeByEmail</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="NotificationModel.php.html#29"><abbr title="App\Models\NotificationModel::getUnreadForUser">getUnreadForUser</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="NotificationModel.php.html#40"><abbr title="App\Models\NotificationModel::getAllForUser">getAllForUser</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="NotificationModel.php.html#50"><abbr title="App\Models\NotificationModel::countUnread">countUnread</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="NotificationModel.php.html#60"><abbr title="App\Models\NotificationModel::markAsRead">markAsRead</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="NotificationModel.php.html#74"><abbr title="App\Models\NotificationModel::markAllRead">markAllRead</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="NotificationModel.php.html#88"><abbr title="App\Models\NotificationModel::createNotification">createNotification</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtpVerificationModel.php.html#37"><abbr title="App\Models\OtpVerificationModel::generateOtp">generateOtp</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtpVerificationModel.php.html#73"><abbr title="App\Models\OtpVerificationModel::verifyOtp">verifyOtp</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtpVerificationModel.php.html#107"><abbr title="App\Models\OtpVerificationModel::getRecentRequestCount">getRecentRequestCount</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="OtpVerificationModel.php.html#119"><abbr title="App\Models\OtpVerificationModel::cleanExpired">cleanExpired</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentModel.php.html#34"><abbr title="App\Models\PaymentModel::createPaymentRecord">createPaymentRecord</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentModel.php.html#41"><abbr title="App\Models\PaymentModel::markCaptured">markCaptured</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentModel.php.html#51"><abbr title="App\Models\PaymentModel::markFailed">markFailed</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentModel.php.html#60"><abbr title="App\Models\PaymentModel::markCancelled">markCancelled</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentModel.php.html#69"><abbr title="App\Models\PaymentModel::getByOrderId">getByOrderId</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentModel.php.html#74"><abbr title="App\Models\PaymentModel::getByFilingId">getByFilingId</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentModel.php.html#82"><abbr title="App\Models\PaymentModel::hasSuccessfulPayment">hasSuccessfulPayment</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentModel.php.html#93"><abbr title="App\Models\PaymentModel::getLatestPending">getLatestPending</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentModel.php.html#109"><abbr title="App\Models\PaymentModel::logEvent">logEvent</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentModel.php.html#129"><abbr title="App\Models\PaymentModel::storeWebhook">storeWebhook</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="PaymentModel.php.html#149"><abbr title="App\Models\PaymentModel::markWebhookProcessed">markWebhookProcessed</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="UserDocumentModel.php.html#29"><abbr title="App\Models\UserDocumentModel::getDocumentsForUser">getDocumentsForUser</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="UserDocumentModel.php.html#39"><abbr title="App\Models\UserDocumentModel::getUserDocumentsCount">getUserDocumentsCount</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="UserDocumentModel.php.html#47"><abbr title="App\Models\UserDocumentModel::deleteDocument">deleteDocument</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="UserModel.php.html#24"><abbr title="App\Models\UserModel::findByEmail">findByEmail</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="UserModel.php.html#32"><abbr title="App\Models\UserModel::findOrCreate">findOrCreate</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="WebsiteInquiryModel.php.html#45"><abbr title="App\Models\WebsiteInquiryModel::createInquiry">createInquiry</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="WebsiteInquiryModel.php.html#52"><abbr title="App\Models\WebsiteInquiryModel::getRecent">getRecent</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="WebsiteInquiryModel.php.html#57"><abbr title="App\Models\WebsiteInquiryModel::getByStatus">getByStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="WebsiteInquiryModel.php.html#64"><abbr title="App\Models\WebsiteInquiryModel::markStatus">markStatus</abbr></a></td><td class="text-right">0%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="GstFilingModel.php.html#43"><abbr title="App\Models\GstFilingModel::getOrCreateDraft">getOrCreateDraft</abbr></a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="GstFilingModel.php.html#106"><abbr title="App\Models\GstFilingModel::updateMeta">updateMeta</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#156"><abbr title="App\Models\GstPartyAuthModel::buildAuthStatus">buildAuthStatus</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#241"><abbr title="App\Models\ItrFilingModel::getRecentActivity">getRecentActivity</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="ItrPartyModel.php.html#55"><abbr title="App\Models\ItrPartyModel::getOrCreateDefaultForUser">getOrCreateDefaultForUser</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="CouponModel.php.html#25"><abbr title="App\Models\CouponModel::searchAndPaginate">searchAndPaginate</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#29"><abbr title="App\Models\ItrFilingModel::getOrCreateDraft">getOrCreateDraft</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#120"><abbr title="App\Models\GstPartyAuthModel::hasValidAuth">hasValidAuth</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#243"><abbr title="App\Models\GstPartyAuthModel::decryptField">decryptField</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#259"><abbr title="App\Models\GstPartyAuthModel::buildAuthMessage">buildAuthMessage</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="GstFilingTableModel.php.html#26"><abbr title="App\Models\GstFilingTableModel::loadTableData">loadTableData</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#67"><abbr title="App\Models\GstPartyAuthModel::saveAuth">saveAuth</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#136"><abbr title="App\Models\ItrFilingModel::getStepData">getStepData</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#157"><abbr title="App\Models\ItrFilingModel::getAllStepData">getAllStepData</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#221"><abbr title="App\Models\ItrFilingModel::getFilingStats">getFilingStats</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="OtpVerificationModel.php.html#73"><abbr title="App\Models\OtpVerificationModel::verifyOtp">verifyOtp</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="PaymentModel.php.html#129"><abbr title="App\Models\PaymentModel::storeWebhook">storeWebhook</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="UserDocumentModel.php.html#47"><abbr title="App\Models\UserDocumentModel::deleteDocument">deleteDocument</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="UserModel.php.html#32"><abbr title="App\Models\UserModel::findOrCreate">findOrCreate</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="WebsiteInquiryModel.php.html#64"><abbr title="App\Models\WebsiteInquiryModel::markStatus">markStatus</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="AdminLoginAttemptModel.php.html#16"><abbr title="App\Models\AdminLoginAttemptModel::recordAttempt">recordAttempt</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="GstFilingModel.php.html#154"><abbr title="App\Models\GstFilingModel::updateProviderState">updateProviderState</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="GstFilingTableModel.php.html#43"><abbr title="App\Models\GstFilingTableModel::saveTableData">saveTableData</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="GstFilingTableModel.php.html#93"><abbr title="App\Models\GstFilingTableModel::getTableCounts">getTableCounts</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#35"><abbr title="App\Models\GstPartyAuthModel::getLatestAuth">getLatestAuth</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="GstPartyAuthModel.php.html#223"><abbr title="App\Models\GstPartyAuthModel::encryptField">encryptField</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="ItrFilingModel.php.html#102"><abbr title="App\Models\ItrFilingModel::saveStepData">saveStepData</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="ItrPartyModel.php.html#42"><abbr title="App\Models\ItrPartyModel::findByPan">findByPan</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="NewsletterSubscriberModel.php.html#34"><abbr title="App\Models\NewsletterSubscriberModel::subscribeOrReactivate">subscribeOrReactivate</abbr></a></td><td class="text-right">6</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <footer>
+    <hr/>
+    <p>
+     <small>Generated by <a href="https://github.com/sebastianbergmann/php-code-coverage" target="_top">php-code-coverage 11.0.12</a> using <a href="https://www.php.net/" target="_top">PHP 8.3.28</a> and <a href="https://phpunit.de/">PHPUnit 11.5.50</a> at Tue Oct 27 11:05:35 UTC 2026.</small>
+    </p>
+   </footer>
+  </div>
+  <script src="../_js/jquery.min.js?v=11.0.12" type="text/javascript"></script>
+  <script src="../_js/d3.min.js?v=11.0.12" type="text/javascript"></script>
+  <script src="../_js/nv.d3.min.js?v=11.0.12" type="text/javascript"></script>
+  <script type="text/javascript">
+$(document).ready(function() {
+  nv.addGraph(function() {
+    var chart = nv.models.multiBarChart();
+    chart.tooltips(false)
+      .showControls(false)
+      .showLegend(false)
+      .reduceXTicks(false)
+      .staggerLabels(true)
+      .yAxis.tickFormat(d3.format('d'));
+
+    d3.select('#classCoverageDistribution svg')
+      .datum(getCoverageDistributionData([22,0,0,0,0,0,0,0,0,0,0,7], "Class Coverage"))
+      .transition().duration(500).call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  nv.addGraph(function() {
+    var chart = nv.models.multiBarChart();
+    chart.tooltips(false)
+      .showControls(false)
+      .showLegend(false)
+      .reduceXTicks(false)
+      .staggerLabels(true)
+      .yAxis.tickFormat(d3.format('d'));
+
+    d3.select('#methodCoverageDistribution svg')
+      .datum(getCoverageDistributionData([88,0,0,0,0,0,0,0,0,0,0,0], "Method Coverage"))
+      .transition().duration(500).call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  function getCoverageDistributionData(data, label) {
+    var labels = [
+      '0%',
+      '0-10%',
+      '10-20%',
+      '20-30%',
+      '30-40%',
+      '40-50%',
+      '50-60%',
+      '60-70%',
+      '70-80%',
+      '80-90%',
+      '90-100%',
+      '100%'
+    ];
+    var values = [];
+    $.each(labels, function(key) {
+      values.push({x: labels[key], y: data[key]});
+    });
+
+    return [
+      {
+        key: label,
+        values: values,
+        color: "#4572A7"
+      }
+    ];
+  }
+  nv.addGraph(function() {
+    var chart = nv.models.scatterChart()
+      .showDistX(true)
+      .showDistY(true)
+      .showLegend(false)
+      .forceX([0, 100]);
+    chart.tooltipContent(function(graph) {
+      return '<p>' + graph.point.class + '</p>';
+    });
+
+    chart.xAxis.axisLabel('Code Coverage (in percent)');
+    chart.yAxis.axisLabel('Cyclomatic Complexity');
+
+    d3.select('#classComplexity svg')
+      .datum(getComplexityData([[0,1,"<a href=\"AdminActivityLogModel.php.html#7\">App\\Models\\AdminActivityLogModel<\/a>"],[0,3,"<a href=\"AdminLoginAttemptModel.php.html#7\">App\\Models\\AdminLoginAttemptModel<\/a>"],[0,2,"<a href=\"AdminPasswordResetModel.php.html#7\">App\\Models\\AdminPasswordResetModel<\/a>"],[100,0,"<a href=\"AdminPermissionModel.php.html#7\">App\\Models\\AdminPermissionModel<\/a>"],[100,0,"<a href=\"AdminRoleModel.php.html#7\">App\\Models\\AdminRoleModel<\/a>"],[100,0,"<a href=\"AdminRolePermissionModel.php.html#7\">App\\Models\\AdminRolePermissionModel<\/a>"],[0,4,"<a href=\"AdminSessionModel.php.html#7\">App\\Models\\AdminSessionModel<\/a>"],[0,1,"<a href=\"AdminSettingModel.php.html#7\">App\\Models\\AdminSettingModel<\/a>"],[0,1,"<a href=\"AdminUserModel.php.html#7\">App\\Models\\AdminUserModel<\/a>"],[100,0,"<a href=\"AdminUserRoleModel.php.html#7\">App\\Models\\AdminUserRoleModel<\/a>"],[0,6,"<a href=\"CouponModel.php.html#7\">App\\Models\\CouponModel<\/a>"],[100,0,"<a href=\"GstFilingLogModel.php.html#7\">App\\Models\\GstFilingLogModel<\/a>"],[0,20,"<a href=\"GstFilingModel.php.html#7\">App\\Models\\GstFilingModel<\/a>"],[0,9,"<a href=\"GstFilingTableModel.php.html#7\">App\\Models\\GstFilingTableModel<\/a>"],[0,29,"<a href=\"GstPartyAuthModel.php.html#8\">App\\Models\\GstPartyAuthModel<\/a>"],[0,5,"<a href=\"GstPartyModel.php.html#7\">App\\Models\\GstPartyModel<\/a>"],[0,2,"<a href=\"GstRegistrationInquiryModel.php.html#7\">App\\Models\\GstRegistrationInquiryModel<\/a>"],[0,1,"<a href=\"HsnSacCodeModel.php.html#7\">App\\Models\\HsnSacCodeModel<\/a>"],[0,33,"<a href=\"ItrFilingModel.php.html#7\">App\\Models\\ItrFilingModel<\/a>"],[0,11,"<a href=\"ItrPartyModel.php.html#7\">App\\Models\\ItrPartyModel<\/a>"],[0,4,"<a href=\"NewsletterSubscriberModel.php.html#7\">App\\Models\\NewsletterSubscriberModel<\/a>"],[0,6,"<a href=\"NotificationModel.php.html#7\">App\\Models\\NotificationModel<\/a>"],[0,6,"<a href=\"OtpVerificationModel.php.html#7\">App\\Models\\OtpVerificationModel<\/a>"],[0,13,"<a href=\"PaymentModel.php.html#7\">App\\Models\\PaymentModel<\/a>"],[100,0,"<a href=\"RoleModel.php.html#7\">App\\Models\\RoleModel<\/a>"],[0,5,"<a href=\"UserDocumentModel.php.html#7\">App\\Models\\UserDocumentModel<\/a>"],[0,4,"<a href=\"UserModel.php.html#7\">App\\Models\\UserModel<\/a>"],[100,0,"<a href=\"UserRoleModel.php.html#7\">App\\Models\\UserRoleModel<\/a>"],[0,6,"<a href=\"WebsiteInquiryModel.php.html#7\">App\\Models\\WebsiteInquiryModel<\/a>"]], 'Class Complexity'))
+      .transition()
+      .duration(500)
+      .call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  nv.addGraph(function() {
+    var chart = nv.models.scatterChart()
+      .showDistX(true)
+      .showDistY(true)
+      .showLegend(false)
+      .forceX([0, 100]);
+    chart.tooltipContent(function(graph) {
+      return '<p>' + graph.point.class + '</p>';
+    });
+
+    chart.xAxis.axisLabel('Code Coverage (in percent)');
+    chart.yAxis.axisLabel('Method Complexity');
+
+    d3.select('#methodComplexity svg')
+      .datum(getComplexityData([[0,1,"<a href=\"AdminActivityLogModel.php.html#27\">App\\Models\\AdminActivityLogModel::recent<\/a>"],[0,2,"<a href=\"AdminLoginAttemptModel.php.html#16\">App\\Models\\AdminLoginAttemptModel::recordAttempt<\/a>"],[0,1,"<a href=\"AdminLoginAttemptModel.php.html#29\">App\\Models\\AdminLoginAttemptModel::countRecentFailures<\/a>"],[0,1,"<a href=\"AdminPasswordResetModel.php.html#16\">App\\Models\\AdminPasswordResetModel::createReset<\/a>"],[0,1,"<a href=\"AdminPasswordResetModel.php.html#28\">App\\Models\\AdminPasswordResetModel::findValidToken<\/a>"],[0,1,"<a href=\"AdminSessionModel.php.html#26\">App\\Models\\AdminSessionModel::createSession<\/a>"],[0,1,"<a href=\"AdminSessionModel.php.html#40\">App\\Models\\AdminSessionModel::findActiveByToken<\/a>"],[0,1,"<a href=\"AdminSessionModel.php.html#48\">App\\Models\\AdminSessionModel::touchSession<\/a>"],[0,1,"<a href=\"AdminSessionModel.php.html#53\">App\\Models\\AdminSessionModel::revokeByToken<\/a>"],[0,1,"<a href=\"AdminSettingModel.php.html#18\">App\\Models\\AdminSettingModel::getValue<\/a>"],[0,1,"<a href=\"AdminUserModel.php.html#25\">App\\Models\\AdminUserModel::findByEmail<\/a>"],[0,6,"<a href=\"CouponModel.php.html#25\">App\\Models\\CouponModel::searchAndPaginate<\/a>"],[0,9,"<a href=\"GstFilingModel.php.html#43\">App\\Models\\GstFilingModel::getOrCreateDraft<\/a>"],[0,1,"<a href=\"GstFilingModel.php.html#96\">App\\Models\\GstFilingModel::getFilingForUser<\/a>"],[0,8,"<a href=\"GstFilingModel.php.html#106\">App\\Models\\GstFilingModel::updateMeta<\/a>"],[0,2,"<a href=\"GstFilingModel.php.html#154\">App\\Models\\GstFilingModel::updateProviderState<\/a>"],[0,3,"<a href=\"GstFilingTableModel.php.html#26\">App\\Models\\GstFilingTableModel::loadTableData<\/a>"],[0,2,"<a href=\"GstFilingTableModel.php.html#43\">App\\Models\\GstFilingTableModel::saveTableData<\/a>"],[0,1,"<a href=\"GstFilingTableModel.php.html#75\">App\\Models\\GstFilingTableModel::deleteTableData<\/a>"],[0,1,"<a href=\"GstFilingTableModel.php.html#85\">App\\Models\\GstFilingTableModel::deleteAllForFiling<\/a>"],[0,2,"<a href=\"GstFilingTableModel.php.html#93\">App\\Models\\GstFilingTableModel::getTableCounts<\/a>"],[0,2,"<a href=\"GstPartyAuthModel.php.html#35\">App\\Models\\GstPartyAuthModel::getLatestAuth<\/a>"],[0,3,"<a href=\"GstPartyAuthModel.php.html#67\">App\\Models\\GstPartyAuthModel::saveAuth<\/a>"],[0,5,"<a href=\"GstPartyAuthModel.php.html#120\">App\\Models\\GstPartyAuthModel::hasValidAuth<\/a>"],[0,1,"<a href=\"GstPartyAuthModel.php.html#147\">App\\Models\\GstPartyAuthModel::clearAuth<\/a>"],[0,8,"<a href=\"GstPartyAuthModel.php.html#156\">App\\Models\\GstPartyAuthModel::buildAuthStatus<\/a>"],[0,2,"<a href=\"GstPartyAuthModel.php.html#223\">App\\Models\\GstPartyAuthModel::encryptField<\/a>"],[0,4,"<a href=\"GstPartyAuthModel.php.html#243\">App\\Models\\GstPartyAuthModel::decryptField<\/a>"],[0,4,"<a href=\"GstPartyAuthModel.php.html#259\">App\\Models\\GstPartyAuthModel::buildAuthMessage<\/a>"],[0,1,"<a href=\"GstPartyModel.php.html#30\">App\\Models\\GstPartyModel::getPartiesForUser<\/a>"],[0,1,"<a href=\"GstPartyModel.php.html#41\">App\\Models\\GstPartyModel::getPartyForUser<\/a>"],[0,1,"<a href=\"GstPartyModel.php.html#52\">App\\Models\\GstPartyModel::findByGstin<\/a>"],[0,1,"<a href=\"GstPartyModel.php.html#63\">App\\Models\\GstPartyModel::findByGstinAny<\/a>"],[0,1,"<a href=\"GstPartyModel.php.html#73\">App\\Models\\GstPartyModel::deactivate<\/a>"],[0,1,"<a href=\"GstRegistrationInquiryModel.php.html#32\">App\\Models\\GstRegistrationInquiryModel::createInquiry<\/a>"],[0,1,"<a href=\"GstRegistrationInquiryModel.php.html#38\">App\\Models\\GstRegistrationInquiryModel::markStatus<\/a>"],[0,1,"<a href=\"HsnSacCodeModel.php.html#30\">App\\Models\\HsnSacCodeModel::searchByCode<\/a>"],[0,6,"<a href=\"ItrFilingModel.php.html#29\">App\\Models\\ItrFilingModel::getOrCreateDraft<\/a>"],[0,1,"<a href=\"ItrFilingModel.php.html#62\">App\\Models\\ItrFilingModel::getFilingForUser<\/a>"],[0,1,"<a href=\"ItrFilingModel.php.html#72\">App\\Models\\ItrFilingModel::getLatestFinalizedFilingForUser<\/a>"],[0,1,"<a href=\"ItrFilingModel.php.html#83\">App\\Models\\ItrFilingModel::updateCurrentStep<\/a>"],[0,1,"<a href=\"ItrFilingModel.php.html#91\">App\\Models\\ItrFilingModel::updateFinancialYear<\/a>"],[0,2,"<a href=\"ItrFilingModel.php.html#102\">App\\Models\\ItrFilingModel::saveStepData<\/a>"],[0,3,"<a href=\"ItrFilingModel.php.html#136\">App\\Models\\ItrFilingModel::getStepData<\/a>"],[0,3,"<a href=\"ItrFilingModel.php.html#157\">App\\Models\\ItrFilingModel::getAllStepData<\/a>"],[0,1,"<a href=\"ItrFilingModel.php.html#177\">App\\Models\\ItrFilingModel::getCompletedSteps<\/a>"],[0,1,"<a href=\"ItrFilingModel.php.html#192\">App\\Models\\ItrFilingModel::submitFiling<\/a>"],[0,1,"<a href=\"ItrFilingModel.php.html#200\">App\\Models\\ItrFilingModel::getUserFilings<\/a>"],[0,1,"<a href=\"ItrFilingModel.php.html#210\">App\\Models\\ItrFilingModel::getPartyFilings<\/a>"],[0,3,"<a href=\"ItrFilingModel.php.html#221\">App\\Models\\ItrFilingModel::getFilingStats<\/a>"],[0,8,"<a href=\"ItrFilingModel.php.html#241\">App\\Models\\ItrFilingModel::getRecentActivity<\/a>"],[0,1,"<a href=\"ItrPartyModel.php.html#26\">App\\Models\\ItrPartyModel::getPartiesForUser<\/a>"],[0,1,"<a href=\"ItrPartyModel.php.html#34\">App\\Models\\ItrPartyModel::getPartyForUser<\/a>"],[0,2,"<a href=\"ItrPartyModel.php.html#42\">App\\Models\\ItrPartyModel::findByPan<\/a>"],[0,7,"<a href=\"ItrPartyModel.php.html#55\">App\\Models\\ItrPartyModel::getOrCreateDefaultForUser<\/a>"],[0,1,"<a href=\"NewsletterSubscriberModel.php.html#29\">App\\Models\\NewsletterSubscriberModel::findByEmail<\/a>"],[0,2,"<a href=\"NewsletterSubscriberModel.php.html#34\">App\\Models\\NewsletterSubscriberModel::subscribeOrReactivate<\/a>"],[0,1,"<a href=\"NewsletterSubscriberModel.php.html#62\">App\\Models\\NewsletterSubscriberModel::unsubscribeByEmail<\/a>"],[0,1,"<a href=\"NotificationModel.php.html#29\">App\\Models\\NotificationModel::getUnreadForUser<\/a>"],[0,1,"<a href=\"NotificationModel.php.html#40\">App\\Models\\NotificationModel::getAllForUser<\/a>"],[0,1,"<a href=\"NotificationModel.php.html#50\">App\\Models\\NotificationModel::countUnread<\/a>"],[0,1,"<a href=\"NotificationModel.php.html#60\">App\\Models\\NotificationModel::markAsRead<\/a>"],[0,1,"<a href=\"NotificationModel.php.html#74\">App\\Models\\NotificationModel::markAllRead<\/a>"],[0,1,"<a href=\"NotificationModel.php.html#88\">App\\Models\\NotificationModel::createNotification<\/a>"],[0,1,"<a href=\"OtpVerificationModel.php.html#37\">App\\Models\\OtpVerificationModel::generateOtp<\/a>"],[0,3,"<a href=\"OtpVerificationModel.php.html#73\">App\\Models\\OtpVerificationModel::verifyOtp<\/a>"],[0,1,"<a href=\"OtpVerificationModel.php.html#107\">App\\Models\\OtpVerificationModel::getRecentRequestCount<\/a>"],[0,1,"<a href=\"OtpVerificationModel.php.html#119\">App\\Models\\OtpVerificationModel::cleanExpired<\/a>"],[0,1,"<a href=\"PaymentModel.php.html#34\">App\\Models\\PaymentModel::createPaymentRecord<\/a>"],[0,1,"<a href=\"PaymentModel.php.html#41\">App\\Models\\PaymentModel::markCaptured<\/a>"],[0,1,"<a href=\"PaymentModel.php.html#51\">App\\Models\\PaymentModel::markFailed<\/a>"],[0,1,"<a href=\"PaymentModel.php.html#60\">App\\Models\\PaymentModel::markCancelled<\/a>"],[0,1,"<a href=\"PaymentModel.php.html#69\">App\\Models\\PaymentModel::getByOrderId<\/a>"],[0,1,"<a href=\"PaymentModel.php.html#74\">App\\Models\\PaymentModel::getByFilingId<\/a>"],[0,1,"<a href=\"PaymentModel.php.html#82\">App\\Models\\PaymentModel::hasSuccessfulPayment<\/a>"],[0,1,"<a href=\"PaymentModel.php.html#93\">App\\Models\\PaymentModel::getLatestPending<\/a>"],[0,1,"<a href=\"PaymentModel.php.html#109\">App\\Models\\PaymentModel::logEvent<\/a>"],[0,3,"<a href=\"PaymentModel.php.html#129\">App\\Models\\PaymentModel::storeWebhook<\/a>"],[0,1,"<a href=\"PaymentModel.php.html#149\">App\\Models\\PaymentModel::markWebhookProcessed<\/a>"],[0,1,"<a href=\"UserDocumentModel.php.html#29\">App\\Models\\UserDocumentModel::getDocumentsForUser<\/a>"],[0,1,"<a href=\"UserDocumentModel.php.html#39\">App\\Models\\UserDocumentModel::getUserDocumentsCount<\/a>"],[0,3,"<a href=\"UserDocumentModel.php.html#47\">App\\Models\\UserDocumentModel::deleteDocument<\/a>"],[0,1,"<a href=\"UserModel.php.html#24\">App\\Models\\UserModel::findByEmail<\/a>"],[0,3,"<a href=\"UserModel.php.html#32\">App\\Models\\UserModel::findOrCreate<\/a>"],[0,1,"<a href=\"WebsiteInquiryModel.php.html#45\">App\\Models\\WebsiteInquiryModel::createInquiry<\/a>"],[0,1,"<a href=\"WebsiteInquiryModel.php.html#52\">App\\Models\\WebsiteInquiryModel::getRecent<\/a>"],[0,1,"<a href=\"WebsiteInquiryModel.php.html#57\">App\\Models\\WebsiteInquiryModel::getByStatus<\/a>"],[0,3,"<a href=\"WebsiteInquiryModel.php.html#64\">App\\Models\\WebsiteInquiryModel::markStatus<\/a>"]], 'Method Complexity'))
+      .transition()
+      .duration(500)
+      .call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  function getComplexityData(data, label) {
+    var values = [];
+    $.each(data, function(key) {
+      var value = Math.round(data[key][0]*100) / 100;
+      values.push({
+        x: value,
+        y: data[key][1],
+        class: data[key][2],
+        size: 0.05,
+        shape: 'diamond'
+      });
+    });
+
+    return [
+      {
+        key: label,
+        values: values,
+        color: "#4572A7"
+      }
+    ];
+  }
+});
+  </script>
+ </body>
+</html>

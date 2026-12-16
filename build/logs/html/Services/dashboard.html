@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <title>Dashboard for F:\1taxcares\dev\app\Services</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="../_css/bootstrap.min.css?v=11.0.12" rel="stylesheet" type="text/css">
+  <link href="../_css/nv.d3.min.css?v=11.0.12" rel="stylesheet" type="text/css">
+  <link href="../_css/style.css?v=11.0.12" rel="stylesheet" type="text/css">
+  <link href="../_css/custom.css" rel="stylesheet" type="text/css">
+ </head>
+ <body>
+  <header>
+   <div class="container-fluid">
+    <div class="row">
+     <div class="col-md-12">
+      <nav aria-label="breadcrumb">
+       <ol class="breadcrumb">
+         <li class="breadcrumb-item"><a href="../index.html">F:\1taxcares\dev\app</a></li>
+         <li class="breadcrumb-item"><a href="index.html">Services</a></li>
+         <li class="breadcrumb-item active">(Dashboard)</li>
+
+       </ol>
+      </nav>
+     </div>
+    </div>
+   </div>
+  </header>
+  <div class="container-fluid">
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Classes</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="classCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="classComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="AdminActivityLogger.php.html#7">App\Services\AdminActivityLogger</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminAuthService.php.html#11">App\Services\AdminAuthService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminAuthorizationService.php.html#5">App\Services\AdminAuthorizationService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTApiService.php.html#10">App\Services\GSTApiService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTAuthenticationService.php.html#21">App\Services\GSTAuthenticationService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTFileService.php.html#9">App\Services\GSTFileService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTReturnService.php.html#8">App\Services\GSTReturnService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#7">App\Services\GSTSummaryService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTUploadService.php.html#7">App\Services\GSTUploadService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#26">App\Services\GstApiAuthService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#5">App\Services\GstDashboardPresenter</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstIpResolver.php.html#18">App\Services\GstIpResolver</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPublicSearchService.php.html#9">App\Services\GstPublicSearchService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#9">App\Services\Gstr1ManagedFilingService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#5">App\Services\Gstr1ValidationService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#9">App\Services\Gstr2bManagedService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#9">App\Services\Gstr3bManagedService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#10">App\Services\ManagedDocument</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstLedgerBalanceService.php.html#9">App\Services\GstLedgerBalanceService</a></td><td class="text-right">57%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="Gstr3bManagedService.php.html#9">App\Services\Gstr3bManagedService</a></td><td class="text-right">467172</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#9">App\Services\Gstr2bManagedService</a></td><td class="text-right">40200</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#10">App\Services\ManagedDocument</a></td><td class="text-right">25440</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#26">App\Services\GstApiAuthService</a></td><td class="text-right">9900</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#5">App\Services\Gstr1ValidationService</a></td><td class="text-right">7656</td></tr>
+       <tr><td><a href="GSTApiService.php.html#10">App\Services\GSTApiService</a></td><td class="text-right">3782</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#7">App\Services\GSTSummaryService</a></td><td class="text-right">3422</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#5">App\Services\GstDashboardPresenter</a></td><td class="text-right">3306</td></tr>
+       <tr><td><a href="GSTFileService.php.html#9">App\Services\GSTFileService</a></td><td class="text-right">1980</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#9">App\Services\Gstr1ManagedFilingService</a></td><td class="text-right">1722</td></tr>
+       <tr><td><a href="GSTReturnService.php.html#8">App\Services\GSTReturnService</a></td><td class="text-right">1482</td></tr>
+       <tr><td><a href="GstIpResolver.php.html#18">App\Services\GstIpResolver</a></td><td class="text-right">272</td></tr>
+       <tr><td><a href="GstLedgerBalanceService.php.html#9">App\Services\GstLedgerBalanceService</a></td><td class="text-right">263</td></tr>
+       <tr><td><a href="AdminAuthService.php.html#11">App\Services\AdminAuthService</a></td><td class="text-right">210</td></tr>
+       <tr><td><a href="GstPublicSearchService.php.html#9">App\Services\GstPublicSearchService</a></td><td class="text-right">132</td></tr>
+       <tr><td><a href="AdminAuthorizationService.php.html#5">App\Services\AdminAuthorizationService</a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="AdminActivityLogger.php.html#7">App\Services\AdminActivityLogger</a></td><td class="text-right">12</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Methods</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="methodCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="methodComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="AdminActivityLogger.php.html#9"><abbr title="App\Services\AdminActivityLogger::log">log</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminAuthService.php.html#20"><abbr title="App\Services\AdminAuthService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminAuthService.php.html#30"><abbr title="App\Services\AdminAuthService::attemptLogin">attemptLogin</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminAuthService.php.html#78"><abbr title="App\Services\AdminAuthService::logout">logout</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminAuthService.php.html#100"><abbr title="App\Services\AdminAuthService::requestPasswordReset">requestPasswordReset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminAuthService.php.html#136"><abbr title="App\Services\AdminAuthService::resetPassword">resetPassword</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminAuthorizationService.php.html#7"><abbr title="App\Services\AdminAuthorizationService::getRolesForAdmin">getRolesForAdmin</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminAuthorizationService.php.html#24"><abbr title="App\Services\AdminAuthorizationService::getPermissionSlugsForAdmin">getPermissionSlugsForAdmin</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="AdminAuthorizationService.php.html#53"><abbr title="App\Services\AdminAuthorizationService::syncSessionAccess">syncSessionAccess</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTApiService.php.html#15"><abbr title="App\Services\GSTApiService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTApiService.php.html#24"><abbr title="App\Services\GSTApiService::formatResponse">formatResponse</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTApiService.php.html#40"><abbr title="App\Services\GSTApiService::executeRequest">executeRequest</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTApiService.php.html#196"><abbr title="App\Services\GSTApiService::maskSensitiveHeaders">maskSensitiveHeaders</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTApiService.php.html#223"><abbr title="App\Services\GSTApiService::maskSecrets">maskSecrets</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTApiService.php.html#256"><abbr title="App\Services\GSTApiService::maskUrl">maskUrl</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTApiService.php.html#265"><abbr title="App\Services\GSTApiService::sanitizeDiagnosticPreview">sanitizeDiagnosticPreview</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTApiService.php.html#285"><abbr title="App\Services\GSTApiService::sanitizeDiagnosticValue">sanitizeDiagnosticValue</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTApiService.php.html#310"><abbr title="App\Services\GSTApiService::extractErrorMessage">extractErrorMessage</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTApiService.php.html#330"><abbr title="App\Services\GSTApiService::extractReference">extractReference</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTApiService.php.html#364"><abbr title="App\Services\GSTApiService::buildHeaders">buildHeaders</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTAuthenticationService.php.html#26"><abbr title="App\Services\GSTAuthenticationService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTAuthenticationService.php.html#32"><abbr title="App\Services\GSTAuthenticationService::requestEvcOtp">requestEvcOtp</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTFileService.php.html#13"><abbr title="App\Services\GSTFileService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTFileService.php.html#40"><abbr title="App\Services\GSTFileService::fileReturn">fileReturn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTFileService.php.html#378"><abbr title="App\Services\GSTFileService::failure">failure</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTFileService.php.html#392"><abbr title="App\Services\GSTFileService::extractErrorMessage">extractErrorMessage</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTFileService.php.html#414"><abbr title="App\Services\GSTFileService::maskUrl">maskUrl</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTFileService.php.html#426"><abbr title="App\Services\GSTFileService::maskResponseBody">maskResponseBody</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTFileService.php.html#452"><abbr title="App\Services\GSTFileService::sanitizeResponseStructure">sanitizeResponseStructure</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTReturnService.php.html#14"><abbr title="App\Services\GSTReturnService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTReturnService.php.html#24"><abbr title="App\Services\GSTReturnService::generateGstr1Json">generateGstr1Json</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTReturnService.php.html#280"><abbr title="App\Services\GSTReturnService::toGstDate">toGstDate</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#12"><abbr title="App\Services\GSTSummaryService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#18"><abbr title="App\Services\GSTSummaryService::generateSummary">generateSummary</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#66"><abbr title="App\Services\GSTSummaryService::pollProceedStatusUntilComplete">pollProceedStatusUntilComplete</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#146"><abbr title="App\Services\GSTSummaryService::checkFinalFilingStatus">checkFinalFilingStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#191"><abbr title="App\Services\GSTSummaryService::fetchSummary">fetchSummary</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#300"><abbr title="App\Services\GSTSummaryService::fetchHsnSummary">fetchHsnSummary</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#324"><abbr title="App\Services\GSTSummaryService::pollSummaryUntilComplete">pollSummaryUntilComplete</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#348"><abbr title="App\Services\GSTSummaryService::fetchReturnStatus">fetchReturnStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#369"><abbr title="App\Services\GSTSummaryService::sanitizeDebugPayload">sanitizeDebugPayload</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#400"><abbr title="App\Services\GSTSummaryService::sanitizeDebugPreview">sanitizeDebugPreview</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#414"><abbr title="App\Services\GSTSummaryService::extractAckNumber">extractAckNumber</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#425"><abbr title="App\Services\GSTSummaryService::extractArn">extractArn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#434"><abbr title="App\Services\GSTSummaryService::maskDebugValue">maskDebugValue</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#457"><abbr title="App\Services\GSTSummaryService::maskEmail">maskEmail</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#476"><abbr title="App\Services\GSTSummaryService::maskGstin">maskGstin</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#490"><abbr title="App\Services\GSTSummaryService::maskPan">maskPan</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTUploadService.php.html#12"><abbr title="App\Services\GSTUploadService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GSTUploadService.php.html#18"><abbr title="App\Services\GSTUploadService::uploadReturn">uploadReturn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#37"><abbr title="App\Services\GstApiAuthService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#45"><abbr title="App\Services\GstApiAuthService::setCookieHeaders">setCookieHeaders</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#67"><abbr title="App\Services\GstApiAuthService::requestOtp">requestOtp</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#141"><abbr title="App\Services\GstApiAuthService::requestEvcOtp">requestEvcOtp</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#367"><abbr title="App\Services\GstApiAuthService::requestAuthToken">requestAuthToken</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#463"><abbr title="App\Services\GstApiAuthService::request">request</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#637"><abbr title="App\Services\GstApiAuthService::buildHeaders">buildHeaders</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#663"><abbr title="App\Services\GstApiAuthService::failure">failure</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#684"><abbr title="App\Services\GstApiAuthService::extractTxn">extractTxn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#715"><abbr title="App\Services\GstApiAuthService::extractTxnFromHeaders">extractTxnFromHeaders</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#742"><abbr title="App\Services\GstApiAuthService::flattenResponseHeaders">flattenResponseHeaders</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#791"><abbr title="App\Services\GstApiAuthService::extractCookieHeaders">extractCookieHeaders</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#830"><abbr title="App\Services\GstApiAuthService::normalizeCookieHeader">normalizeCookieHeader</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#840"><abbr title="App\Services\GstApiAuthService::maskSensitiveHeaders">maskSensitiveHeaders</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#866"><abbr title="App\Services\GstApiAuthService::maskUrl">maskUrl</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#880"><abbr title="App\Services\GstApiAuthService::maskResponseBody">maskResponseBody</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#910"><abbr title="App\Services\GstApiAuthService::extractErrorMessage">extractErrorMessage</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#7"><abbr title="App\Services\GstDashboardPresenter::buildGstr2bOverview">buildGstr2bOverview</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#46"><abbr title="App\Services\GstDashboardPresenter::buildGstr2bSection">buildGstr2bSection</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#82"><abbr title="App\Services\GstDashboardPresenter::normalizeRows">normalizeRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#87"><abbr title="App\Services\GstDashboardPresenter::normalizeStatementRows">normalizeStatementRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#131"><abbr title="App\Services\GstDashboardPresenter::buildSupplierOverview">buildSupplierOverview</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#193"><abbr title="App\Services\GstDashboardPresenter::buildSupplierDistribution">buildSupplierDistribution</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#203"><abbr title="App\Services\GstDashboardPresenter::buildMonthlyTrend">buildMonthlyTrend</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#232"><abbr title="App\Services\GstDashboardPresenter::monthLabel">monthLabel</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#250"><abbr title="App\Services\GstDashboardPresenter::buildFilters">buildFilters</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#271"><abbr title="App\Services\GstDashboardPresenter::buildTotals">buildTotals</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#283"><abbr title="App\Services\GstDashboardPresenter::uniqueOptions">uniqueOptions</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#296"><abbr title="App\Services\GstDashboardPresenter::sum">sum</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#305"><abbr title="App\Services\GstDashboardPresenter::countWhere">countWhere</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstIpResolver.php.html#32"><abbr title="App\Services\GstIpResolver::resolve">resolve</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstIpResolver.php.html#81"><abbr title="App\Services\GstIpResolver::normalize">normalize</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstIpResolver.php.html#111"><abbr title="App\Services\GstIpResolver::isUsable">isUsable</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstLedgerBalanceService.php.html#124"><abbr title="App\Services\GstLedgerBalanceService::parsePaymentBalances">parsePaymentBalances</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstLedgerBalanceService.php.html#181"><abbr title="App\Services\GstLedgerBalanceService::parseCashHeadBalances">parseCashHeadBalances</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstLedgerBalanceService.php.html#295"><abbr title="App\Services\GstLedgerBalanceService::emptyResponse">emptyResponse</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstLedgerBalanceService.php.html#318"><abbr title="App\Services\GstLedgerBalanceService::emptyBalances">emptyBalances</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPublicSearchService.php.html#13"><abbr title="App\Services\GstPublicSearchService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPublicSearchService.php.html#18"><abbr title="App\Services\GstPublicSearchService::searchByGstin">searchByGstin</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstPublicSearchService.php.html#81"><abbr title="App\Services\GstPublicSearchService::hasCredentials">hasCredentials</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#13"><abbr title="App\Services\Gstr1ManagedFilingService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#30"><abbr title="App\Services\Gstr1ManagedFilingService::saveReturn">saveReturn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#128"><abbr title="App\Services\Gstr1ManagedFilingService::checkStatus">checkStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#251"><abbr title="App\Services\Gstr1ManagedFilingService::proceedToFile">proceedToFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#283"><abbr title="App\Services\Gstr1ManagedFilingService::fetchSummary">fetchSummary</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#315"><abbr title="App\Services\Gstr1ManagedFilingService::fileReturn">fileReturn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#442"><abbr title="App\Services\Gstr1ManagedFilingService::request">request</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#608"><abbr title="App\Services\Gstr1ManagedFilingService::buildHeaders">buildHeaders</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#651"><abbr title="App\Services\Gstr1ManagedFilingService::extractErrorMessage">extractErrorMessage</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#686"><abbr title="App\Services\Gstr1ManagedFilingService::failure">failure</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#14"><abbr title="App\Services\Gstr1ValidationService::sanitizeTableRows">sanitizeTableRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#65"><abbr title="App\Services\Gstr1ValidationService::removePlaceholderRows">removePlaceholderRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#84"><abbr title="App\Services\Gstr1ValidationService::validateFinalJson">validateFinalJson</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#128"><abbr title="App\Services\Gstr1ValidationService::sanitizeCommonScalars">sanitizeCommonScalars</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#139"><abbr title="App\Services\Gstr1ValidationService::isPlaceholderRow">isPlaceholderRow</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#170"><abbr title="App\Services\Gstr1ValidationService::hasAnyString">hasAnyString</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#182"><abbr title="App\Services\Gstr1ValidationService::hasAnyNonZero">hasAnyNonZero</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#193"><abbr title="App\Services\Gstr1ValidationService::sanitizeB2b">sanitizeB2b</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#216"><abbr title="App\Services\Gstr1ValidationService::sanitizeB2cs">sanitizeB2cs</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#234"><abbr title="App\Services\Gstr1ValidationService::sanitizeCdnr">sanitizeCdnr</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#262"><abbr title="App\Services\Gstr1ValidationService::sanitizeNil">sanitizeNil</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#275"><abbr title="App\Services\Gstr1ValidationService::sanitizeHsn">sanitizeHsn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#300"><abbr title="App\Services\Gstr1ValidationService::sanitizeDocIssue">sanitizeDocIssue</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#315"><abbr title="App\Services\Gstr1ValidationService::toDecimal">toDecimal</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#328"><abbr title="App\Services\Gstr1ValidationService::toInt">toInt</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#341"><abbr title="App\Services\Gstr1ValidationService::normalizeDate">normalizeDate</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#14"><abbr title="App\Services\Gstr2bManagedService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#20"><abbr title="App\Services\Gstr2bManagedService::fetchReturn">fetchReturn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#93"><abbr title="App\Services\Gstr2bManagedService::normalizeDataset">normalizeDataset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#153"><abbr title="App\Services\Gstr2bManagedService::normalizeB2bRows">normalizeB2bRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#209"><abbr title="App\Services\Gstr2bManagedService::normalizeCdnrRows">normalizeCdnrRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#267"><abbr title="App\Services\Gstr2bManagedService::normalizeIsdRows">normalizeIsdRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#314"><abbr title="App\Services\Gstr2bManagedService::normalizeImportGoodsRows">normalizeImportGoodsRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#354"><abbr title="App\Services\Gstr2bManagedService::normalizeImportServiceRows">normalizeImportServiceRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#385"><abbr title="App\Services\Gstr2bManagedService::normalizeEcomRows">normalizeEcomRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#417"><abbr title="App\Services\Gstr2bManagedService::buildSummary">buildSummary</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#528"><abbr title="App\Services\Gstr2bManagedService::emptyDataset">emptyDataset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#569"><abbr title="App\Services\Gstr2bManagedService::extractTaxTotals">extractTaxTotals</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#599"><abbr title="App\Services\Gstr2bManagedService::buildHeaders">buildHeaders</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#626"><abbr title="App\Services\Gstr2bManagedService::extractErrorMessage">extractErrorMessage</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#644"><abbr title="App\Services\Gstr2bManagedService::collectArraysByKeys">collectArraysByKeys</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#670"><abbr title="App\Services\Gstr2bManagedService::findNestedRows">findNestedRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#684"><abbr title="App\Services\Gstr2bManagedService::findFirstStringByKeys">findFirstStringByKeys</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#705"><abbr title="App\Services\Gstr2bManagedService::findFirstNumberByKeys">findFirstNumberByKeys</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#727"><abbr title="App\Services\Gstr2bManagedService::normalizeRows">normalizeRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#741"><abbr title="App\Services\Gstr2bManagedService::normalizeDate">normalizeDate</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#758"><abbr title="App\Services\Gstr2bManagedService::mapAvailabilityStatus">mapAvailabilityStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#782"><abbr title="App\Services\Gstr2bManagedService::mapEligibility">mapEligibility</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#794"><abbr title="App\Services\Gstr2bManagedService::mapYesNo">mapYesNo</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#804"><abbr title="App\Services\Gstr2bManagedService::mapNoteType">mapNoteType</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#819"><abbr title="App\Services\Gstr2bManagedService::countWhere">countWhere</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#831"><abbr title="App\Services\Gstr2bManagedService::filterRowsByStatus">filterRowsByStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#838"><abbr title="App\Services\Gstr2bManagedService::buildTaxBucketRow">buildTaxBucketRow</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#852"><abbr title="App\Services\Gstr2bManagedService::sumWhere">sumWhere</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#868"><abbr title="App\Services\Gstr2bManagedService::sumRows">sumRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#880"><abbr title="App\Services\Gstr2bManagedService::sumRowsByStatus">sumRowsByStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#896"><abbr title="App\Services\Gstr2bManagedService::buildAmendmentRows">buildAmendmentRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#928"><abbr title="App\Services\Gstr2bManagedService::looksLikeFlatInvoice">looksLikeFlatInvoice</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#933"><abbr title="App\Services\Gstr2bManagedService::looksLikeFlatNote">looksLikeFlatNote</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#938"><abbr title="App\Services\Gstr2bManagedService::looksLikeFlatImport">looksLikeFlatImport</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#943"><abbr title="App\Services\Gstr2bManagedService::looksLikeFlatDocument">looksLikeFlatDocument</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#14"><abbr title="App\Services\Gstr3bManagedService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#21"><abbr title="App\Services\Gstr3bManagedService::fetchReturn">fetchReturn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#95"><abbr title="App\Services\Gstr3bManagedService::saveReturn">saveReturn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#126"><abbr title="App\Services\Gstr3bManagedService::buildDatasetFromPayload">buildDatasetFromPayload</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#141"><abbr title="App\Services\Gstr3bManagedService::buildSavePayloadFromDataset">buildSavePayloadFromDataset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#218"><abbr title="App\Services\Gstr3bManagedService::savePreparedPayload">savePreparedPayload</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#263"><abbr title="App\Services\Gstr3bManagedService::prepareFiling">prepareFiling</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#332"><abbr title="App\Services\Gstr3bManagedService::mergeAutoLiabilityIntoSavePayload">mergeAutoLiabilityIntoSavePayload</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#422"><abbr title="App\Services\Gstr3bManagedService::autoSubtotal">autoSubtotal</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#428"><abbr title="App\Services\Gstr3bManagedService::mergeAutoTaxTotals">mergeAutoTaxTotals</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#446"><abbr title="App\Services\Gstr3bManagedService::findFirstNumericValueByKeys">findFirstNumericValueByKeys</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#464"><abbr title="App\Services\Gstr3bManagedService::indexItcRowsByType">indexItcRowsByType</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#476"><abbr title="App\Services\Gstr3bManagedService::autoTaxTotals">autoTaxTotals</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#487"><abbr title="App\Services\Gstr3bManagedService::autoInterstateRows">autoInterstateRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#524"><abbr title="App\Services\Gstr3bManagedService::previewOffsetAllocation">previewOffsetAllocation</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#578"><abbr title="App\Services\Gstr3bManagedService::buildGenerateChallanPayload">buildGenerateChallanPayload</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#673"><abbr title="App\Services\Gstr3bManagedService::generateChallan">generateChallan</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#732"><abbr title="App\Services\Gstr3bManagedService::completeOffset">completeOffset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#828"><abbr title="App\Services\Gstr3bManagedService::buildOffsetPayload">buildOffsetPayload</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1003"><abbr title="App\Services\Gstr3bManagedService::resolveOffsetCharge">resolveOffsetCharge</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1037"><abbr title="App\Services\Gstr3bManagedService::calculateOffsetLiabilities">calculateOffsetLiabilities</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1100"><abbr title="App\Services\Gstr3bManagedService::fetchAutoLiability">fetchAutoLiability</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1159"><abbr title="App\Services\Gstr3bManagedService::requestWhitebooksJson">requestWhitebooksJson</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1234"><abbr title="App\Services\Gstr3bManagedService::requestRetSave">requestRetSave</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1298"><abbr title="App\Services\Gstr3bManagedService::requestWhitebooksGet">requestWhitebooksGet</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1358"><abbr title="App\Services\Gstr3bManagedService::checkReturnStatus">checkReturnStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1383"><abbr title="App\Services\Gstr3bManagedService::fetchReturnSummary">fetchReturnSummary</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1406"><abbr title="App\Services\Gstr3bManagedService::offsetReturn">offsetReturn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1438"><abbr title="App\Services\Gstr3bManagedService::fileReturn">fileReturn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1461"><abbr title="App\Services\Gstr3bManagedService::requestWhitebooksRetEvcFile">requestWhitebooksRetEvcFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1510"><abbr title="App\Services\Gstr3bManagedService::flowFailure">flowFailure</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1523"><abbr title="App\Services\Gstr3bManagedService::extractFirstValue">extractFirstValue</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1547"><abbr title="App\Services\Gstr3bManagedService::derivePan">derivePan</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1553"><abbr title="App\Services\Gstr3bManagedService::fetchLedgerBalances">fetchLedgerBalances</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1614"><abbr title="App\Services\Gstr3bManagedService::withLedgerBalances">withLedgerBalances</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1619"><abbr title="App\Services\Gstr3bManagedService::refreshDatasetFromTables">refreshDatasetFromTables</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1737"><abbr title="App\Services\Gstr3bManagedService::applyLedgerBalancesToDataset">applyLedgerBalancesToDataset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1755"><abbr title="App\Services\Gstr3bManagedService::emptyDashboardDataset">emptyDashboardDataset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1812"><abbr title="App\Services\Gstr3bManagedService::requestConfiguredEndpoint">requestConfiguredEndpoint</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1829"><abbr title="App\Services\Gstr3bManagedService::requestJson">requestJson</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1897"><abbr title="App\Services\Gstr3bManagedService::buildDashboardDataset">buildDashboardDataset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1931"><abbr title="App\Services\Gstr3bManagedService::extractStructuredPayload">extractStructuredPayload</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1953"><abbr title="App\Services\Gstr3bManagedService::buildSavePayload">buildSavePayload</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1978"><abbr title="App\Services\Gstr3bManagedService::tableRows">tableRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1984"><abbr title="App\Services\Gstr3bManagedService::taxRowByNature">taxRowByNature</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2001"><abbr title="App\Services\Gstr3bManagedService::taxRowByNatureAliases">taxRowByNatureAliases</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2020"><abbr title="App\Services\Gstr3bManagedService::interSupRowsByRecipient">interSupRowsByRecipient</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2038"><abbr title="App\Services\Gstr3bManagedService::itcRowsForTypes">itcRowsForTypes</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2062"><abbr title="App\Services\Gstr3bManagedService::buildSaveItcRowsFromTable">buildSaveItcRowsFromTable</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2079"><abbr title="App\Services\Gstr3bManagedService::findItcTableRowByAliases">findItcTableRowByAliases</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2092"><abbr title="App\Services\Gstr3bManagedService::calculateItcNetTotals">calculateItcNetTotals</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2102"><abbr title="App\Services\Gstr3bManagedService::sumTaxHeadFromTypedRows">sumTaxHeadFromTypedRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2112"><abbr title="App\Services\Gstr3bManagedService::firstItcTotals">firstItcTotals</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2123"><abbr title="App\Services\Gstr3bManagedService::inwardSupplyRow">inwardSupplyRow</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2138"><abbr title="App\Services\Gstr3bManagedService::interestRowsToTaxTotals">interestRowsToTaxTotals</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2161"><abbr title="App\Services\Gstr3bManagedService::buildSaveSupDetails">buildSaveSupDetails</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2175"><abbr title="App\Services\Gstr3bManagedService::buildSaveInterSup">buildSaveInterSup</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2185"><abbr title="App\Services\Gstr3bManagedService::buildSaveItcElg">buildSaveItcElg</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2196"><abbr title="App\Services\Gstr3bManagedService::buildSaveInwardSup">buildSaveInwardSup</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2209"><abbr title="App\Services\Gstr3bManagedService::buildSaveInterestLateFee">buildSaveInterestLateFee</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2218"><abbr title="App\Services\Gstr3bManagedService::buildSaveEcoDetails">buildSaveEcoDetails</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2253"><abbr title="App\Services\Gstr3bManagedService::buildSaveEcoDetailsFromStructured">buildSaveEcoDetailsFromStructured</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2258"><abbr title="App\Services\Gstr3bManagedService::buildSaveTaxTypeRows">buildSaveTaxTypeRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2270"><abbr title="App\Services\Gstr3bManagedService::resolveTypedRow">resolveTypedRow</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2283"><abbr title="App\Services\Gstr3bManagedService::buildTypedTaxRow">buildTypedTaxRow</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2288"><abbr title="App\Services\Gstr3bManagedService::buildSupplyTypeRow">buildSupplyTypeRow</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2297"><abbr title="App\Services\Gstr3bManagedService::buildTaxHeadTotals">buildTaxHeadTotals</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2308"><abbr title="App\Services\Gstr3bManagedService::normalizeSupDetails">normalizeSupDetails</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2338"><abbr title="App\Services\Gstr3bManagedService::normalizeInterSup">normalizeInterSup</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2375"><abbr title="App\Services\Gstr3bManagedService::normalizeItc">normalizeItc</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2402"><abbr title="App\Services\Gstr3bManagedService::buildNetItcRows">buildNetItcRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2420"><abbr title="App\Services\Gstr3bManagedService::normalizeInwardSup">normalizeInwardSup</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2451"><abbr title="App\Services\Gstr3bManagedService::normalizeInterestLateFee">normalizeInterestLateFee</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2501"><abbr title="App\Services\Gstr3bManagedService::fallbackInterestLateFeeRowsFromPayments">fallbackInterestLateFeeRowsFromPayments</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2535"><abbr title="App\Services\Gstr3bManagedService::normalizePaymentData">normalizePaymentData</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2590"><abbr title="App\Services\Gstr3bManagedService::normalizeEcommerce">normalizeEcommerce</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2600"><abbr title="App\Services\Gstr3bManagedService::buildSections">buildSections</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2871"><abbr title="App\Services\Gstr3bManagedService::buildPaymentOffsetModel">buildPaymentOffsetModel</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3032"><abbr title="App\Services\Gstr3bManagedService::buildOffsetTraceRows">buildOffsetTraceRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3071"><abbr title="App\Services\Gstr3bManagedService::normalizeTaxHeadAmounts">normalizeTaxHeadAmounts</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3081"><abbr title="App\Services\Gstr3bManagedService::normalizeCashLedgerHeadBreakdown">normalizeCashLedgerHeadBreakdown</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3099"><abbr title="App\Services\Gstr3bManagedService::sumHeadAmounts">sumHeadAmounts</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3104"><abbr title="App\Services\Gstr3bManagedService::sumTaxHeadGroups">sumTaxHeadGroups</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3116"><abbr title="App\Services\Gstr3bManagedService::cashLedgerComponentTotals">cashLedgerComponentTotals</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3126"><abbr title="App\Services\Gstr3bManagedService::normalizePaymentHead">normalizePaymentHead</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3137"><abbr title="App\Services\Gstr3bManagedService::makeOffsetAmountRow">makeOffsetAmountRow</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3152"><abbr title="App\Services\Gstr3bManagedService::calculateItcOffsetByLaw">calculateItcOffsetByLaw</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3192"><abbr title="App\Services\Gstr3bManagedService::applyCreditOffset">applyCreditOffset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3204"><abbr title="App\Services\Gstr3bManagedService::buildSummary">buildSummary</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3284"><abbr title="App\Services\Gstr3bManagedService::buildOverviewCards">buildOverviewCards</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3300"><abbr title="App\Services\Gstr3bManagedService::buildSummaryGroups">buildSummaryGroups</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3322"><abbr title="App\Services\Gstr3bManagedService::buildSectionCards">buildSectionCards</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3336"><abbr title="App\Services\Gstr3bManagedService::buildAlerts">buildAlerts</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3345"><abbr title="App\Services\Gstr3bManagedService::buildWorkflow">buildWorkflow</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3354"><abbr title="App\Services\Gstr3bManagedService::buildIndexRows">buildIndexRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3381"><abbr title="App\Services\Gstr3bManagedService::buildAnalytics">buildAnalytics</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3437"><abbr title="App\Services\Gstr3bManagedService::buildTaxRows">buildTaxRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3461"><abbr title="App\Services\Gstr3bManagedService::resolveMappedItem">resolveMappedItem</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3490"><abbr title="App\Services\Gstr3bManagedService::taxHeadAmountFromTotals">taxHeadAmountFromTotals</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3501"><abbr title="App\Services\Gstr3bManagedService::normalizeIdentifier">normalizeIdentifier</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3507"><abbr title="App\Services\Gstr3bManagedService::makeTable">makeTable</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3520"><abbr title="App\Services\Gstr3bManagedService::sectionCards">sectionCards</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3531"><abbr title="App\Services\Gstr3bManagedService::emptyIndexRows">emptyIndexRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3549"><abbr title="App\Services\Gstr3bManagedService::emptySections">emptySections</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3569"><abbr title="App\Services\Gstr3bManagedService::buildHeaders">buildHeaders</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3596"><abbr title="App\Services\Gstr3bManagedService::extractErrorMessage">extractErrorMessage</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3618"><abbr title="App\Services\Gstr3bManagedService::extractProviderErrorCode">extractProviderErrorCode</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3644"><abbr title="App\Services\Gstr3bManagedService::findProviderErrorCode">findProviderErrorCode</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3666"><abbr title="App\Services\Gstr3bManagedService::normalizeProviderMessage">normalizeProviderMessage</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3691"><abbr title="App\Services\Gstr3bManagedService::sanitizeProviderDiagnostic">sanitizeProviderDiagnostic</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3708"><abbr title="App\Services\Gstr3bManagedService::maskEndpoint">maskEndpoint</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3717"><abbr title="App\Services\Gstr3bManagedService::buildUserFacingError">buildUserFacingError</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3745"><abbr title="App\Services\Gstr3bManagedService::mergePayloads">mergePayloads</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3761"><abbr title="App\Services\Gstr3bManagedService::normalizeRows">normalizeRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3772"><abbr title="App\Services\Gstr3bManagedService::extractLedgerBalances">extractLedgerBalances</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3785"><abbr title="App\Services\Gstr3bManagedService::extractLedgerHeadBreakdown">extractLedgerHeadBreakdown</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3800"><abbr title="App\Services\Gstr3bManagedService::parsePaymentLedgerBalances">parsePaymentLedgerBalances</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3808"><abbr title="App\Services\Gstr3bManagedService::missingLedgerBalanceAmounts">missingLedgerBalanceAmounts</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3813"><abbr title="App\Services\Gstr3bManagedService::emptyTaxHeadAmounts">emptyTaxHeadAmounts</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3818"><abbr title="App\Services\Gstr3bManagedService::emptyCashLedgerHeadBreakdown">emptyCashLedgerHeadBreakdown</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3828"><abbr title="App\Services\Gstr3bManagedService::toFloat">toFloat</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3844"><abbr title="App\Services\Gstr3bManagedService::findFirstStringByKeys">findFirstStringByKeys</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3865"><abbr title="App\Services\Gstr3bManagedService::findFirstNumberByKeys">findFirstNumberByKeys</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3883"><abbr title="App\Services\Gstr3bManagedService::classifyRowStatus">classifyRowStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3896"><abbr title="App\Services\Gstr3bManagedService::rowTags">rowTags</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3921"><abbr title="App\Services\Gstr3bManagedService::sumByKey">sumByKey</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3931"><abbr title="App\Services\Gstr3bManagedService::sumTaxTable">sumTaxTable</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3939"><abbr title="App\Services\Gstr3bManagedService::sumTaxRows">sumTaxRows</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3959"><abbr title="App\Services\Gstr3bManagedService::groupPaymentRowsForTable">groupPaymentRowsForTable</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3964"><abbr title="App\Services\Gstr3bManagedService::formatReturnPeriodLabel">formatReturnPeriodLabel</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3974"><abbr title="App\Services\Gstr3bManagedService::hasSectionData">hasSectionData</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3987"><abbr title="App\Services\Gstr3bManagedService::datasetSectionRowCount">datasetSectionRowCount</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3999"><abbr title="App\Services\Gstr3bManagedService::sectionTaxableAmount">sectionTaxableAmount</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#4010"><abbr title="App\Services\Gstr3bManagedService::sectionTotalTax">sectionTotalTax</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#4021"><abbr title="App\Services\Gstr3bManagedService::sectionStatus">sectionStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#4032"><abbr title="App\Services\Gstr3bManagedService::findRowAmount">findRowAmount</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#22"><abbr title="App\Services\ManagedDocument::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#43"><abbr title="App\Services\ManagedDocument::prepareContext">prepareContext</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#180"><abbr title="App\Services\ManagedDocument::incrementRetryCount">incrementRetryCount</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#189"><abbr title="App\Services\ManagedDocument::uploadInvoices">uploadInvoices</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#288"><abbr title="App\Services\ManagedDocument::generateAndFetchSummary">generateAndFetchSummary</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#698"><abbr title="App\Services\ManagedDocument::requestFilingOtp">requestFilingOtp</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#814"><abbr title="App\Services\ManagedDocument::submitOtpAndFile">submitOtpAndFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#1178"><abbr title="App\Services\ManagedDocument::getReturnStatus">getReturnStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#1246"><abbr title="App\Services\ManagedDocument::checkFinalFilingStatus">checkFinalFilingStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#1311"><abbr title="App\Services\ManagedDocument::maskGstin">maskGstin</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#1326"><abbr title="App\Services\ManagedDocument::maskEmail">maskEmail</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#1345"><abbr title="App\Services\ManagedDocument::maskPan">maskPan</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#1360"><abbr title="App\Services\ManagedDocument::sanitizeDebugPayload">sanitizeDebugPayload</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="GstLedgerBalanceService.php.html#211"><abbr title="App\Services\GstLedgerBalanceService::requestLedgerEndpoint">requestLedgerEndpoint</abbr></a></td><td class="text-right">81%</td></tr>
+       <tr><td><a href="GstLedgerBalanceService.php.html#18"><abbr title="App\Services\GstLedgerBalanceService::fetch">fetch</abbr></a></td><td class="text-right">84%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="ManagedDocument.php.html#814"><abbr title="App\Services\ManagedDocument::submitOtpAndFile">submitOtpAndFile</abbr></a></td><td class="text-right">2652</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#288"><abbr title="App\Services\ManagedDocument::generateAndFetchSummary">generateAndFetchSummary</abbr></a></td><td class="text-right">1560</td></tr>
+       <tr><td><a href="GSTReturnService.php.html#24"><abbr title="App\Services\GSTReturnService::generateGstr1Json">generateGstr1Json</abbr></a></td><td class="text-right">1122</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#828"><abbr title="App\Services\Gstr3bManagedService::buildOffsetPayload">buildOffsetPayload</abbr></a></td><td class="text-right">930</td></tr>
+       <tr><td><a href="GSTFileService.php.html#40"><abbr title="App\Services\GSTFileService::fileReturn">fileReturn</abbr></a></td><td class="text-right">702</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#578"><abbr title="App\Services\Gstr3bManagedService::buildGenerateChallanPayload">buildGenerateChallanPayload</abbr></a></td><td class="text-right">462</td></tr>
+       <tr><td><a href="GSTApiService.php.html#40"><abbr title="App\Services\GSTApiService::executeRequest">executeRequest</abbr></a></td><td class="text-right">420</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#332"><abbr title="App\Services\Gstr3bManagedService::mergeAutoLiabilityIntoSavePayload">mergeAutoLiabilityIntoSavePayload</abbr></a></td><td class="text-right">380</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1553"><abbr title="App\Services\Gstr3bManagedService::fetchLedgerBalances">fetchLedgerBalances</abbr></a></td><td class="text-right">380</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2451"><abbr title="App\Services\Gstr3bManagedService::normalizeInterestLateFee">normalizeInterestLateFee</abbr></a></td><td class="text-right">380</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#21"><abbr title="App\Services\Gstr3bManagedService::fetchReturn">fetchReturn</abbr></a></td><td class="text-right">342</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#141"><abbr title="App\Services\GstApiAuthService::requestEvcOtp">requestEvcOtp</abbr></a></td><td class="text-right">306</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#84"><abbr title="App\Services\Gstr1ValidationService::validateFinalJson">validateFinalJson</abbr></a></td><td class="text-right">306</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#153"><abbr title="App\Services\Gstr2bManagedService::normalizeB2bRows">normalizeB2bRows</abbr></a></td><td class="text-right">306</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#209"><abbr title="App\Services\Gstr2bManagedService::normalizeCdnrRows">normalizeCdnrRows</abbr></a></td><td class="text-right">306</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#367"><abbr title="App\Services\GstApiAuthService::requestAuthToken">requestAuthToken</abbr></a></td><td class="text-right">272</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#20"><abbr title="App\Services\Gstr2bManagedService::fetchReturn">fetchReturn</abbr></a></td><td class="text-right">272</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#267"><abbr title="App\Services\Gstr2bManagedService::normalizeIsdRows">normalizeIsdRows</abbr></a></td><td class="text-right">210</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#314"><abbr title="App\Services\Gstr2bManagedService::normalizeImportGoodsRows">normalizeImportGoodsRows</abbr></a></td><td class="text-right">210</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#1178"><abbr title="App\Services\ManagedDocument::getReturnStatus">getReturnStatus</abbr></a></td><td class="text-right">210</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#139"><abbr title="App\Services\Gstr1ValidationService::isPlaceholderRow">isPlaceholderRow</abbr></a></td><td class="text-right">182</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#742"><abbr title="App\Services\GstApiAuthService::flattenResponseHeaders">flattenResponseHeaders</abbr></a></td><td class="text-right">156</td></tr>
+       <tr><td><a href="GstLedgerBalanceService.php.html#124"><abbr title="App\Services\GstLedgerBalanceService::parsePaymentBalances">parsePaymentBalances</abbr></a></td><td class="text-right">156</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#732"><abbr title="App\Services\Gstr3bManagedService::completeOffset">completeOffset</abbr></a></td><td class="text-right">156</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1003"><abbr title="App\Services\Gstr3bManagedService::resolveOffsetCharge">resolveOffsetCharge</abbr></a></td><td class="text-right">156</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2218"><abbr title="App\Services\Gstr3bManagedService::buildSaveEcoDetails">buildSaveEcoDetails</abbr></a></td><td class="text-right">156</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#698"><abbr title="App\Services\ManagedDocument::requestFilingOtp">requestFilingOtp</abbr></a></td><td class="text-right">156</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#87"><abbr title="App\Services\GstDashboardPresenter::normalizeStatementRows">normalizeStatementRows</abbr></a></td><td class="text-right">132</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#442"><abbr title="App\Services\Gstr1ManagedFilingService::request">request</abbr></a></td><td class="text-right">132</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#487"><abbr title="App\Services\Gstr3bManagedService::autoInterstateRows">autoInterstateRows</abbr></a></td><td class="text-right">132</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1159"><abbr title="App\Services\Gstr3bManagedService::requestWhitebooksJson">requestWhitebooksJson</abbr></a></td><td class="text-right">132</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2871"><abbr title="App\Services\Gstr3bManagedService::buildPaymentOffsetModel">buildPaymentOffsetModel</abbr></a></td><td class="text-right">132</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3717"><abbr title="App\Services\Gstr3bManagedService::buildUserFacingError">buildUserFacingError</abbr></a></td><td class="text-right">132</td></tr>
+       <tr><td><a href="GSTApiService.php.html#364"><abbr title="App\Services\GSTApiService::buildHeaders">buildHeaders</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#463"><abbr title="App\Services\GstApiAuthService::request">request</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="GstIpResolver.php.html#32"><abbr title="App\Services\GstIpResolver::resolve">resolve</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#315"><abbr title="App\Services\Gstr1ManagedFilingService::fileReturn">fileReturn</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#14"><abbr title="App\Services\Gstr1ValidationService::sanitizeTableRows">sanitizeTableRows</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1037"><abbr title="App\Services\Gstr3bManagedService::calculateOffsetLiabilities">calculateOffsetLiabilities</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1619"><abbr title="App\Services\Gstr3bManagedService::refreshDatasetFromTables">refreshDatasetFromTables</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2535"><abbr title="App\Services\Gstr3bManagedService::normalizePaymentData">normalizePaymentData</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2600"><abbr title="App\Services\Gstr3bManagedService::buildSections">buildSections</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3461"><abbr title="App\Services\Gstr3bManagedService::resolveMappedItem">resolveMappedItem</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#189"><abbr title="App\Services\ManagedDocument::uploadInvoices">uploadInvoices</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#67"><abbr title="App\Services\GstApiAuthService::requestOtp">requestOtp</abbr></a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#569"><abbr title="App\Services\Gstr2bManagedService::extractTaxTotals">extractTaxTotals</abbr></a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#141"><abbr title="App\Services\Gstr3bManagedService::buildSavePayloadFromDataset">buildSavePayloadFromDataset</abbr></a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1234"><abbr title="App\Services\Gstr3bManagedService::requestRetSave">requestRetSave</abbr></a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1298"><abbr title="App\Services\Gstr3bManagedService::requestWhitebooksGet">requestWhitebooksGet</abbr></a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1829"><abbr title="App\Services\Gstr3bManagedService::requestJson">requestJson</abbr></a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1931"><abbr title="App\Services\Gstr3bManagedService::extractStructuredPayload">extractStructuredPayload</abbr></a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3666"><abbr title="App\Services\Gstr3bManagedService::normalizeProviderMessage">normalizeProviderMessage</abbr></a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#369"><abbr title="App\Services\GSTSummaryService::sanitizeDebugPayload">sanitizeDebugPayload</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#684"><abbr title="App\Services\GstApiAuthService::extractTxn">extractTxn</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#131"><abbr title="App\Services\GstDashboardPresenter::buildSupplierOverview">buildSupplierOverview</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#385"><abbr title="App\Services\Gstr2bManagedService::normalizeEcomRows">normalizeEcomRows</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#417"><abbr title="App\Services\Gstr2bManagedService::buildSummary">buildSummary</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#263"><abbr title="App\Services\Gstr3bManagedService::prepareFiling">prepareFiling</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#524"><abbr title="App\Services\Gstr3bManagedService::previewOffsetAllocation">previewOffsetAllocation</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#673"><abbr title="App\Services\Gstr3bManagedService::generateChallan">generateChallan</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1100"><abbr title="App\Services\Gstr3bManagedService::fetchAutoLiability">fetchAutoLiability</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1461"><abbr title="App\Services\Gstr3bManagedService::requestWhitebooksRetEvcFile">requestWhitebooksRetEvcFile</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1523"><abbr title="App\Services\Gstr3bManagedService::extractFirstValue">extractFirstValue</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3644"><abbr title="App\Services\Gstr3bManagedService::findProviderErrorCode">findProviderErrorCode</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3844"><abbr title="App\Services\Gstr3bManagedService::findFirstStringByKeys">findFirstStringByKeys</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3865"><abbr title="App\Services\Gstr3bManagedService::findFirstNumberByKeys">findFirstNumberByKeys</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#1246"><abbr title="App\Services\ManagedDocument::checkFinalFilingStatus">checkFinalFilingStatus</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#1360"><abbr title="App\Services\ManagedDocument::sanitizeDebugPayload">sanitizeDebugPayload</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="GSTApiService.php.html#330"><abbr title="App\Services\GSTApiService::extractReference">extractReference</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="GSTFileService.php.html#452"><abbr title="App\Services\GSTFileService::sanitizeResponseStructure">sanitizeResponseStructure</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#66"><abbr title="App\Services\GSTSummaryService::pollProceedStatusUntilComplete">pollProceedStatusUntilComplete</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#324"><abbr title="App\Services\GSTSummaryService::pollSummaryUntilComplete">pollSummaryUntilComplete</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#46"><abbr title="App\Services\GstDashboardPresenter::buildGstr2bSection">buildGstr2bSection</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="GstPublicSearchService.php.html#18"><abbr title="App\Services\GstPublicSearchService::searchByGstin">searchByGstin</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#128"><abbr title="App\Services\Gstr1ManagedFilingService::checkStatus">checkStatus</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#446"><abbr title="App\Services\Gstr3bManagedService::findFirstNumericValueByKeys">findFirstNumericValueByKeys</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2420"><abbr title="App\Services\Gstr3bManagedService::normalizeInwardSup">normalizeInwardSup</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3618"><abbr title="App\Services\Gstr3bManagedService::extractProviderErrorCode">extractProviderErrorCode</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="GSTApiService.php.html#265"><abbr title="App\Services\GSTApiService::sanitizeDiagnosticPreview">sanitizeDiagnosticPreview</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#146"><abbr title="App\Services\GSTSummaryService::checkFinalFilingStatus">checkFinalFilingStatus</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#791"><abbr title="App\Services\GstApiAuthService::extractCookieHeaders">extractCookieHeaders</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#7"><abbr title="App\Services\GstDashboardPresenter::buildGstr2bOverview">buildGstr2bOverview</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#203"><abbr title="App\Services\GstDashboardPresenter::buildMonthlyTrend">buildMonthlyTrend</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#644"><abbr title="App\Services\Gstr2bManagedService::collectArraysByKeys">collectArraysByKeys</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#684"><abbr title="App\Services\Gstr2bManagedService::findFirstStringByKeys">findFirstStringByKeys</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#705"><abbr title="App\Services\Gstr2bManagedService::findFirstNumberByKeys">findFirstNumberByKeys</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#896"><abbr title="App\Services\Gstr2bManagedService::buildAmendmentRows">buildAmendmentRows</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1406"><abbr title="App\Services\Gstr3bManagedService::offsetReturn">offsetReturn</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2338"><abbr title="App\Services\Gstr3bManagedService::normalizeInterSup">normalizeInterSup</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2501"><abbr title="App\Services\Gstr3bManagedService::fallbackInterestLateFeeRowsFromPayments">fallbackInterestLateFeeRowsFromPayments</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3126"><abbr title="App\Services\Gstr3bManagedService::normalizePaymentHead">normalizePaymentHead</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3490"><abbr title="App\Services\Gstr3bManagedService::taxHeadAmountFromTotals">taxHeadAmountFromTotals</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3828"><abbr title="App\Services\Gstr3bManagedService::toFloat">toFloat</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3896"><abbr title="App\Services\Gstr3bManagedService::rowTags">rowTags</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3999"><abbr title="App\Services\Gstr3bManagedService::sectionTaxableAmount">sectionTaxableAmount</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#4010"><abbr title="App\Services\Gstr3bManagedService::sectionTotalTax">sectionTotalTax</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="AdminAuthService.php.html#30"><abbr title="App\Services\AdminAuthService::attemptLogin">attemptLogin</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="AdminAuthorizationService.php.html#24"><abbr title="App\Services\AdminAuthorizationService::getPermissionSlugsForAdmin">getPermissionSlugsForAdmin</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="GSTApiService.php.html#285"><abbr title="App\Services\GSTApiService::sanitizeDiagnosticValue">sanitizeDiagnosticValue</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="GSTFileService.php.html#392"><abbr title="App\Services\GSTFileService::extractErrorMessage">extractErrorMessage</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#191"><abbr title="App\Services\GSTSummaryService::fetchSummary">fetchSummary</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#434"><abbr title="App\Services\GSTSummaryService::maskDebugValue">maskDebugValue</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="GstIpResolver.php.html#81"><abbr title="App\Services\GstIpResolver::normalize">normalize</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#30"><abbr title="App\Services\Gstr1ManagedFilingService::saveReturn">saveReturn</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#234"><abbr title="App\Services\Gstr1ValidationService::sanitizeCdnr">sanitizeCdnr</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#275"><abbr title="App\Services\Gstr1ValidationService::sanitizeHsn">sanitizeHsn</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#341"><abbr title="App\Services\Gstr1ValidationService::normalizeDate">normalizeDate</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#354"><abbr title="App\Services\Gstr2bManagedService::normalizeImportServiceRows">normalizeImportServiceRows</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#670"><abbr title="App\Services\Gstr2bManagedService::findNestedRows">findNestedRows</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#741"><abbr title="App\Services\Gstr2bManagedService::normalizeDate">normalizeDate</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#758"><abbr title="App\Services\Gstr2bManagedService::mapAvailabilityStatus">mapAvailabilityStatus</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#782"><abbr title="App\Services\Gstr2bManagedService::mapEligibility">mapEligibility</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#218"><abbr title="App\Services\Gstr3bManagedService::savePreparedPayload">savePreparedPayload</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1438"><abbr title="App\Services\Gstr3bManagedService::fileReturn">fileReturn</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2079"><abbr title="App\Services\Gstr3bManagedService::findItcTableRowByAliases">findItcTableRowByAliases</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3345"><abbr title="App\Services\Gstr3bManagedService::buildWorkflow">buildWorkflow</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3437"><abbr title="App\Services\Gstr3bManagedService::buildTaxRows">buildTaxRows</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3745"><abbr title="App\Services\Gstr3bManagedService::mergePayloads">mergePayloads</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3883"><abbr title="App\Services\Gstr3bManagedService::classifyRowStatus">classifyRowStatus</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#43"><abbr title="App\Services\ManagedDocument::prepareContext">prepareContext</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="GSTApiService.php.html#196"><abbr title="App\Services\GSTApiService::maskSensitiveHeaders">maskSensitiveHeaders</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="GSTReturnService.php.html#280"><abbr title="App\Services\GSTReturnService::toGstDate">toGstDate</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#457"><abbr title="App\Services\GSTSummaryService::maskEmail">maskEmail</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#715"><abbr title="App\Services\GstApiAuthService::extractTxnFromHeaders">extractTxnFromHeaders</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#840"><abbr title="App\Services\GstApiAuthService::maskSensitiveHeaders">maskSensitiveHeaders</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#232"><abbr title="App\Services\GstDashboardPresenter::monthLabel">monthLabel</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#250"><abbr title="App\Services\GstDashboardPresenter::buildFilters">buildFilters</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#65"><abbr title="App\Services\Gstr1ValidationService::removePlaceholderRows">removePlaceholderRows</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#193"><abbr title="App\Services\Gstr1ValidationService::sanitizeB2b">sanitizeB2b</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#262"><abbr title="App\Services\Gstr1ValidationService::sanitizeNil">sanitizeNil</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#804"><abbr title="App\Services\Gstr2bManagedService::mapNoteType">mapNoteType</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#852"><abbr title="App\Services\Gstr2bManagedService::sumWhere">sumWhere</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#880"><abbr title="App\Services\Gstr2bManagedService::sumRowsByStatus">sumRowsByStatus</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#943"><abbr title="App\Services\Gstr2bManagedService::looksLikeFlatDocument">looksLikeFlatDocument</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#95"><abbr title="App\Services\Gstr3bManagedService::saveReturn">saveReturn</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#464"><abbr title="App\Services\Gstr3bManagedService::indexItcRowsByType">indexItcRowsByType</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2001"><abbr title="App\Services\Gstr3bManagedService::taxRowByNatureAliases">taxRowByNatureAliases</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2038"><abbr title="App\Services\Gstr3bManagedService::itcRowsForTypes">itcRowsForTypes</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2161"><abbr title="App\Services\Gstr3bManagedService::buildSaveSupDetails">buildSaveSupDetails</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2209"><abbr title="App\Services\Gstr3bManagedService::buildSaveInterestLateFee">buildSaveInterestLateFee</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2270"><abbr title="App\Services\Gstr3bManagedService::resolveTypedRow">resolveTypedRow</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2308"><abbr title="App\Services\Gstr3bManagedService::normalizeSupDetails">normalizeSupDetails</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3032"><abbr title="App\Services\Gstr3bManagedService::buildOffsetTraceRows">buildOffsetTraceRows</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3152"><abbr title="App\Services\Gstr3bManagedService::calculateItcOffsetByLaw">calculateItcOffsetByLaw</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3204"><abbr title="App\Services\Gstr3bManagedService::buildSummary">buildSummary</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3596"><abbr title="App\Services\Gstr3bManagedService::extractErrorMessage">extractErrorMessage</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3964"><abbr title="App\Services\Gstr3bManagedService::formatReturnPeriodLabel">formatReturnPeriodLabel</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3974"><abbr title="App\Services\Gstr3bManagedService::hasSectionData">hasSectionData</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#4021"><abbr title="App\Services\Gstr3bManagedService::sectionStatus">sectionStatus</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#1326"><abbr title="App\Services\ManagedDocument::maskEmail">maskEmail</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="GstLedgerBalanceService.php.html#211"><abbr title="App\Services\GstLedgerBalanceService::requestLedgerEndpoint">requestLedgerEndpoint</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="AdminActivityLogger.php.html#9"><abbr title="App\Services\AdminActivityLogger::log">log</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="AdminAuthService.php.html#100"><abbr title="App\Services\AdminAuthService::requestPasswordReset">requestPasswordReset</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="AdminAuthService.php.html#136"><abbr title="App\Services\AdminAuthService::resetPassword">resetPassword</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GSTApiService.php.html#223"><abbr title="App\Services\GSTApiService::maskSecrets">maskSecrets</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GSTApiService.php.html#310"><abbr title="App\Services\GSTApiService::extractErrorMessage">extractErrorMessage</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GSTFileService.php.html#426"><abbr title="App\Services\GSTFileService::maskResponseBody">maskResponseBody</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#400"><abbr title="App\Services\GSTSummaryService::sanitizeDebugPreview">sanitizeDebugPreview</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#476"><abbr title="App\Services\GSTSummaryService::maskGstin">maskGstin</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#490"><abbr title="App\Services\GSTSummaryService::maskPan">maskPan</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#880"><abbr title="App\Services\GstApiAuthService::maskResponseBody">maskResponseBody</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#910"><abbr title="App\Services\GstApiAuthService::extractErrorMessage">extractErrorMessage</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#283"><abbr title="App\Services\GstDashboardPresenter::uniqueOptions">uniqueOptions</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#305"><abbr title="App\Services\GstDashboardPresenter::countWhere">countWhere</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GstLedgerBalanceService.php.html#181"><abbr title="App\Services\GstLedgerBalanceService::parseCashHeadBalances">parseCashHeadBalances</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GstPublicSearchService.php.html#81"><abbr title="App\Services\GstPublicSearchService::hasCredentials">hasCredentials</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr1ManagedFilingService.php.html#651"><abbr title="App\Services\Gstr1ManagedFilingService::extractErrorMessage">extractErrorMessage</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#128"><abbr title="App\Services\Gstr1ValidationService::sanitizeCommonScalars">sanitizeCommonScalars</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#170"><abbr title="App\Services\Gstr1ValidationService::hasAnyString">hasAnyString</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#182"><abbr title="App\Services\Gstr1ValidationService::hasAnyNonZero">hasAnyNonZero</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#216"><abbr title="App\Services\Gstr1ValidationService::sanitizeB2cs">sanitizeB2cs</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#315"><abbr title="App\Services\Gstr1ValidationService::toDecimal">toDecimal</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#328"><abbr title="App\Services\Gstr1ValidationService::toInt">toInt</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#599"><abbr title="App\Services\Gstr2bManagedService::buildHeaders">buildHeaders</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#626"><abbr title="App\Services\Gstr2bManagedService::extractErrorMessage">extractErrorMessage</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#727"><abbr title="App\Services\Gstr2bManagedService::normalizeRows">normalizeRows</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#794"><abbr title="App\Services\Gstr2bManagedService::mapYesNo">mapYesNo</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#819"><abbr title="App\Services\Gstr2bManagedService::countWhere">countWhere</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#868"><abbr title="App\Services\Gstr2bManagedService::sumRows">sumRows</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#928"><abbr title="App\Services\Gstr2bManagedService::looksLikeFlatInvoice">looksLikeFlatInvoice</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#933"><abbr title="App\Services\Gstr2bManagedService::looksLikeFlatNote">looksLikeFlatNote</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr2bManagedService.php.html#938"><abbr title="App\Services\Gstr2bManagedService::looksLikeFlatImport">looksLikeFlatImport</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#422"><abbr title="App\Services\Gstr3bManagedService::autoSubtotal">autoSubtotal</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1358"><abbr title="App\Services\Gstr3bManagedService::checkReturnStatus">checkReturnStatus</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1737"><abbr title="App\Services\Gstr3bManagedService::applyLedgerBalancesToDataset">applyLedgerBalancesToDataset</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1953"><abbr title="App\Services\Gstr3bManagedService::buildSavePayload">buildSavePayload</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1984"><abbr title="App\Services\Gstr3bManagedService::taxRowByNature">taxRowByNature</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2020"><abbr title="App\Services\Gstr3bManagedService::interSupRowsByRecipient">interSupRowsByRecipient</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2123"><abbr title="App\Services\Gstr3bManagedService::inwardSupplyRow">inwardSupplyRow</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2138"><abbr title="App\Services\Gstr3bManagedService::interestRowsToTaxTotals">interestRowsToTaxTotals</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2185"><abbr title="App\Services\Gstr3bManagedService::buildSaveItcElg">buildSaveItcElg</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3081"><abbr title="App\Services\Gstr3bManagedService::normalizeCashLedgerHeadBreakdown">normalizeCashLedgerHeadBreakdown</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3104"><abbr title="App\Services\Gstr3bManagedService::sumTaxHeadGroups">sumTaxHeadGroups</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3284"><abbr title="App\Services\Gstr3bManagedService::buildOverviewCards">buildOverviewCards</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3336"><abbr title="App\Services\Gstr3bManagedService::buildAlerts">buildAlerts</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3569"><abbr title="App\Services\Gstr3bManagedService::buildHeaders">buildHeaders</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3800"><abbr title="App\Services\Gstr3bManagedService::parsePaymentLedgerBalances">parsePaymentLedgerBalances</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3987"><abbr title="App\Services\Gstr3bManagedService::datasetSectionRowCount">datasetSectionRowCount</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#4032"><abbr title="App\Services\Gstr3bManagedService::findRowAmount">findRowAmount</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#1311"><abbr title="App\Services\ManagedDocument::maskGstin">maskGstin</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="ManagedDocument.php.html#1345"><abbr title="App\Services\ManagedDocument::maskPan">maskPan</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="GstLedgerBalanceService.php.html#18"><abbr title="App\Services\GstLedgerBalanceService::fetch">fetch</abbr></a></td><td class="text-right">10</td></tr>
+       <tr><td><a href="AdminAuthService.php.html#78"><abbr title="App\Services\AdminAuthService::logout">logout</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="AdminAuthorizationService.php.html#7"><abbr title="App\Services\AdminAuthorizationService::getRolesForAdmin">getRolesForAdmin</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="GSTSummaryService.php.html#18"><abbr title="App\Services\GSTSummaryService::generateSummary">generateSummary</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="GstApiAuthService.php.html#637"><abbr title="App\Services\GstApiAuthService::buildHeaders">buildHeaders</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="GstDashboardPresenter.php.html#296"><abbr title="App\Services\GstDashboardPresenter::sum">sum</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr1ValidationService.php.html#300"><abbr title="App\Services\Gstr1ValidationService::sanitizeDocIssue">sanitizeDocIssue</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#126"><abbr title="App\Services\Gstr3bManagedService::buildDatasetFromPayload">buildDatasetFromPayload</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#428"><abbr title="App\Services\Gstr3bManagedService::mergeAutoTaxTotals">mergeAutoTaxTotals</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1383"><abbr title="App\Services\Gstr3bManagedService::fetchReturnSummary">fetchReturnSummary</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1510"><abbr title="App\Services\Gstr3bManagedService::flowFailure">flowFailure</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1547"><abbr title="App\Services\Gstr3bManagedService::derivePan">derivePan</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1812"><abbr title="App\Services\Gstr3bManagedService::requestConfiguredEndpoint">requestConfiguredEndpoint</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1897"><abbr title="App\Services\Gstr3bManagedService::buildDashboardDataset">buildDashboardDataset</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#1978"><abbr title="App\Services\Gstr3bManagedService::tableRows">tableRows</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2062"><abbr title="App\Services\Gstr3bManagedService::buildSaveItcRowsFromTable">buildSaveItcRowsFromTable</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2102"><abbr title="App\Services\Gstr3bManagedService::sumTaxHeadFromTypedRows">sumTaxHeadFromTypedRows</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2175"><abbr title="App\Services\Gstr3bManagedService::buildSaveInterSup">buildSaveInterSup</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2196"><abbr title="App\Services\Gstr3bManagedService::buildSaveInwardSup">buildSaveInwardSup</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2258"><abbr title="App\Services\Gstr3bManagedService::buildSaveTaxTypeRows">buildSaveTaxTypeRows</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2375"><abbr title="App\Services\Gstr3bManagedService::normalizeItc">normalizeItc</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2402"><abbr title="App\Services\Gstr3bManagedService::buildNetItcRows">buildNetItcRows</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#2590"><abbr title="App\Services\Gstr3bManagedService::normalizeEcommerce">normalizeEcommerce</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3071"><abbr title="App\Services\Gstr3bManagedService::normalizeTaxHeadAmounts">normalizeTaxHeadAmounts</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3116"><abbr title="App\Services\Gstr3bManagedService::cashLedgerComponentTotals">cashLedgerComponentTotals</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3192"><abbr title="App\Services\Gstr3bManagedService::applyCreditOffset">applyCreditOffset</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3322"><abbr title="App\Services\Gstr3bManagedService::buildSectionCards">buildSectionCards</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3354"><abbr title="App\Services\Gstr3bManagedService::buildIndexRows">buildIndexRows</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3381"><abbr title="App\Services\Gstr3bManagedService::buildAnalytics">buildAnalytics</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3531"><abbr title="App\Services\Gstr3bManagedService::emptyIndexRows">emptyIndexRows</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3549"><abbr title="App\Services\Gstr3bManagedService::emptySections">emptySections</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3761"><abbr title="App\Services\Gstr3bManagedService::normalizeRows">normalizeRows</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3785"><abbr title="App\Services\Gstr3bManagedService::extractLedgerHeadBreakdown">extractLedgerHeadBreakdown</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3921"><abbr title="App\Services\Gstr3bManagedService::sumByKey">sumByKey</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="Gstr3bManagedService.php.html#3939"><abbr title="App\Services\Gstr3bManagedService::sumTaxRows">sumTaxRows</abbr></a></td><td class="text-right">6</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <footer>
+    <hr/>
+    <p>
+     <small>Generated by <a href="https://github.com/sebastianbergmann/php-code-coverage" target="_top">php-code-coverage 11.0.12</a> using <a href="https://www.php.net/" target="_top">PHP 8.3.28</a> and <a href="https://phpunit.de/">PHPUnit 11.5.50</a> at Tue Oct 27 11:05:35 UTC 2026.</small>
+    </p>
+   </footer>
+  </div>
+  <script src="../_js/jquery.min.js?v=11.0.12" type="text/javascript"></script>
+  <script src="../_js/d3.min.js?v=11.0.12" type="text/javascript"></script>
+  <script src="../_js/nv.d3.min.js?v=11.0.12" type="text/javascript"></script>
+  <script type="text/javascript">
+$(document).ready(function() {
+  nv.addGraph(function() {
+    var chart = nv.models.multiBarChart();
+    chart.tooltips(false)
+      .showControls(false)
+      .showLegend(false)
+      .reduceXTicks(false)
+      .staggerLabels(true)
+      .yAxis.tickFormat(d3.format('d'));
+
+    d3.select('#classCoverageDistribution svg')
+      .datum(getCoverageDistributionData([18,0,0,0,0,0,1,0,0,0,0,0], "Class Coverage"))
+      .transition().duration(500).call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  nv.addGraph(function() {
+    var chart = nv.models.multiBarChart();
+    chart.tooltips(false)
+      .showControls(false)
+      .showLegend(false)
+      .reduceXTicks(false)
+      .staggerLabels(true)
+      .yAxis.tickFormat(d3.format('d'));
+
+    d3.select('#methodCoverageDistribution svg')
+      .datum(getCoverageDistributionData([300,0,0,0,0,0,0,0,0,2,0,5], "Method Coverage"))
+      .transition().duration(500).call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  function getCoverageDistributionData(data, label) {
+    var labels = [
+      '0%',
+      '0-10%',
+      '10-20%',
+      '20-30%',
+      '30-40%',
+      '40-50%',
+      '50-60%',
+      '60-70%',
+      '70-80%',
+      '80-90%',
+      '90-100%',
+      '100%'
+    ];
+    var values = [];
+    $.each(labels, function(key) {
+      values.push({x: labels[key], y: data[key]});
+    });
+
+    return [
+      {
+        key: label,
+        values: values,
+        color: "#4572A7"
+      }
+    ];
+  }
+  nv.addGraph(function() {
+    var chart = nv.models.scatterChart()
+      .showDistX(true)
+      .showDistY(true)
+      .showLegend(false)
+      .forceX([0, 100]);
+    chart.tooltipContent(function(graph) {
+      return '<p>' + graph.point.class + '</p>';
+    });
+
+    chart.xAxis.axisLabel('Code Coverage (in percent)');
+    chart.yAxis.axisLabel('Cyclomatic Complexity');
+
+    d3.select('#classComplexity svg')
+      .datum(getComplexityData([[0,3,"<a href=\"AdminActivityLogger.php.html#7\">App\\Services\\AdminActivityLogger<\/a>"],[0,14,"<a href=\"AdminAuthService.php.html#11\">App\\Services\\AdminAuthService<\/a>"],[0,8,"<a href=\"AdminAuthorizationService.php.html#5\">App\\Services\\AdminAuthorizationService<\/a>"],[0,61,"<a href=\"GSTApiService.php.html#10\">App\\Services\\GSTApiService<\/a>"],[0,2,"<a href=\"GSTAuthenticationService.php.html#21\">App\\Services\\GSTAuthenticationService<\/a>"],[0,44,"<a href=\"GSTFileService.php.html#9\">App\\Services\\GSTFileService<\/a>"],[0,38,"<a href=\"GSTReturnService.php.html#8\">App\\Services\\GSTReturnService<\/a>"],[0,58,"<a href=\"GSTSummaryService.php.html#7\">App\\Services\\GSTSummaryService<\/a>"],[0,2,"<a href=\"GSTUploadService.php.html#7\">App\\Services\\GSTUploadService<\/a>"],[0,99,"<a href=\"GstApiAuthService.php.html#26\">App\\Services\\GstApiAuthService<\/a>"],[0,57,"<a href=\"GstDashboardPresenter.php.html#5\">App\\Services\\GstDashboardPresenter<\/a>"],[0,16,"<a href=\"GstIpResolver.php.html#18\">App\\Services\\GstIpResolver<\/a>"],[57.87234042553191,53,"<a href=\"GstLedgerBalanceService.php.html#9\">App\\Services\\GstLedgerBalanceService<\/a>"],[0,11,"<a href=\"GstPublicSearchService.php.html#9\">App\\Services\\GstPublicSearchService<\/a>"],[0,41,"<a href=\"Gstr1ManagedFilingService.php.html#9\">App\\Services\\Gstr1ManagedFilingService<\/a>"],[0,87,"<a href=\"Gstr1ValidationService.php.html#5\">App\\Services\\Gstr1ValidationService<\/a>"],[0,200,"<a href=\"Gstr2bManagedService.php.html#9\">App\\Services\\Gstr2bManagedService<\/a>"],[0,683,"<a href=\"Gstr3bManagedService.php.html#9\">App\\Services\\Gstr3bManagedService<\/a>"],[0,159,"<a href=\"ManagedDocument.php.html#10\">App\\Services\\ManagedDocument<\/a>"]], 'Class Complexity'))
+      .transition()
+      .duration(500)
+      .call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  nv.addGraph(function() {
+    var chart = nv.models.scatterChart()
+      .showDistX(true)
+      .showDistY(true)
+      .showLegend(false)
+      .forceX([0, 100]);
+    chart.tooltipContent(function(graph) {
+      return '<p>' + graph.point.class + '</p>';
+    });
+
+    chart.xAxis.axisLabel('Code Coverage (in percent)');
+    chart.yAxis.axisLabel('Method Complexity');
+
+    d3.select('#methodComplexity svg')
+      .datum(getComplexityData([[0,3,"<a href=\"AdminActivityLogger.php.html#9\">App\\Services\\AdminActivityLogger::log<\/a>"],[0,1,"<a href=\"AdminAuthService.php.html#20\">App\\Services\\AdminAuthService::__construct<\/a>"],[0,5,"<a href=\"AdminAuthService.php.html#30\">App\\Services\\AdminAuthService::attemptLogin<\/a>"],[0,2,"<a href=\"AdminAuthService.php.html#78\">App\\Services\\AdminAuthService::logout<\/a>"],[0,3,"<a href=\"AdminAuthService.php.html#100\">App\\Services\\AdminAuthService::requestPasswordReset<\/a>"],[0,3,"<a href=\"AdminAuthService.php.html#136\">App\\Services\\AdminAuthService::resetPassword<\/a>"],[0,2,"<a href=\"AdminAuthorizationService.php.html#7\">App\\Services\\AdminAuthorizationService::getRolesForAdmin<\/a>"],[0,5,"<a href=\"AdminAuthorizationService.php.html#24\">App\\Services\\AdminAuthorizationService::getPermissionSlugsForAdmin<\/a>"],[0,1,"<a href=\"AdminAuthorizationService.php.html#53\">App\\Services\\AdminAuthorizationService::syncSessionAccess<\/a>"],[0,1,"<a href=\"GSTApiService.php.html#15\">App\\Services\\GSTApiService::__construct<\/a>"],[0,1,"<a href=\"GSTApiService.php.html#24\">App\\Services\\GSTApiService::formatResponse<\/a>"],[0,20,"<a href=\"GSTApiService.php.html#40\">App\\Services\\GSTApiService::executeRequest<\/a>"],[0,4,"<a href=\"GSTApiService.php.html#196\">App\\Services\\GSTApiService::maskSensitiveHeaders<\/a>"],[0,3,"<a href=\"GSTApiService.php.html#223\">App\\Services\\GSTApiService::maskSecrets<\/a>"],[0,1,"<a href=\"GSTApiService.php.html#256\">App\\Services\\GSTApiService::maskUrl<\/a>"],[0,6,"<a href=\"GSTApiService.php.html#265\">App\\Services\\GSTApiService::sanitizeDiagnosticPreview<\/a>"],[0,5,"<a href=\"GSTApiService.php.html#285\">App\\Services\\GSTApiService::sanitizeDiagnosticValue<\/a>"],[0,3,"<a href=\"GSTApiService.php.html#310\">App\\Services\\GSTApiService::extractErrorMessage<\/a>"],[0,7,"<a href=\"GSTApiService.php.html#330\">App\\Services\\GSTApiService::extractReference<\/a>"],[0,10,"<a href=\"GSTApiService.php.html#364\">App\\Services\\GSTApiService::buildHeaders<\/a>"],[0,1,"<a href=\"GSTAuthenticationService.php.html#26\">App\\Services\\GSTAuthenticationService::__construct<\/a>"],[0,1,"<a href=\"GSTAuthenticationService.php.html#32\">App\\Services\\GSTAuthenticationService::requestEvcOtp<\/a>"],[0,1,"<a href=\"GSTFileService.php.html#13\">App\\Services\\GSTFileService::__construct<\/a>"],[0,26,"<a href=\"GSTFileService.php.html#40\">App\\Services\\GSTFileService::fileReturn<\/a>"],[0,1,"<a href=\"GSTFileService.php.html#378\">App\\Services\\GSTFileService::failure<\/a>"],[0,5,"<a href=\"GSTFileService.php.html#392\">App\\Services\\GSTFileService::extractErrorMessage<\/a>"],[0,1,"<a href=\"GSTFileService.php.html#414\">App\\Services\\GSTFileService::maskUrl<\/a>"],[0,3,"<a href=\"GSTFileService.php.html#426\">App\\Services\\GSTFileService::maskResponseBody<\/a>"],[0,7,"<a href=\"GSTFileService.php.html#452\">App\\Services\\GSTFileService::sanitizeResponseStructure<\/a>"],[0,1,"<a href=\"GSTReturnService.php.html#14\">App\\Services\\GSTReturnService::__construct<\/a>"],[0,33,"<a href=\"GSTReturnService.php.html#24\">App\\Services\\GSTReturnService::generateGstr1Json<\/a>"],[0,4,"<a href=\"GSTReturnService.php.html#280\">App\\Services\\GSTReturnService::toGstDate<\/a>"],[0,1,"<a href=\"GSTSummaryService.php.html#12\">App\\Services\\GSTSummaryService::__construct<\/a>"],[0,2,"<a href=\"GSTSummaryService.php.html#18\">App\\Services\\GSTSummaryService::generateSummary<\/a>"],[0,7,"<a href=\"GSTSummaryService.php.html#66\">App\\Services\\GSTSummaryService::pollProceedStatusUntilComplete<\/a>"],[0,6,"<a href=\"GSTSummaryService.php.html#146\">App\\Services\\GSTSummaryService::checkFinalFilingStatus<\/a>"],[0,5,"<a href=\"GSTSummaryService.php.html#191\">App\\Services\\GSTSummaryService::fetchSummary<\/a>"],[0,1,"<a href=\"GSTSummaryService.php.html#300\">App\\Services\\GSTSummaryService::fetchHsnSummary<\/a>"],[0,7,"<a href=\"GSTSummaryService.php.html#324\">App\\Services\\GSTSummaryService::pollSummaryUntilComplete<\/a>"],[0,1,"<a href=\"GSTSummaryService.php.html#348\">App\\Services\\GSTSummaryService::fetchReturnStatus<\/a>"],[0,8,"<a href=\"GSTSummaryService.php.html#369\">App\\Services\\GSTSummaryService::sanitizeDebugPayload<\/a>"],[0,3,"<a href=\"GSTSummaryService.php.html#400\">App\\Services\\GSTSummaryService::sanitizeDebugPreview<\/a>"],[0,1,"<a href=\"GSTSummaryService.php.html#414\">App\\Services\\GSTSummaryService::extractAckNumber<\/a>"],[0,1,"<a href=\"GSTSummaryService.php.html#425\">App\\Services\\GSTSummaryService::extractArn<\/a>"],[0,5,"<a href=\"GSTSummaryService.php.html#434\">App\\Services\\GSTSummaryService::maskDebugValue<\/a>"],[0,4,"<a href=\"GSTSummaryService.php.html#457\">App\\Services\\GSTSummaryService::maskEmail<\/a>"],[0,3,"<a href=\"GSTSummaryService.php.html#476\">App\\Services\\GSTSummaryService::maskGstin<\/a>"],[0,3,"<a href=\"GSTSummaryService.php.html#490\">App\\Services\\GSTSummaryService::maskPan<\/a>"],[0,1,"<a href=\"GSTUploadService.php.html#12\">App\\Services\\GSTUploadService::__construct<\/a>"],[0,1,"<a href=\"GSTUploadService.php.html#18\">App\\Services\\GSTUploadService::uploadReturn<\/a>"],[0,1,"<a href=\"GstApiAuthService.php.html#37\">App\\Services\\GstApiAuthService::__construct<\/a>"],[0,1,"<a href=\"GstApiAuthService.php.html#45\">App\\Services\\GstApiAuthService::setCookieHeaders<\/a>"],[0,9,"<a href=\"GstApiAuthService.php.html#67\">App\\Services\\GstApiAuthService::requestOtp<\/a>"],[0,17,"<a href=\"GstApiAuthService.php.html#141\">App\\Services\\GstApiAuthService::requestEvcOtp<\/a>"],[0,16,"<a href=\"GstApiAuthService.php.html#367\">App\\Services\\GstApiAuthService::requestAuthToken<\/a>"],[0,10,"<a href=\"GstApiAuthService.php.html#463\">App\\Services\\GstApiAuthService::request<\/a>"],[0,2,"<a href=\"GstApiAuthService.php.html#637\">App\\Services\\GstApiAuthService::buildHeaders<\/a>"],[0,1,"<a href=\"GstApiAuthService.php.html#663\">App\\Services\\GstApiAuthService::failure<\/a>"],[0,8,"<a href=\"GstApiAuthService.php.html#684\">App\\Services\\GstApiAuthService::extractTxn<\/a>"],[0,4,"<a href=\"GstApiAuthService.php.html#715\">App\\Services\\GstApiAuthService::extractTxnFromHeaders<\/a>"],[0,12,"<a href=\"GstApiAuthService.php.html#742\">App\\Services\\GstApiAuthService::flattenResponseHeaders<\/a>"],[0,6,"<a href=\"GstApiAuthService.php.html#791\">App\\Services\\GstApiAuthService::extractCookieHeaders<\/a>"],[0,1,"<a href=\"GstApiAuthService.php.html#830\">App\\Services\\GstApiAuthService::normalizeCookieHeader<\/a>"],[0,4,"<a href=\"GstApiAuthService.php.html#840\">App\\Services\\GstApiAuthService::maskSensitiveHeaders<\/a>"],[0,1,"<a href=\"GstApiAuthService.php.html#866\">App\\Services\\GstApiAuthService::maskUrl<\/a>"],[0,3,"<a href=\"GstApiAuthService.php.html#880\">App\\Services\\GstApiAuthService::maskResponseBody<\/a>"],[0,3,"<a href=\"GstApiAuthService.php.html#910\">App\\Services\\GstApiAuthService::extractErrorMessage<\/a>"],[0,6,"<a href=\"GstDashboardPresenter.php.html#7\">App\\Services\\GstDashboardPresenter::buildGstr2bOverview<\/a>"],[0,7,"<a href=\"GstDashboardPresenter.php.html#46\">App\\Services\\GstDashboardPresenter::buildGstr2bSection<\/a>"],[0,1,"<a href=\"GstDashboardPresenter.php.html#82\">App\\Services\\GstDashboardPresenter::normalizeRows<\/a>"],[0,11,"<a href=\"GstDashboardPresenter.php.html#87\">App\\Services\\GstDashboardPresenter::normalizeStatementRows<\/a>"],[0,8,"<a href=\"GstDashboardPresenter.php.html#131\">App\\Services\\GstDashboardPresenter::buildSupplierOverview<\/a>"],[0,1,"<a href=\"GstDashboardPresenter.php.html#193\">App\\Services\\GstDashboardPresenter::buildSupplierDistribution<\/a>"],[0,6,"<a href=\"GstDashboardPresenter.php.html#203\">App\\Services\\GstDashboardPresenter::buildMonthlyTrend<\/a>"],[0,4,"<a href=\"GstDashboardPresenter.php.html#232\">App\\Services\\GstDashboardPresenter::monthLabel<\/a>"],[0,4,"<a href=\"GstDashboardPresenter.php.html#250\">App\\Services\\GstDashboardPresenter::buildFilters<\/a>"],[0,1,"<a href=\"GstDashboardPresenter.php.html#271\">App\\Services\\GstDashboardPresenter::buildTotals<\/a>"],[0,3,"<a href=\"GstDashboardPresenter.php.html#283\">App\\Services\\GstDashboardPresenter::uniqueOptions<\/a>"],[0,2,"<a href=\"GstDashboardPresenter.php.html#296\">App\\Services\\GstDashboardPresenter::sum<\/a>"],[0,3,"<a href=\"GstDashboardPresenter.php.html#305\">App\\Services\\GstDashboardPresenter::countWhere<\/a>"],[0,10,"<a href=\"GstIpResolver.php.html#32\">App\\Services\\GstIpResolver::resolve<\/a>"],[0,5,"<a href=\"GstIpResolver.php.html#81\">App\\Services\\GstIpResolver::normalize<\/a>"],[0,1,"<a href=\"GstIpResolver.php.html#111\">App\\Services\\GstIpResolver::isUsable<\/a>"],[100,1,"<a href=\"GstLedgerBalanceService.php.html#13\">App\\Services\\GstLedgerBalanceService::__construct<\/a>"],[84.21052631578947,10,"<a href=\"GstLedgerBalanceService.php.html#18\">App\\Services\\GstLedgerBalanceService::fetch<\/a>"],[100,6,"<a href=\"GstLedgerBalanceService.php.html#89\">App\\Services\\GstLedgerBalanceService::parseBalances<\/a>"],[0,12,"<a href=\"GstLedgerBalanceService.php.html#124\">App\\Services\\GstLedgerBalanceService::parsePaymentBalances<\/a>"],[0,3,"<a href=\"GstLedgerBalanceService.php.html#181\">App\\Services\\GstLedgerBalanceService::parseCashHeadBalances<\/a>"],[100,2,"<a href=\"GstLedgerBalanceService.php.html#206\">App\\Services\\GstLedgerBalanceService::isFiniteNumeric<\/a>"],[81.81818181818183,12,"<a href=\"GstLedgerBalanceService.php.html#211\">App\\Services\\GstLedgerBalanceService::requestLedgerEndpoint<\/a>"],[100,2,"<a href=\"GstLedgerBalanceService.php.html#290\">App\\Services\\GstLedgerBalanceService::numericValue<\/a>"],[0,1,"<a href=\"GstLedgerBalanceService.php.html#295\">App\\Services\\GstLedgerBalanceService::emptyResponse<\/a>"],[100,3,"<a href=\"GstLedgerBalanceService.php.html#309\">App\\Services\\GstLedgerBalanceService::unwrapResponseData<\/a>"],[0,1,"<a href=\"GstLedgerBalanceService.php.html#318\">App\\Services\\GstLedgerBalanceService::emptyBalances<\/a>"],[0,1,"<a href=\"GstPublicSearchService.php.html#13\">App\\Services\\GstPublicSearchService::__construct<\/a>"],[0,7,"<a href=\"GstPublicSearchService.php.html#18\">App\\Services\\GstPublicSearchService::searchByGstin<\/a>"],[0,3,"<a href=\"GstPublicSearchService.php.html#81\">App\\Services\\GstPublicSearchService::hasCredentials<\/a>"],[0,1,"<a href=\"Gstr1ManagedFilingService.php.html#13\">App\\Services\\Gstr1ManagedFilingService::__construct<\/a>"],[0,5,"<a href=\"Gstr1ManagedFilingService.php.html#30\">App\\Services\\Gstr1ManagedFilingService::saveReturn<\/a>"],[0,7,"<a href=\"Gstr1ManagedFilingService.php.html#128\">App\\Services\\Gstr1ManagedFilingService::checkStatus<\/a>"],[0,1,"<a href=\"Gstr1ManagedFilingService.php.html#251\">App\\Services\\Gstr1ManagedFilingService::proceedToFile<\/a>"],[0,1,"<a href=\"Gstr1ManagedFilingService.php.html#283\">App\\Services\\Gstr1ManagedFilingService::fetchSummary<\/a>"],[0,10,"<a href=\"Gstr1ManagedFilingService.php.html#315\">App\\Services\\Gstr1ManagedFilingService::fileReturn<\/a>"],[0,11,"<a href=\"Gstr1ManagedFilingService.php.html#442\">App\\Services\\Gstr1ManagedFilingService::request<\/a>"],[0,1,"<a href=\"Gstr1ManagedFilingService.php.html#608\">App\\Services\\Gstr1ManagedFilingService::buildHeaders<\/a>"],[0,3,"<a href=\"Gstr1ManagedFilingService.php.html#651\">App\\Services\\Gstr1ManagedFilingService::extractErrorMessage<\/a>"],[0,1,"<a href=\"Gstr1ManagedFilingService.php.html#686\">App\\Services\\Gstr1ManagedFilingService::failure<\/a>"],[0,10,"<a href=\"Gstr1ValidationService.php.html#14\">App\\Services\\Gstr1ValidationService::sanitizeTableRows<\/a>"],[0,4,"<a href=\"Gstr1ValidationService.php.html#65\">App\\Services\\Gstr1ValidationService::removePlaceholderRows<\/a>"],[0,17,"<a href=\"Gstr1ValidationService.php.html#84\">App\\Services\\Gstr1ValidationService::validateFinalJson<\/a>"],[0,3,"<a href=\"Gstr1ValidationService.php.html#128\">App\\Services\\Gstr1ValidationService::sanitizeCommonScalars<\/a>"],[0,13,"<a href=\"Gstr1ValidationService.php.html#139\">App\\Services\\Gstr1ValidationService::isPlaceholderRow<\/a>"],[0,3,"<a href=\"Gstr1ValidationService.php.html#170\">App\\Services\\Gstr1ValidationService::hasAnyString<\/a>"],[0,3,"<a href=\"Gstr1ValidationService.php.html#182\">App\\Services\\Gstr1ValidationService::hasAnyNonZero<\/a>"],[0,4,"<a href=\"Gstr1ValidationService.php.html#193\">App\\Services\\Gstr1ValidationService::sanitizeB2b<\/a>"],[0,3,"<a href=\"Gstr1ValidationService.php.html#216\">App\\Services\\Gstr1ValidationService::sanitizeB2cs<\/a>"],[0,5,"<a href=\"Gstr1ValidationService.php.html#234\">App\\Services\\Gstr1ValidationService::sanitizeCdnr<\/a>"],[0,4,"<a href=\"Gstr1ValidationService.php.html#262\">App\\Services\\Gstr1ValidationService::sanitizeNil<\/a>"],[0,5,"<a href=\"Gstr1ValidationService.php.html#275\">App\\Services\\Gstr1ValidationService::sanitizeHsn<\/a>"],[0,2,"<a href=\"Gstr1ValidationService.php.html#300\">App\\Services\\Gstr1ValidationService::sanitizeDocIssue<\/a>"],[0,3,"<a href=\"Gstr1ValidationService.php.html#315\">App\\Services\\Gstr1ValidationService::toDecimal<\/a>"],[0,3,"<a href=\"Gstr1ValidationService.php.html#328\">App\\Services\\Gstr1ValidationService::toInt<\/a>"],[0,5,"<a href=\"Gstr1ValidationService.php.html#341\">App\\Services\\Gstr1ValidationService::normalizeDate<\/a>"],[0,1,"<a href=\"Gstr2bManagedService.php.html#14\">App\\Services\\Gstr2bManagedService::__construct<\/a>"],[0,16,"<a href=\"Gstr2bManagedService.php.html#20\">App\\Services\\Gstr2bManagedService::fetchReturn<\/a>"],[0,1,"<a href=\"Gstr2bManagedService.php.html#93\">App\\Services\\Gstr2bManagedService::normalizeDataset<\/a>"],[0,17,"<a href=\"Gstr2bManagedService.php.html#153\">App\\Services\\Gstr2bManagedService::normalizeB2bRows<\/a>"],[0,17,"<a href=\"Gstr2bManagedService.php.html#209\">App\\Services\\Gstr2bManagedService::normalizeCdnrRows<\/a>"],[0,14,"<a href=\"Gstr2bManagedService.php.html#267\">App\\Services\\Gstr2bManagedService::normalizeIsdRows<\/a>"],[0,14,"<a href=\"Gstr2bManagedService.php.html#314\">App\\Services\\Gstr2bManagedService::normalizeImportGoodsRows<\/a>"],[0,5,"<a href=\"Gstr2bManagedService.php.html#354\">App\\Services\\Gstr2bManagedService::normalizeImportServiceRows<\/a>"],[0,8,"<a href=\"Gstr2bManagedService.php.html#385\">App\\Services\\Gstr2bManagedService::normalizeEcomRows<\/a>"],[0,8,"<a href=\"Gstr2bManagedService.php.html#417\">App\\Services\\Gstr2bManagedService::buildSummary<\/a>"],[0,1,"<a href=\"Gstr2bManagedService.php.html#528\">App\\Services\\Gstr2bManagedService::emptyDataset<\/a>"],[0,9,"<a href=\"Gstr2bManagedService.php.html#569\">App\\Services\\Gstr2bManagedService::extractTaxTotals<\/a>"],[0,3,"<a href=\"Gstr2bManagedService.php.html#599\">App\\Services\\Gstr2bManagedService::buildHeaders<\/a>"],[0,3,"<a href=\"Gstr2bManagedService.php.html#626\">App\\Services\\Gstr2bManagedService::extractErrorMessage<\/a>"],[0,6,"<a href=\"Gstr2bManagedService.php.html#644\">App\\Services\\Gstr2bManagedService::collectArraysByKeys<\/a>"],[0,5,"<a href=\"Gstr2bManagedService.php.html#670\">App\\Services\\Gstr2bManagedService::findNestedRows<\/a>"],[0,6,"<a href=\"Gstr2bManagedService.php.html#684\">App\\Services\\Gstr2bManagedService::findFirstStringByKeys<\/a>"],[0,6,"<a href=\"Gstr2bManagedService.php.html#705\">App\\Services\\Gstr2bManagedService::findFirstNumberByKeys<\/a>"],[0,3,"<a href=\"Gstr2bManagedService.php.html#727\">App\\Services\\Gstr2bManagedService::normalizeRows<\/a>"],[0,5,"<a href=\"Gstr2bManagedService.php.html#741\">App\\Services\\Gstr2bManagedService::normalizeDate<\/a>"],[0,5,"<a href=\"Gstr2bManagedService.php.html#758\">App\\Services\\Gstr2bManagedService::mapAvailabilityStatus<\/a>"],[0,5,"<a href=\"Gstr2bManagedService.php.html#782\">App\\Services\\Gstr2bManagedService::mapEligibility<\/a>"],[0,3,"<a href=\"Gstr2bManagedService.php.html#794\">App\\Services\\Gstr2bManagedService::mapYesNo<\/a>"],[0,4,"<a href=\"Gstr2bManagedService.php.html#804\">App\\Services\\Gstr2bManagedService::mapNoteType<\/a>"],[0,3,"<a href=\"Gstr2bManagedService.php.html#819\">App\\Services\\Gstr2bManagedService::countWhere<\/a>"],[0,1,"<a href=\"Gstr2bManagedService.php.html#831\">App\\Services\\Gstr2bManagedService::filterRowsByStatus<\/a>"],[0,1,"<a href=\"Gstr2bManagedService.php.html#838\">App\\Services\\Gstr2bManagedService::buildTaxBucketRow<\/a>"],[0,4,"<a href=\"Gstr2bManagedService.php.html#852\">App\\Services\\Gstr2bManagedService::sumWhere<\/a>"],[0,3,"<a href=\"Gstr2bManagedService.php.html#868\">App\\Services\\Gstr2bManagedService::sumRows<\/a>"],[0,4,"<a href=\"Gstr2bManagedService.php.html#880\">App\\Services\\Gstr2bManagedService::sumRowsByStatus<\/a>"],[0,6,"<a href=\"Gstr2bManagedService.php.html#896\">App\\Services\\Gstr2bManagedService::buildAmendmentRows<\/a>"],[0,3,"<a href=\"Gstr2bManagedService.php.html#928\">App\\Services\\Gstr2bManagedService::looksLikeFlatInvoice<\/a>"],[0,3,"<a href=\"Gstr2bManagedService.php.html#933\">App\\Services\\Gstr2bManagedService::looksLikeFlatNote<\/a>"],[0,3,"<a href=\"Gstr2bManagedService.php.html#938\">App\\Services\\Gstr2bManagedService::looksLikeFlatImport<\/a>"],[0,4,"<a href=\"Gstr2bManagedService.php.html#943\">App\\Services\\Gstr2bManagedService::looksLikeFlatDocument<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#14\">App\\Services\\Gstr3bManagedService::__construct<\/a>"],[0,18,"<a href=\"Gstr3bManagedService.php.html#21\">App\\Services\\Gstr3bManagedService::fetchReturn<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#95\">App\\Services\\Gstr3bManagedService::saveReturn<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#126\">App\\Services\\Gstr3bManagedService::buildDatasetFromPayload<\/a>"],[0,9,"<a href=\"Gstr3bManagedService.php.html#141\">App\\Services\\Gstr3bManagedService::buildSavePayloadFromDataset<\/a>"],[0,5,"<a href=\"Gstr3bManagedService.php.html#218\">App\\Services\\Gstr3bManagedService::savePreparedPayload<\/a>"],[0,8,"<a href=\"Gstr3bManagedService.php.html#263\">App\\Services\\Gstr3bManagedService::prepareFiling<\/a>"],[0,19,"<a href=\"Gstr3bManagedService.php.html#332\">App\\Services\\Gstr3bManagedService::mergeAutoLiabilityIntoSavePayload<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#422\">App\\Services\\Gstr3bManagedService::autoSubtotal<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#428\">App\\Services\\Gstr3bManagedService::mergeAutoTaxTotals<\/a>"],[0,7,"<a href=\"Gstr3bManagedService.php.html#446\">App\\Services\\Gstr3bManagedService::findFirstNumericValueByKeys<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#464\">App\\Services\\Gstr3bManagedService::indexItcRowsByType<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#476\">App\\Services\\Gstr3bManagedService::autoTaxTotals<\/a>"],[0,11,"<a href=\"Gstr3bManagedService.php.html#487\">App\\Services\\Gstr3bManagedService::autoInterstateRows<\/a>"],[0,8,"<a href=\"Gstr3bManagedService.php.html#524\">App\\Services\\Gstr3bManagedService::previewOffsetAllocation<\/a>"],[0,21,"<a href=\"Gstr3bManagedService.php.html#578\">App\\Services\\Gstr3bManagedService::buildGenerateChallanPayload<\/a>"],[0,8,"<a href=\"Gstr3bManagedService.php.html#673\">App\\Services\\Gstr3bManagedService::generateChallan<\/a>"],[0,12,"<a href=\"Gstr3bManagedService.php.html#732\">App\\Services\\Gstr3bManagedService::completeOffset<\/a>"],[0,30,"<a href=\"Gstr3bManagedService.php.html#828\">App\\Services\\Gstr3bManagedService::buildOffsetPayload<\/a>"],[0,12,"<a href=\"Gstr3bManagedService.php.html#1003\">App\\Services\\Gstr3bManagedService::resolveOffsetCharge<\/a>"],[0,10,"<a href=\"Gstr3bManagedService.php.html#1037\">App\\Services\\Gstr3bManagedService::calculateOffsetLiabilities<\/a>"],[0,8,"<a href=\"Gstr3bManagedService.php.html#1100\">App\\Services\\Gstr3bManagedService::fetchAutoLiability<\/a>"],[0,11,"<a href=\"Gstr3bManagedService.php.html#1159\">App\\Services\\Gstr3bManagedService::requestWhitebooksJson<\/a>"],[0,9,"<a href=\"Gstr3bManagedService.php.html#1234\">App\\Services\\Gstr3bManagedService::requestRetSave<\/a>"],[0,9,"<a href=\"Gstr3bManagedService.php.html#1298\">App\\Services\\Gstr3bManagedService::requestWhitebooksGet<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#1358\">App\\Services\\Gstr3bManagedService::checkReturnStatus<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#1383\">App\\Services\\Gstr3bManagedService::fetchReturnSummary<\/a>"],[0,6,"<a href=\"Gstr3bManagedService.php.html#1406\">App\\Services\\Gstr3bManagedService::offsetReturn<\/a>"],[0,5,"<a href=\"Gstr3bManagedService.php.html#1438\">App\\Services\\Gstr3bManagedService::fileReturn<\/a>"],[0,8,"<a href=\"Gstr3bManagedService.php.html#1461\">App\\Services\\Gstr3bManagedService::requestWhitebooksRetEvcFile<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#1510\">App\\Services\\Gstr3bManagedService::flowFailure<\/a>"],[0,8,"<a href=\"Gstr3bManagedService.php.html#1523\">App\\Services\\Gstr3bManagedService::extractFirstValue<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#1547\">App\\Services\\Gstr3bManagedService::derivePan<\/a>"],[0,19,"<a href=\"Gstr3bManagedService.php.html#1553\">App\\Services\\Gstr3bManagedService::fetchLedgerBalances<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#1614\">App\\Services\\Gstr3bManagedService::withLedgerBalances<\/a>"],[0,10,"<a href=\"Gstr3bManagedService.php.html#1619\">App\\Services\\Gstr3bManagedService::refreshDatasetFromTables<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#1737\">App\\Services\\Gstr3bManagedService::applyLedgerBalancesToDataset<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#1755\">App\\Services\\Gstr3bManagedService::emptyDashboardDataset<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#1812\">App\\Services\\Gstr3bManagedService::requestConfiguredEndpoint<\/a>"],[0,9,"<a href=\"Gstr3bManagedService.php.html#1829\">App\\Services\\Gstr3bManagedService::requestJson<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#1897\">App\\Services\\Gstr3bManagedService::buildDashboardDataset<\/a>"],[0,9,"<a href=\"Gstr3bManagedService.php.html#1931\">App\\Services\\Gstr3bManagedService::extractStructuredPayload<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#1953\">App\\Services\\Gstr3bManagedService::buildSavePayload<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#1978\">App\\Services\\Gstr3bManagedService::tableRows<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#1984\">App\\Services\\Gstr3bManagedService::taxRowByNature<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#2001\">App\\Services\\Gstr3bManagedService::taxRowByNatureAliases<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#2020\">App\\Services\\Gstr3bManagedService::interSupRowsByRecipient<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#2038\">App\\Services\\Gstr3bManagedService::itcRowsForTypes<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#2062\">App\\Services\\Gstr3bManagedService::buildSaveItcRowsFromTable<\/a>"],[0,5,"<a href=\"Gstr3bManagedService.php.html#2079\">App\\Services\\Gstr3bManagedService::findItcTableRowByAliases<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#2092\">App\\Services\\Gstr3bManagedService::calculateItcNetTotals<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#2102\">App\\Services\\Gstr3bManagedService::sumTaxHeadFromTypedRows<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#2112\">App\\Services\\Gstr3bManagedService::firstItcTotals<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#2123\">App\\Services\\Gstr3bManagedService::inwardSupplyRow<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#2138\">App\\Services\\Gstr3bManagedService::interestRowsToTaxTotals<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#2161\">App\\Services\\Gstr3bManagedService::buildSaveSupDetails<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#2175\">App\\Services\\Gstr3bManagedService::buildSaveInterSup<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#2185\">App\\Services\\Gstr3bManagedService::buildSaveItcElg<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#2196\">App\\Services\\Gstr3bManagedService::buildSaveInwardSup<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#2209\">App\\Services\\Gstr3bManagedService::buildSaveInterestLateFee<\/a>"],[0,12,"<a href=\"Gstr3bManagedService.php.html#2218\">App\\Services\\Gstr3bManagedService::buildSaveEcoDetails<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#2253\">App\\Services\\Gstr3bManagedService::buildSaveEcoDetailsFromStructured<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#2258\">App\\Services\\Gstr3bManagedService::buildSaveTaxTypeRows<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#2270\">App\\Services\\Gstr3bManagedService::resolveTypedRow<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#2283\">App\\Services\\Gstr3bManagedService::buildTypedTaxRow<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#2288\">App\\Services\\Gstr3bManagedService::buildSupplyTypeRow<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#2297\">App\\Services\\Gstr3bManagedService::buildTaxHeadTotals<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#2308\">App\\Services\\Gstr3bManagedService::normalizeSupDetails<\/a>"],[0,6,"<a href=\"Gstr3bManagedService.php.html#2338\">App\\Services\\Gstr3bManagedService::normalizeInterSup<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#2375\">App\\Services\\Gstr3bManagedService::normalizeItc<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#2402\">App\\Services\\Gstr3bManagedService::buildNetItcRows<\/a>"],[0,7,"<a href=\"Gstr3bManagedService.php.html#2420\">App\\Services\\Gstr3bManagedService::normalizeInwardSup<\/a>"],[0,19,"<a href=\"Gstr3bManagedService.php.html#2451\">App\\Services\\Gstr3bManagedService::normalizeInterestLateFee<\/a>"],[0,6,"<a href=\"Gstr3bManagedService.php.html#2501\">App\\Services\\Gstr3bManagedService::fallbackInterestLateFeeRowsFromPayments<\/a>"],[0,10,"<a href=\"Gstr3bManagedService.php.html#2535\">App\\Services\\Gstr3bManagedService::normalizePaymentData<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#2590\">App\\Services\\Gstr3bManagedService::normalizeEcommerce<\/a>"],[0,10,"<a href=\"Gstr3bManagedService.php.html#2600\">App\\Services\\Gstr3bManagedService::buildSections<\/a>"],[0,11,"<a href=\"Gstr3bManagedService.php.html#2871\">App\\Services\\Gstr3bManagedService::buildPaymentOffsetModel<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#3032\">App\\Services\\Gstr3bManagedService::buildOffsetTraceRows<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#3071\">App\\Services\\Gstr3bManagedService::normalizeTaxHeadAmounts<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#3081\">App\\Services\\Gstr3bManagedService::normalizeCashLedgerHeadBreakdown<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3099\">App\\Services\\Gstr3bManagedService::sumHeadAmounts<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#3104\">App\\Services\\Gstr3bManagedService::sumTaxHeadGroups<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#3116\">App\\Services\\Gstr3bManagedService::cashLedgerComponentTotals<\/a>"],[0,6,"<a href=\"Gstr3bManagedService.php.html#3126\">App\\Services\\Gstr3bManagedService::normalizePaymentHead<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3137\">App\\Services\\Gstr3bManagedService::makeOffsetAmountRow<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#3152\">App\\Services\\Gstr3bManagedService::calculateItcOffsetByLaw<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#3192\">App\\Services\\Gstr3bManagedService::applyCreditOffset<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#3204\">App\\Services\\Gstr3bManagedService::buildSummary<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#3284\">App\\Services\\Gstr3bManagedService::buildOverviewCards<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3300\">App\\Services\\Gstr3bManagedService::buildSummaryGroups<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#3322\">App\\Services\\Gstr3bManagedService::buildSectionCards<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#3336\">App\\Services\\Gstr3bManagedService::buildAlerts<\/a>"],[0,5,"<a href=\"Gstr3bManagedService.php.html#3345\">App\\Services\\Gstr3bManagedService::buildWorkflow<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#3354\">App\\Services\\Gstr3bManagedService::buildIndexRows<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#3381\">App\\Services\\Gstr3bManagedService::buildAnalytics<\/a>"],[0,5,"<a href=\"Gstr3bManagedService.php.html#3437\">App\\Services\\Gstr3bManagedService::buildTaxRows<\/a>"],[0,10,"<a href=\"Gstr3bManagedService.php.html#3461\">App\\Services\\Gstr3bManagedService::resolveMappedItem<\/a>"],[0,6,"<a href=\"Gstr3bManagedService.php.html#3490\">App\\Services\\Gstr3bManagedService::taxHeadAmountFromTotals<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3501\">App\\Services\\Gstr3bManagedService::normalizeIdentifier<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3507\">App\\Services\\Gstr3bManagedService::makeTable<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3520\">App\\Services\\Gstr3bManagedService::sectionCards<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#3531\">App\\Services\\Gstr3bManagedService::emptyIndexRows<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#3549\">App\\Services\\Gstr3bManagedService::emptySections<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#3569\">App\\Services\\Gstr3bManagedService::buildHeaders<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#3596\">App\\Services\\Gstr3bManagedService::extractErrorMessage<\/a>"],[0,7,"<a href=\"Gstr3bManagedService.php.html#3618\">App\\Services\\Gstr3bManagedService::extractProviderErrorCode<\/a>"],[0,8,"<a href=\"Gstr3bManagedService.php.html#3644\">App\\Services\\Gstr3bManagedService::findProviderErrorCode<\/a>"],[0,9,"<a href=\"Gstr3bManagedService.php.html#3666\">App\\Services\\Gstr3bManagedService::normalizeProviderMessage<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3691\">App\\Services\\Gstr3bManagedService::sanitizeProviderDiagnostic<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3708\">App\\Services\\Gstr3bManagedService::maskEndpoint<\/a>"],[0,11,"<a href=\"Gstr3bManagedService.php.html#3717\">App\\Services\\Gstr3bManagedService::buildUserFacingError<\/a>"],[0,5,"<a href=\"Gstr3bManagedService.php.html#3745\">App\\Services\\Gstr3bManagedService::mergePayloads<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#3761\">App\\Services\\Gstr3bManagedService::normalizeRows<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3772\">App\\Services\\Gstr3bManagedService::extractLedgerBalances<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#3785\">App\\Services\\Gstr3bManagedService::extractLedgerHeadBreakdown<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#3800\">App\\Services\\Gstr3bManagedService::parsePaymentLedgerBalances<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3808\">App\\Services\\Gstr3bManagedService::missingLedgerBalanceAmounts<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3813\">App\\Services\\Gstr3bManagedService::emptyTaxHeadAmounts<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3818\">App\\Services\\Gstr3bManagedService::emptyCashLedgerHeadBreakdown<\/a>"],[0,6,"<a href=\"Gstr3bManagedService.php.html#3828\">App\\Services\\Gstr3bManagedService::toFloat<\/a>"],[0,8,"<a href=\"Gstr3bManagedService.php.html#3844\">App\\Services\\Gstr3bManagedService::findFirstStringByKeys<\/a>"],[0,8,"<a href=\"Gstr3bManagedService.php.html#3865\">App\\Services\\Gstr3bManagedService::findFirstNumberByKeys<\/a>"],[0,5,"<a href=\"Gstr3bManagedService.php.html#3883\">App\\Services\\Gstr3bManagedService::classifyRowStatus<\/a>"],[0,6,"<a href=\"Gstr3bManagedService.php.html#3896\">App\\Services\\Gstr3bManagedService::rowTags<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#3921\">App\\Services\\Gstr3bManagedService::sumByKey<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3931\">App\\Services\\Gstr3bManagedService::sumTaxTable<\/a>"],[0,2,"<a href=\"Gstr3bManagedService.php.html#3939\">App\\Services\\Gstr3bManagedService::sumTaxRows<\/a>"],[0,1,"<a href=\"Gstr3bManagedService.php.html#3959\">App\\Services\\Gstr3bManagedService::groupPaymentRowsForTable<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#3964\">App\\Services\\Gstr3bManagedService::formatReturnPeriodLabel<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#3974\">App\\Services\\Gstr3bManagedService::hasSectionData<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#3987\">App\\Services\\Gstr3bManagedService::datasetSectionRowCount<\/a>"],[0,6,"<a href=\"Gstr3bManagedService.php.html#3999\">App\\Services\\Gstr3bManagedService::sectionTaxableAmount<\/a>"],[0,6,"<a href=\"Gstr3bManagedService.php.html#4010\">App\\Services\\Gstr3bManagedService::sectionTotalTax<\/a>"],[0,4,"<a href=\"Gstr3bManagedService.php.html#4021\">App\\Services\\Gstr3bManagedService::sectionStatus<\/a>"],[0,3,"<a href=\"Gstr3bManagedService.php.html#4032\">App\\Services\\Gstr3bManagedService::findRowAmount<\/a>"],[0,1,"<a href=\"ManagedDocument.php.html#22\">App\\Services\\ManagedDocument::__construct<\/a>"],[0,5,"<a href=\"ManagedDocument.php.html#43\">App\\Services\\ManagedDocument::prepareContext<\/a>"],[0,1,"<a href=\"ManagedDocument.php.html#180\">App\\Services\\ManagedDocument::incrementRetryCount<\/a>"],[0,10,"<a href=\"ManagedDocument.php.html#189\">App\\Services\\ManagedDocument::uploadInvoices<\/a>"],[0,39,"<a href=\"ManagedDocument.php.html#288\">App\\Services\\ManagedDocument::generateAndFetchSummary<\/a>"],[0,12,"<a href=\"ManagedDocument.php.html#698\">App\\Services\\ManagedDocument::requestFilingOtp<\/a>"],[0,51,"<a href=\"ManagedDocument.php.html#814\">App\\Services\\ManagedDocument::submitOtpAndFile<\/a>"],[0,14,"<a href=\"ManagedDocument.php.html#1178\">App\\Services\\ManagedDocument::getReturnStatus<\/a>"],[0,8,"<a href=\"ManagedDocument.php.html#1246\">App\\Services\\ManagedDocument::checkFinalFilingStatus<\/a>"],[0,3,"<a href=\"ManagedDocument.php.html#1311\">App\\Services\\ManagedDocument::maskGstin<\/a>"],[0,4,"<a href=\"ManagedDocument.php.html#1326\">App\\Services\\ManagedDocument::maskEmail<\/a>"],[0,3,"<a href=\"ManagedDocument.php.html#1345\">App\\Services\\ManagedDocument::maskPan<\/a>"],[0,8,"<a href=\"ManagedDocument.php.html#1360\">App\\Services\\ManagedDocument::sanitizeDebugPayload<\/a>"]], 'Method Complexity'))
+      .transition()
+      .duration(500)
+      .call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  function getComplexityData(data, label) {
+    var values = [];
+    $.each(data, function(key) {
+      var value = Math.round(data[key][0]*100) / 100;
+      values.push({
+        x: value,
+        y: data[key][1],
+        class: data[key][2],
+        size: 0.05,
+        shape: 'diamond'
+      });
+    });
+
+    return [
+      {
+        key: label,
+        values: values,
+        color: "#4572A7"
+      }
+    ];
+  }
+});
+  </script>
+ </body>
+</html>

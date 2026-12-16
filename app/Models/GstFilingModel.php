@@ -30,6 +30,10 @@ class GstFilingModel extends Model
         'provider_synced_at',
         'filed_arn',
         'filed_at',
+        'return_status',
+        'return_status_arn',
+        'return_status_filed_at',
+        'return_status_verified_at',
         'json_path',
         'retry_count',
     ];
@@ -40,7 +44,7 @@ class GstFilingModel extends Model
     /**
      * Get or create a draft filing for the given user + party + return type + period.
      */
-    public function getOrCreateDraft(int $userId, int $partyId, string $returnType = 'GSTR1', string $gstin = '', string $filingPeriod = ''): array
+    public function getOrCreateDraft(int $userId, int $partyId, string $returnType = 'GSTR1', string $gstin = '', string $filingPeriod = '', bool $reuseDraftFromAnotherPeriod = true): array
     {
         $filing = null;
 
@@ -54,7 +58,7 @@ class GstFilingModel extends Model
                            ->first();
         }
 
-        if (! $filing) {
+        if (! $filing && $reuseDraftFromAnotherPeriod) {
             $filing = $this->where('user_id', $userId)
                            ->where('party_id', $partyId)
                            ->where('return_type', $returnType)
@@ -98,6 +102,21 @@ class GstFilingModel extends Model
         return $this->where('id', $filingId)
                     ->where('user_id', $userId)
                     ->first();
+    }
+
+    public function getFilingsForPartyPeriods(int $userId, int $partyId, array $periods): array
+    {
+        $periods = array_values(array_unique(array_filter($periods, static fn($period): bool => is_string($period) && preg_match('/^(0[1-9]|1[0-2])\d{4}$/D', $period) === 1)));
+        if ($userId <= 0 || $partyId <= 0 || $periods === []) {
+            return [];
+        }
+
+        return $this->where('user_id', $userId)
+            ->where('party_id', $partyId)
+            ->whereIn('filing_period', $periods)
+            ->orderBy('updated_at', 'DESC')
+            ->orderBy('id', 'DESC')
+            ->findAll();
     }
 
     /**

@@ -155,7 +155,7 @@ for ($i = 0; $i < 4; $i++) {
 <div class="gt-toast" id="gtToast"></div>
 
 <script>
-const BASE = '<?= site_url("gst") ?>';
+const BASE = <?= json_encode((string) ($gstBaseUrl ?? site_url('gst'))) ?>;
 
 function showToast(msg, type) {
   const t = document.getElementById('gtToast');

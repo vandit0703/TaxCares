@@ -12,6 +12,7 @@ $highlights = $highlights ?? [];
 $checks = $checks ?? [];
 $charts = $charts ?? [];
 $sectionCards = $sectionCards ?? [];
+$gstr3bProviderPayment = is_array($gstr3bProviderPayment ?? null) ? $gstr3bProviderPayment : [];
 $sectionKey = (string) ($sectionKey ?? '');
 $pid = esc((string) ($party['id'] ?? ''));
 $emptyState = gst_ui_empty_message('gstr3b');
@@ -38,6 +39,12 @@ $metricValue = static function (array $metric): string {
 <?= view('taxation/gst/partials/return_nav_card_styles') ?>
 
 <style>
+  .g3b-section-shell .g3b-inline-status-bar { display:flex; flex-wrap:wrap; gap:.55rem; align-items:center; margin-top:1rem; padding:.6rem .85rem; border-radius:999px; background:#f8fafc; border:1px solid rgba(15,23,42,.06); }
+  .g3b-section-shell .g3b-inline-status-label { font-size:.72rem; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:.08em; }
+  .g3b-section-shell .g3b-inline-status-pill { display:inline-flex; align-items:center; gap:.4rem; padding:.26rem .7rem; border-radius:999px; font-size:.72rem; font-weight:800; }
+  .g3b-section-shell .g3b-inline-status-pill--done { background:rgba(5,150,105,.1); color:#047857; }
+  .g3b-section-shell .g3b-inline-status-pill--pending { background:rgba(148,163,184,.12); color:#475569; }
+  .g3b-section-shell .g3b-inline-status-pill--failed { background:rgba(220,38,38,.08); color:#b91c1c; }
   .g3b-section-shell .g3b-section-nav { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem; }
   .g3b-section-shell .g3b-section-nav-link { display:inline-flex; align-items:center; gap:.45rem; text-decoration:none; padding:.5rem .82rem; border-radius:999px; background:#fff; border:1px solid rgba(15,23,42,.08); color:#334155; font-size:.77rem; font-weight:800; box-shadow:0 8px 20px rgba(15,23,42,.04); }
   .g3b-section-shell .g3b-section-nav-link:hover { color:#0f766e; border-color:rgba(15,118,110,.22); }
@@ -71,21 +78,45 @@ $metricValue = static function (array $metric): string {
   <section class="gst-hero">
     <div class="d-flex justify-content-between gap-3 flex-wrap align-items-start">
       <div>
-        <h2 class="gst-hero-title"><i class="bi <?= esc($icon) ?>"></i> <?= esc($title) ?></h2>
+        <h2 class="gst-hero-title"><i class="bi <?= esc($icon) ?>"></i> <?= esc($title) ?>&nbsp;&nbsp;<span class="gst-chip">GSTIN: <?= esc((string) ($party['party_gstin'] ?? '-')) ?></span></h2>
         <p class="gst-hero-copy"><?= esc($description) ?></p>
-        <div class="gst-chip-row">
+        <!-- <div class="gst-chip-row">
           <span class="gst-chip"><?= esc((string) ($party['party_name'] ?? 'Selected Party')) ?></span>
           <span class="gst-chip">GSTIN: <?= esc((string) ($party['party_gstin'] ?? '-')) ?></span>
           <span class="gst-chip">Period: <?= esc((string) ($summary['period'] ?? '-')) ?></span>
           <span class="gst-chip">Status: <?= esc((string) ($summary['filing_status'] ?? 'Review')) ?></span>
-        </div>
+        </div> -->
       </div>
-      <div class="gst-soft-panel" style="min-width:320px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#fff;">
+      <!-- <div class="gst-soft-panel" style="min-width:320px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#fff;">
         <div class="gst-panel-title" style="color:#fff;">Section focus</div>
         <div class="gst-panel-copy" style="color:rgba(255,255,255,.84);">This workspace keeps search, sort, export, pagination, responsive review, and controlled empty states while staying within the existing GST filing flow.</div>
-      </div>
+      </div> -->
     </div>
   </section>
+
+  <?php if (! empty($gstr3bWorkflow)): ?>
+    <div class="g3b-inline-status-bar">
+      <?php
+        $statusSummary = [];
+        foreach ($gstr3bWorkflow as $step) {
+          $state = (string) ($step['state'] ?? 'pending');
+          $label = (string) ($step['label'] ?? '');
+          $text = (string) ($step['text'] ?? '');
+          if ($label !== '' && $text !== '') {
+            $statusSummary[] = ['label' => $label, 'state' => $state, 'text' => $text];
+          }
+        }
+        $statusSummary = array_slice($statusSummary, 0, 4);
+      ?>
+      <span class="g3b-inline-status-label">Workflow</span>
+      <?php foreach ($statusSummary as $status): ?>
+        <?php $stateClass = $status['state'] === 'done' ? 'g3b-inline-status-pill--done' : ($status['state'] === 'failed' ? 'g3b-inline-status-pill--failed' : 'g3b-inline-status-pill--pending'); ?>
+        <span class="g3b-inline-status-pill <?= esc($stateClass) ?>">
+          <?= esc($status['label']) ?>: <?= esc($status['text']) ?>
+        </span>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
 
   <nav class="g3b-section-nav">
     <?php foreach ($sectionCards as $card): ?>
@@ -93,7 +124,7 @@ $metricValue = static function (array $metric): string {
     <?php endforeach; ?>
   </nav>
 
-  <?php if (! empty($metrics)): ?>
+  <!-- <?php if (! empty($metrics)): ?>
     <section class="gst-grid-cards mt-3">
       <?php foreach ($metrics as $metric): ?>
         <article class="gst-stat-card gst-tone-teal">
@@ -169,7 +200,7 @@ $metricValue = static function (array $metric): string {
         <?php endforeach; ?>
       </div>
     </div>
-  </section>
+  </section> -->
 
   <?php if (! $hasRows): ?>
     <section class="gst-empty mt-3">
@@ -183,7 +214,7 @@ $metricValue = static function (array $metric): string {
     </section>
   <?php else: ?>
     <?php if ($sectionKey === 'payment'): ?>
-      <?= view('taxation/gst/partials/gstr3b_payment_overview', ['tables' => $tables, 'partyId' => $pid]) ?>
+      <?= view('taxation/gst/partials/gstr3b_payment_overview', ['tables' => $tables, 'partyId' => $pid, 'providerPayment' => $gstr3bProviderPayment]) ?>
     <?php else: ?>
       <?php foreach ($tables as $table): ?>
         <?= view('taxation/gst/partials/gstr3b_table', ['table' => $table, 'editable' => (bool) ($table['editable'] ?? true), 'partyId' => $pid]) ?>

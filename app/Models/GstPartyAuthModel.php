@@ -67,16 +67,38 @@ class GstPartyAuthModel extends Model
     public function saveAuth(int $partyId, array $authData): int
     {
         $expiryMinutes = max(0, (int) ($authData['expiry'] ?? 0));
+
         if ($expiryMinutes > 0 && $expiryMinutes < 20) {
             $expiryMinutes = $expiryMinutes * 60;
         }
-        $expiryMinutes = max(20, $expiryMinutes);
-        $expiresAt = $expiryMinutes > 0
-            ? date('Y-m-d H:i:s', time() + $expiryMinutes * 60)
-            : null;
 
-        $plainToken = (string) ($authData['auth_token'] ?? '');
-        $plainSek   = (string) ($authData['sek'] ?? '');
+        // New API does not return expiry.
+        // Keep local authentication active for minimum 20 minutes.
+        $expiryMinutes = max(20, $expiryMinutes);
+
+        $expiresAt = date(
+            'Y-m-d H:i:s',
+            time() + ($expiryMinutes * 60)
+        );
+
+        // New API does not use these, but keep DB columns for compatibility.
+        $plainToken = '';
+        $plainSek   = '';
+
+        // Save API response for authentication status checking.
+        $auditData = [
+            'status_cd'     => (string) ($authData['status_cd'] ?? ''),
+            'status_desc'   => (string) ($authData['status_desc'] ?? ''),
+
+            // Transaction ID created during OTP/authentication
+            'txn'           => (string) ($authData['txn'] ?? $txn),
+
+            'return_period' => (string) ($authData['return_period'] ?? ''),
+            'expiry'        => $expiryMinutes,
+
+            // Same IP address used during OTP authentication
+            'ip_usr'        => (string) ($authData['ip_usr'] ?? $ip),
+        ];
 
         $this->insert([
             'party_id'      => $partyId,
@@ -84,7 +106,7 @@ class GstPartyAuthModel extends Model
             'sek'           => $this->encryptField($plainSek),
             'return_period' => (string) ($authData['return_period'] ?? ''),
             'expires_at'    => $expiresAt,
-            'raw_response'  => json_encode($authData),
+            'raw_response'  => json_encode($auditData),
             'created_at'    => date('Y-m-d H:i:s'),
         ]);
 
@@ -98,11 +120,24 @@ class GstPartyAuthModel extends Model
     public function hasValidAuth(int $partyId): bool
     {
         $auth = $this->getLatestAuth($partyId);
-        if (! $auth || empty($auth['auth_token']) || empty($auth['sek'])) {
+
+        if (! $auth) {
             return false;
         }
 
-        if ($auth['expires_at'] !== null && strtotime($auth['expires_at']) <= time()) {
+        // New API authentication is based on successful status_cd,
+        // not auth_token / sek.
+        $raw = json_decode((string) ($auth['raw_response'] ?? ''), true);
+        $statusCd = (string) ($raw['status_cd'] ?? '');
+
+        if ($statusCd !== '1') {
+            return false;
+        }
+
+        if (
+            ! empty($auth['expires_at']) &&
+            strtotime($auth['expires_at']) <= time()
+        ) {
             return false;
         }
 
@@ -120,13 +155,19 @@ class GstPartyAuthModel extends Model
      */
     public function buildAuthStatus(array $party): array
     {
-        $auth = $this->getLatestAuth((int) $party['id']);
+        $authToken = '';
+        $sek = '';
 
-        $authToken    = trim((string) ($auth['auth_token'] ?? ''));
-        $sek          = trim((string) ($auth['sek'] ?? ''));
-        $expiresAt    = $auth['expires_at'] ?? null;
-        $expiresAtTs  = $expiresAt !== null ? strtotime($expiresAt) : null;
-        $isExpired    = $expiresAtTs !== null && $expiresAtTs <= time();
+        $raw = json_decode((string) ($auth['raw_response'] ?? ''), true);
+        $raw = is_array($raw) ? $raw : [];
+
+        $statusCd = (string) ($raw['status_cd'] ?? '');
+        $isAuthenticatedByApi = $statusCd === '1';
+
+        $expiresAt   = $auth['expires_at'] ?? null;
+        $expiresAtTs = $expiresAt !== null ? strtotime($expiresAt) : null;
+        $isExpired   = $expiresAtTs !== null && $expiresAtTs <= time();
+
         $returnPeriod = (string) ($auth['return_period'] ?? '');
 
         // Merge auth fields back into party array for backward compatibility
@@ -162,7 +203,7 @@ class GstPartyAuthModel extends Model
             'expires_at_label'    => $expiresAtTs !== null ? date("d M Y, h:i A", $expiresAtTs) : 'Not provided by API',
             'return_period'       => $returnPeriod,
             'return_period_label' => $formattedReturnPeriod,
-            'is_authenticated'    => $authToken !== '' && $sek !== '' && ! $isExpired,
+            'is_authenticated'    => $isAuthenticatedByApi && ! $isExpired,
             'is_expired'          => $isExpired,
             'message'             => $this->buildAuthMessage($isExpired, $formattedReturnPeriod),
             'ip_usr'              => $auth['ip_usr'] ?? '',

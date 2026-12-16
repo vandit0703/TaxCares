@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <title>Dashboard for F:\1taxcares\dev\app\Controllers\taxation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="../../_css/bootstrap.min.css?v=11.0.12" rel="stylesheet" type="text/css">
+  <link href="../../_css/nv.d3.min.css?v=11.0.12" rel="stylesheet" type="text/css">
+  <link href="../../_css/style.css?v=11.0.12" rel="stylesheet" type="text/css">
+  <link href="../../_css/custom.css" rel="stylesheet" type="text/css">
+ </head>
+ <body>
+  <header>
+   <div class="container-fluid">
+    <div class="row">
+     <div class="col-md-12">
+      <nav aria-label="breadcrumb">
+       <ol class="breadcrumb">
+         <li class="breadcrumb-item"><a href="../../index.html">F:\1taxcares\dev\app</a></li>
+         <li class="breadcrumb-item"><a href="../index.html">Controllers</a></li>
+         <li class="breadcrumb-item"><a href="index.html">taxation</a></li>
+         <li class="breadcrumb-item active">(Dashboard)</li>
+
+       </ol>
+      </nav>
+     </div>
+    </div>
+   </div>
+  </header>
+  <div class="container-fluid">
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Classes</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="classCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="classComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="gst/B2csController.php.html#9">App\Controllers\taxation\gst\B2csController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/CreditDebitController.php.html#9">App\Controllers\taxation\gst\CreditDebitController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/DocumentsIssuedController.php.html#8">App\Controllers\taxation\gst\DocumentsIssuedController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTFilingController.php.html#7">App\Controllers\taxation\gst\GSTFilingController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTNoticesController.php.html#7">App\Controllers\taxation\gst\GSTNoticesController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTR9CController.php.html#7">App\Controllers\taxation\gst\GSTR9CController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTR9Controller.php.html#7">App\Controllers\taxation\gst\GSTR9Controller</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTRegistrationController.php.html#7">App\Controllers\taxation\gst\GSTRegistrationController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTRegistrationVController.php.html#9">App\Controllers\taxation\gst\GSTRegistrationVController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstInvoiceController.php.html#9">App\Controllers\taxation\gst\GstInvoiceController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#16">App\Controllers\taxation\gst\GstPartiesController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#23">App\Controllers\taxation\gst\GstReturnController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/HsnController.php.html#8">App\Controllers\taxation\gst\HsnController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/NilExemptController.php.html#8">App\Controllers\taxation\gst\NilExemptController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ITAuditController.php.html#7">App\Controllers\taxation\incometax\ITAuditController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ITBusinessController.php.html#7">App\Controllers\taxation\incometax\ITBusinessController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ITNoticeController.php.html#7">App\Controllers\taxation\incometax\ITNoticeController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ITSalariedController.php.html#7">App\Controllers\taxation\incometax\ITSalariedController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#10">App\Controllers\taxation\incometax\ItrPartiesController</a></td><td class="text-right">0%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="gst/GstReturnController.php.html#23">App\Controllers\taxation\gst\GstReturnController</a></td><td class="text-right">249500</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#16">App\Controllers\taxation\gst\GstPartiesController</a></td><td class="text-right">23562</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#10">App\Controllers\taxation\incometax\ItrPartiesController</a></td><td class="text-right">3080</td></tr>
+       <tr><td><a href="gst/GSTRegistrationVController.php.html#9">App\Controllers\taxation\gst\GSTRegistrationVController</a></td><td class="text-right">870</td></tr>
+       <tr><td><a href="gst/B2csController.php.html#9">App\Controllers\taxation\gst\B2csController</a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/CreditDebitController.php.html#9">App\Controllers\taxation\gst\CreditDebitController</a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GSTFilingController.php.html#7">App\Controllers\taxation\gst\GSTFilingController</a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstInvoiceController.php.html#9">App\Controllers\taxation\gst\GstInvoiceController</a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="incometax/ITBusinessController.php.html#7">App\Controllers\taxation\incometax\ITBusinessController</a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="incometax/ITSalariedController.php.html#7">App\Controllers\taxation\incometax\ITSalariedController</a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/DocumentsIssuedController.php.html#8">App\Controllers\taxation\gst\DocumentsIssuedController</a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/HsnController.php.html#8">App\Controllers\taxation\gst\HsnController</a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/NilExemptController.php.html#8">App\Controllers\taxation\gst\NilExemptController</a></td><td class="text-right">6</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Methods</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="methodCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="methodComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="gst/B2csController.php.html#11"><abbr title="App\Controllers\taxation\gst\B2csController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/CreditDebitController.php.html#11"><abbr title="App\Controllers\taxation\gst\CreditDebitController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/DocumentsIssuedController.php.html#10"><abbr title="App\Controllers\taxation\gst\DocumentsIssuedController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTFilingController.php.html#9"><abbr title="App\Controllers\taxation\gst\GSTFilingController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTNoticesController.php.html#9"><abbr title="App\Controllers\taxation\gst\GSTNoticesController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTR9CController.php.html#9"><abbr title="App\Controllers\taxation\gst\GSTR9CController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTR9Controller.php.html#9"><abbr title="App\Controllers\taxation\gst\GSTR9Controller::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTRegistrationController.php.html#9"><abbr title="App\Controllers\taxation\gst\GSTRegistrationController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTRegistrationVController.php.html#14"><abbr title="App\Controllers\taxation\gst\GSTRegistrationVController::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTRegistrationVController.php.html#20"><abbr title="App\Controllers\taxation\gst\GSTRegistrationVController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTRegistrationVController.php.html#27"><abbr title="App\Controllers\taxation\gst\GSTRegistrationVController::submit">submit</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTRegistrationVController.php.html#160"><abbr title="App\Controllers\taxation\gst\GSTRegistrationVController::sendAdminEmail">sendAdminEmail</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GSTRegistrationVController.php.html#209"><abbr title="App\Controllers\taxation\gst\GSTRegistrationVController::buildEmailRow">buildEmailRow</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstInvoiceController.php.html#11"><abbr title="App\Controllers\taxation\gst\GstInvoiceController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#18"><abbr title="App\Controllers\taxation\gst\GstPartiesController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#71"><abbr title="App\Controllers\taxation\gst\GstPartiesController::ledger_balance">ledger_balance</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#160"><abbr title="App\Controllers\taxation\gst\GstPartiesController::sendOtp">sendOtp</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#309"><abbr title="App\Controllers\taxation\gst\GstPartiesController::searchGstin">searchGstin</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#341"><abbr title="App\Controllers\taxation\gst\GstPartiesController::verifyOtp">verifyOtp</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#563"><abbr title="App\Controllers\taxation\gst\GstPartiesController::save">save</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#602"><abbr title="App\Controllers\taxation\gst\GstPartiesController::logoutPortal">logoutPortal</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#628"><abbr title="App\Controllers\taxation\gst\GstPartiesController::getOtpSessionKey">getOtpSessionKey</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#635"><abbr title="App\Controllers\taxation\gst\GstPartiesController::getAuthSessionKey">getAuthSessionKey</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#642"><abbr title="App\Controllers\taxation\gst\GstPartiesController::shouldReuseExistingAuthSession">shouldReuseExistingAuthSession</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#659"><abbr title="App\Controllers\taxation\gst\GstPartiesController::hasReusableAuthRecord">hasReusableAuthRecord</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#684"><abbr title="App\Controllers\taxation\gst\GstPartiesController::activateExistingAuthSession">activateExistingAuthSession</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#841"><abbr title="App\Controllers\taxation\gst\GstPartiesController::buildOtpRequestErrorMessage">buildOtpRequestErrorMessage</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#852"><abbr title="App\Controllers\taxation\gst\GstPartiesController::buildActiveAuthResponse">buildActiveAuthResponse</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#868"><abbr title="App\Controllers\taxation\gst\GstPartiesController::buildApiContext">buildApiContext</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#884"><abbr title="App\Controllers\taxation\gst\GstPartiesController::callWhiteBooksAuthService">callWhiteBooksAuthService</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#935"><abbr title="App\Controllers\taxation\gst\GstPartiesController::resolvePartyNameByGstin">resolvePartyNameByGstin</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#984"><abbr title="App\Controllers\taxation\gst\GstPartiesController::findFirstStringByKeys">findFirstStringByKeys</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#1007"><abbr title="App\Controllers\taxation\gst\GstPartiesController::jsonResponse">jsonResponse</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#1014"><abbr title="App\Controllers\taxation\gst\GstPartiesController::ajax_get_ledger_data">ajax_get_ledger_data</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#1334"><abbr title="App\Controllers\taxation\gst\GstPartiesController::getMockLedgerData">getMockLedgerData</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#43"><abbr title="App\Controllers\taxation\gst\GstReturnController::before_select">before_select</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#64"><abbr title="App\Controllers\taxation\gst\GstReturnController::select">select</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#88"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr1Form">gstr1Form</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#170"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr1Index">gstr1Index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#226"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr2bIndex">gstr2bIndex</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#260"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr2bSection">gstr2bSection</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#305"><abbr title="App\Controllers\taxation\gst\GstReturnController::downloadGstr2b">downloadGstr2b</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#332"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr3bIndex">gstr3bIndex</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#389"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr3bSection">gstr3bSection</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#472"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildGstr3bWorkflowState">buildGstr3bWorkflowState</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#500"><abbr title="App\Controllers\taxation\gst\GstReturnController::saveGstr3bData">saveGstr3bData</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#576"><abbr title="App\Controllers\taxation\gst\GstReturnController::generateChallanGstr3b">generateChallanGstr3b</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#692"><abbr title="App\Controllers\taxation\gst\GstReturnController::offsetGstr3b">offsetGstr3b</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#777"><abbr title="App\Controllers\taxation\gst\GstReturnController::fileGstr3b">fileGstr3b</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#840"><abbr title="App\Controllers\taxation\gst\GstReturnController::saveGstr3bTable">saveGstr3bTable</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#951"><abbr title="App\Controllers\taxation\gst\GstReturnController::saveTable">saveTable</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1016"><abbr title="App\Controllers\taxation\gst\GstReturnController::deleteRow">deleteRow</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1052"><abbr title="App\Controllers\taxation\gst\GstReturnController::saveMeta">saveMeta</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1087"><abbr title="App\Controllers\taxation\gst\GstReturnController::generateJson">generateJson</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1104"><abbr title="App\Controllers\taxation\gst\GstReturnController::previewJson">previewJson</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1119"><abbr title="App\Controllers\taxation\gst\GstReturnController::previewSummary">previewSummary</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1139"><abbr title="App\Controllers\taxation\gst\GstReturnController::previewSummaryFragment">previewSummaryFragment</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1159"><abbr title="App\Controllers\taxation\gst\GstReturnController::saveToProvider">saveToProvider</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1622"><abbr title="App\Controllers\taxation\gst\GstReturnController::proceedToProviderFile">proceedToProviderFile</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1933"><abbr title="App\Controllers\taxation\gst\GstReturnController::requestProviderEvcOtp">requestProviderEvcOtp</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1951"><abbr title="App\Controllers\taxation\gst\GstReturnController::fileProviderReturn">fileProviderReturn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1980"><abbr title="App\Controllers\taxation\gst\GstReturnController::checkFinalFilingStatus">checkFinalFilingStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1998"><abbr title="App\Controllers\taxation\gst\GstReturnController::fetchPortalSummary">fetchPortalSummary</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2274"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildGstr1JsonPayload">buildGstr1JsonPayload</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2509"><abbr title="App\Controllers\taxation\gst\GstReturnController::encodeWarningsHeader">encodeWarningsHeader</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2521"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildPreviewSummaryViewData">buildPreviewSummaryViewData</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2551"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildManagedApiContext">buildManagedApiContext</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2586"><abbr title="App\Controllers\taxation\gst\GstReturnController::extractProviderReference">extractProviderReference</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2605"><abbr title="App\Controllers\taxation\gst\GstReturnController::extractProviderSignId">extractProviderSignId</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2628"><abbr title="App\Controllers\taxation\gst\GstReturnController::extractProviderArn">extractProviderArn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2638"><abbr title="App\Controllers\taxation\gst\GstReturnController::derivePanFromGstin">derivePanFromGstin</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2648"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildProceedToFilePayload">buildProceedToFilePayload</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2656"><abbr title="App\Controllers\taxation\gst\GstReturnController::normalizeProceedToFileError">normalizeProceedToFileError</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2672"><abbr title="App\Controllers\taxation\gst\GstReturnController::clearAll">clearAll</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2706"><abbr title="App\Controllers\taxation\gst\GstReturnController::searchGstin">searchGstin</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2767"><abbr title="App\Controllers\taxation\gst\GstReturnController::searchHsn">searchHsn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2790"><abbr title="App\Controllers\taxation\gst\GstReturnController::findPartyById">findPartyById</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2798"><abbr title="App\Controllers\taxation\gst\GstReturnController::resolveAuthenticatedParty">resolveAuthenticatedParty</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2820"><abbr title="App\Controllers\taxation\gst\GstReturnController::getPartyAuthStatus">getPartyAuthStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2996"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildAuthFailureMessage">buildAuthFailureMessage</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3013"><abbr title="App\Controllers\taxation\gst\GstReturnController::getAuthSessionKey">getAuthSessionKey</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3020"><abbr title="App\Controllers\taxation\gst\GstReturnController::formatReturnPeriod">formatReturnPeriod</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3029"><abbr title="App\Controllers\taxation\gst\GstReturnController::findFirstStringByKeys">findFirstStringByKeys</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3052"><abbr title="App\Controllers\taxation\gst\GstReturnController::toGstDate">toGstDate</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3068"><abbr title="App\Controllers\taxation\gst\GstReturnController::getGstr2bDataset">getGstr2bDataset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3101"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildGstr2bWorkbook">buildGstr2bWorkbook</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3171"><abbr title="App\Controllers\taxation\gst\GstReturnController::populateGstr2bWorksheet">populateGstr2bWorksheet</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3204"><abbr title="App\Controllers\taxation\gst\GstReturnController::sanitizeSpreadsheetTitle">sanitizeSpreadsheetTitle</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3216"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildGstr2bCards">buildGstr2bCards</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3239"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr2bSectionDefinitions">gstr2bSectionDefinitions</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3540"><abbr title="App\Controllers\taxation\gst\GstReturnController::getGstr3bDataset">getGstr3bDataset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3618"><abbr title="App\Controllers\taxation\gst\GstReturnController::resolveGstr3bFiling">resolveGstr3bFiling</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3636"><abbr title="App\Controllers\taxation\gst\GstReturnController::loadGstr3bPaymentSnapshot">loadGstr3bPaymentSnapshot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3654"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildStoredGstr3bDataset">buildStoredGstr3bDataset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3667"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr3bStoredPayloadNeedsLedgerRefresh">gstr3bStoredPayloadNeedsLedgerRefresh</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3674"><abbr title="App\Controllers\taxation\gst\GstReturnController::persistGstr3bLedgerSnapshot">persistGstr3bLedgerSnapshot</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3690"><abbr title="App\Controllers\taxation\gst\GstReturnController::persistGstr3bDataset">persistGstr3bDataset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3708"><abbr title="App\Controllers\taxation\gst\GstReturnController::hasPersistedGstr3bTables">hasPersistedGstr3bTables</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3721"><abbr title="App\Controllers\taxation\gst\GstReturnController::applyGstr3bStoredTables">applyGstr3bStoredTables</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3744"><abbr title="App\Controllers\taxation\gst\GstReturnController::applyDerivedGstr3bTables">applyDerivedGstr3bTables</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3786"><abbr title="App\Controllers\taxation\gst\GstReturnController::recalculateGstr3bTableTotals">recalculateGstr3bTableTotals</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3836"><abbr title="App\Controllers\taxation\gst\GstReturnController::sumGstr3bMoneyColumn">sumGstr3bMoneyColumn</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3857"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr3bStorageKey">gstr3bStorageKey</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3862"><abbr title="App\Controllers\taxation\gst\GstReturnController::cleanupLegacyGstr3bTableKeys">cleanupLegacyGstr3bTableKeys</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3870"><abbr title="App\Controllers\taxation\gst\GstReturnController::updateHsnSummaryFromB2b">updateHsnSummaryFromB2b</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#4017"><abbr title="App\Controllers\taxation\gst\GstReturnController::checkUploadStatus">checkUploadStatus</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/HsnController.php.html#10"><abbr title="App\Controllers\taxation\gst\HsnController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="gst/NilExemptController.php.html#10"><abbr title="App\Controllers\taxation\gst\NilExemptController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ITAuditController.php.html#9"><abbr title="App\Controllers\taxation\incometax\ITAuditController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ITBusinessController.php.html#9"><abbr title="App\Controllers\taxation\incometax\ITBusinessController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ITNoticeController.php.html#9"><abbr title="App\Controllers\taxation\incometax\ITNoticeController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ITSalariedController.php.html#9"><abbr title="App\Controllers\taxation\incometax\ITSalariedController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#12"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#57"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::save">save</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#86"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::update">update</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#116"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::delete">delete</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#152"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::select">select</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#173"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::validatePartyForm">validatePartyForm</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#212"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::requireAuthenticatedUserId">requireAuthenticatedUserId</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#219"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::documents">documents</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#262"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::uploadDocument">uploadDocument</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#333"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::deleteDocument">deleteDocument</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#359"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::downloadDocument">downloadDocument</abbr></a></td><td class="text-right">0%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="gst/GstPartiesController.php.html#341"><abbr title="App\Controllers\taxation\gst\GstPartiesController::verifyOtp">verifyOtp</abbr></a></td><td class="text-right">1640</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#472"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildGstr3bWorkflowState">buildGstr3bWorkflowState</abbr></a></td><td class="text-right">1560</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2274"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildGstr1JsonPayload">buildGstr1JsonPayload</abbr></a></td><td class="text-right">1056</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1159"><abbr title="App\Controllers\taxation\gst\GstReturnController::saveToProvider">saveToProvider</abbr></a></td><td class="text-right">702</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#160"><abbr title="App\Controllers\taxation\gst\GstPartiesController::sendOtp">sendOtp</abbr></a></td><td class="text-right">506</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3870"><abbr title="App\Controllers\taxation\gst\GstReturnController::updateHsnSummaryFromB2b">updateHsnSummaryFromB2b</abbr></a></td><td class="text-right">506</td></tr>
+       <tr><td><a href="gst/GSTRegistrationVController.php.html#27"><abbr title="App\Controllers\taxation\gst\GSTRegistrationVController::submit">submit</abbr></a></td><td class="text-right">420</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#1014"><abbr title="App\Controllers\taxation\gst\GstPartiesController::ajax_get_ledger_data">ajax_get_ledger_data</abbr></a></td><td class="text-right">420</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#4017"><abbr title="App\Controllers\taxation\gst\GstReturnController::checkUploadStatus">checkUploadStatus</abbr></a></td><td class="text-right">420</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#840"><abbr title="App\Controllers\taxation\gst\GstReturnController::saveGstr3bTable">saveGstr3bTable</abbr></a></td><td class="text-right">380</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#576"><abbr title="App\Controllers\taxation\gst\GstReturnController::generateChallanGstr3b">generateChallanGstr3b</abbr></a></td><td class="text-right">306</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#692"><abbr title="App\Controllers\taxation\gst\GstReturnController::offsetGstr3b">offsetGstr3b</abbr></a></td><td class="text-right">306</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3540"><abbr title="App\Controllers\taxation\gst\GstReturnController::getGstr3bDataset">getGstr3bDataset</abbr></a></td><td class="text-right">306</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1622"><abbr title="App\Controllers\taxation\gst\GstReturnController::proceedToProviderFile">proceedToProviderFile</abbr></a></td><td class="text-right">272</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1998"><abbr title="App\Controllers\taxation\gst\GstReturnController::fetchPortalSummary">fetchPortalSummary</abbr></a></td><td class="text-right">272</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3786"><abbr title="App\Controllers\taxation\gst\GstReturnController::recalculateGstr3bTableTotals">recalculateGstr3bTableTotals</abbr></a></td><td class="text-right">240</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2820"><abbr title="App\Controllers\taxation\gst\GstReturnController::getPartyAuthStatus">getPartyAuthStatus</abbr></a></td><td class="text-right">182</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#500"><abbr title="App\Controllers\taxation\gst\GstReturnController::saveGstr3bData">saveGstr3bData</abbr></a></td><td class="text-right">132</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#684"><abbr title="App\Controllers\taxation\gst\GstPartiesController::activateExistingAuthSession">activateExistingAuthSession</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#389"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr3bSection">gstr3bSection</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#777"><abbr title="App\Controllers\taxation\gst\GstReturnController::fileGstr3b">fileGstr3b</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3744"><abbr title="App\Controllers\taxation\gst\GstReturnController::applyDerivedGstr3bTables">applyDerivedGstr3bTables</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#262"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::uploadDocument">uploadDocument</abbr></a></td><td class="text-right">110</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#71"><abbr title="App\Controllers\taxation\gst\GstPartiesController::ledger_balance">ledger_balance</abbr></a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#951"><abbr title="App\Controllers\taxation\gst\GstReturnController::saveTable">saveTable</abbr></a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2706"><abbr title="App\Controllers\taxation\gst\GstReturnController::searchGstin">searchGstin</abbr></a></td><td class="text-right">90</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#984"><abbr title="App\Controllers\taxation\gst\GstPartiesController::findFirstStringByKeys">findFirstStringByKeys</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3029"><abbr title="App\Controllers\taxation\gst\GstReturnController::findFirstStringByKeys">findFirstStringByKeys</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3636"><abbr title="App\Controllers\taxation\gst\GstReturnController::loadGstr3bPaymentSnapshot">loadGstr3bPaymentSnapshot</abbr></a></td><td class="text-right">72</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3101"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildGstr2bWorkbook">buildGstr2bWorkbook</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3171"><abbr title="App\Controllers\taxation\gst\GstReturnController::populateGstr2bWorksheet">populateGstr2bWorksheet</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3836"><abbr title="App\Controllers\taxation\gst\GstReturnController::sumGstr3bMoneyColumn">sumGstr3bMoneyColumn</abbr></a></td><td class="text-right">56</td></tr>
+       <tr><td><a href="gst/GSTRegistrationVController.php.html#160"><abbr title="App\Controllers\taxation\gst\GSTRegistrationVController::sendAdminEmail">sendAdminEmail</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#18"><abbr title="App\Controllers\taxation\gst\GstPartiesController::index">index</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#935"><abbr title="App\Controllers\taxation\gst\GstPartiesController::resolvePartyNameByGstin">resolvePartyNameByGstin</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#305"><abbr title="App\Controllers\taxation\gst\GstReturnController::downloadGstr2b">downloadGstr2b</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1016"><abbr title="App\Controllers\taxation\gst\GstReturnController::deleteRow">deleteRow</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1052"><abbr title="App\Controllers\taxation\gst\GstReturnController::saveMeta">saveMeta</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3690"><abbr title="App\Controllers\taxation\gst\GstReturnController::persistGstr3bDataset">persistGstr3bDataset</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3721"><abbr title="App\Controllers\taxation\gst\GstReturnController::applyGstr3bStoredTables">applyGstr3bStoredTables</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#12"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::index">index</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#86"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::update">update</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#116"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::delete">delete</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#173"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::validatePartyForm">validatePartyForm</abbr></a></td><td class="text-right">42</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#659"><abbr title="App\Controllers\taxation\gst\GstPartiesController::hasReusableAuthRecord">hasReusableAuthRecord</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2521"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildPreviewSummaryViewData">buildPreviewSummaryViewData</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#359"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::downloadDocument">downloadDocument</abbr></a></td><td class="text-right">30</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#309"><abbr title="App\Controllers\taxation\gst\GstPartiesController::searchGstin">searchGstin</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#602"><abbr title="App\Controllers\taxation\gst\GstPartiesController::logoutPortal">logoutPortal</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#884"><abbr title="App\Controllers\taxation\gst\GstPartiesController::callWhiteBooksAuthService">callWhiteBooksAuthService</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#1334"><abbr title="App\Controllers\taxation\gst\GstPartiesController::getMockLedgerData">getMockLedgerData</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#88"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr1Form">gstr1Form</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#260"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr2bSection">gstr2bSection</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1951"><abbr title="App\Controllers\taxation\gst\GstReturnController::fileProviderReturn">fileProviderReturn</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2656"><abbr title="App\Controllers\taxation\gst\GstReturnController::normalizeProceedToFileError">normalizeProceedToFileError</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2996"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildAuthFailureMessage">buildAuthFailureMessage</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3052"><abbr title="App\Controllers\taxation\gst\GstReturnController::toGstDate">toGstDate</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#57"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::save">save</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#333"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::deleteDocument">deleteDocument</abbr></a></td><td class="text-right">20</td></tr>
+       <tr><td><a href="gst/B2csController.php.html#11"><abbr title="App\Controllers\taxation\gst\B2csController::index">index</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/CreditDebitController.php.html#11"><abbr title="App\Controllers\taxation\gst\CreditDebitController::index">index</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GSTFilingController.php.html#9"><abbr title="App\Controllers\taxation\gst\GSTFilingController::index">index</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstInvoiceController.php.html#11"><abbr title="App\Controllers\taxation\gst\GstInvoiceController::index">index</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#563"><abbr title="App\Controllers\taxation\gst\GstPartiesController::save">save</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#170"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr1Index">gstr1Index</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#332"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr3bIndex">gstr3bIndex</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1933"><abbr title="App\Controllers\taxation\gst\GstReturnController::requestProviderEvcOtp">requestProviderEvcOtp</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1980"><abbr title="App\Controllers\taxation\gst\GstReturnController::checkFinalFilingStatus">checkFinalFilingStatus</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2509"><abbr title="App\Controllers\taxation\gst\GstReturnController::encodeWarningsHeader">encodeWarningsHeader</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2605"><abbr title="App\Controllers\taxation\gst\GstReturnController::extractProviderSignId">extractProviderSignId</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2767"><abbr title="App\Controllers\taxation\gst\GstReturnController::searchHsn">searchHsn</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2798"><abbr title="App\Controllers\taxation\gst\GstReturnController::resolveAuthenticatedParty">resolveAuthenticatedParty</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3068"><abbr title="App\Controllers\taxation\gst\GstReturnController::getGstr2bDataset">getGstr2bDataset</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3216"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildGstr2bCards">buildGstr2bCards</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3654"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildStoredGstr3bDataset">buildStoredGstr3bDataset</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3667"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr3bStoredPayloadNeedsLedgerRefresh">gstr3bStoredPayloadNeedsLedgerRefresh</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3674"><abbr title="App\Controllers\taxation\gst\GstReturnController::persistGstr3bLedgerSnapshot">persistGstr3bLedgerSnapshot</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3708"><abbr title="App\Controllers\taxation\gst\GstReturnController::hasPersistedGstr3bTables">hasPersistedGstr3bTables</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="incometax/ITBusinessController.php.html#9"><abbr title="App\Controllers\taxation\incometax\ITBusinessController::index">index</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="incometax/ITSalariedController.php.html#9"><abbr title="App\Controllers\taxation\incometax\ITSalariedController::index">index</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#152"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::select">select</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#219"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::documents">documents</abbr></a></td><td class="text-right">12</td></tr>
+       <tr><td><a href="gst/DocumentsIssuedController.php.html#10"><abbr title="App\Controllers\taxation\gst\DocumentsIssuedController::index">index</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/GstPartiesController.php.html#841"><abbr title="App\Controllers\taxation\gst\GstPartiesController::buildOtpRequestErrorMessage">buildOtpRequestErrorMessage</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#64"><abbr title="App\Controllers\taxation\gst\GstReturnController::select">select</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#226"><abbr title="App\Controllers\taxation\gst\GstReturnController::gstr2bIndex">gstr2bIndex</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1087"><abbr title="App\Controllers\taxation\gst\GstReturnController::generateJson">generateJson</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1104"><abbr title="App\Controllers\taxation\gst\GstReturnController::previewJson">previewJson</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1119"><abbr title="App\Controllers\taxation\gst\GstReturnController::previewSummary">previewSummary</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#1139"><abbr title="App\Controllers\taxation\gst\GstReturnController::previewSummaryFragment">previewSummaryFragment</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2551"><abbr title="App\Controllers\taxation\gst\GstReturnController::buildManagedApiContext">buildManagedApiContext</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2638"><abbr title="App\Controllers\taxation\gst\GstReturnController::derivePanFromGstin">derivePanFromGstin</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#2672"><abbr title="App\Controllers\taxation\gst\GstReturnController::clearAll">clearAll</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3020"><abbr title="App\Controllers\taxation\gst\GstReturnController::formatReturnPeriod">formatReturnPeriod</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3204"><abbr title="App\Controllers\taxation\gst\GstReturnController::sanitizeSpreadsheetTitle">sanitizeSpreadsheetTitle</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/GstReturnController.php.html#3618"><abbr title="App\Controllers\taxation\gst\GstReturnController::resolveGstr3bFiling">resolveGstr3bFiling</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/HsnController.php.html#10"><abbr title="App\Controllers\taxation\gst\HsnController::index">index</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="gst/NilExemptController.php.html#10"><abbr title="App\Controllers\taxation\gst\NilExemptController::index">index</abbr></a></td><td class="text-right">6</td></tr>
+       <tr><td><a href="incometax/ItrPartiesController.php.html#212"><abbr title="App\Controllers\taxation\incometax\ItrPartiesController::requireAuthenticatedUserId">requireAuthenticatedUserId</abbr></a></td><td class="text-right">6</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <footer>
+    <hr/>
+    <p>
+     <small>Generated by <a href="https://github.com/sebastianbergmann/php-code-coverage" target="_top">php-code-coverage 11.0.12</a> using <a href="https://www.php.net/" target="_top">PHP 8.3.28</a> and <a href="https://phpunit.de/">PHPUnit 11.5.50</a> at Tue Oct 27 11:05:35 UTC 2026.</small>
+    </p>
+   </footer>
+  </div>
+  <script src="../../_js/jquery.min.js?v=11.0.12" type="text/javascript"></script>
+  <script src="../../_js/d3.min.js?v=11.0.12" type="text/javascript"></script>
+  <script src="../../_js/nv.d3.min.js?v=11.0.12" type="text/javascript"></script>
+  <script type="text/javascript">
+$(document).ready(function() {
+  nv.addGraph(function() {
+    var chart = nv.models.multiBarChart();
+    chart.tooltips(false)
+      .showControls(false)
+      .showLegend(false)
+      .reduceXTicks(false)
+      .staggerLabels(true)
+      .yAxis.tickFormat(d3.format('d'));
+
+    d3.select('#classCoverageDistribution svg')
+      .datum(getCoverageDistributionData([19,0,0,0,0,0,0,0,0,0,0,0], "Class Coverage"))
+      .transition().duration(500).call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  nv.addGraph(function() {
+    var chart = nv.models.multiBarChart();
+    chart.tooltips(false)
+      .showControls(false)
+      .showLegend(false)
+      .reduceXTicks(false)
+      .staggerLabels(true)
+      .yAxis.tickFormat(d3.format('d'));
+
+    d3.select('#methodCoverageDistribution svg')
+      .datum(getCoverageDistributionData([123,0,0,0,0,0,0,0,0,0,0,0], "Method Coverage"))
+      .transition().duration(500).call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  function getCoverageDistributionData(data, label) {
+    var labels = [
+      '0%',
+      '0-10%',
+      '10-20%',
+      '20-30%',
+      '30-40%',
+      '40-50%',
+      '50-60%',
+      '60-70%',
+      '70-80%',
+      '80-90%',
+      '90-100%',
+      '100%'
+    ];
+    var values = [];
+    $.each(labels, function(key) {
+      values.push({x: labels[key], y: data[key]});
+    });
+
+    return [
+      {
+        key: label,
+        values: values,
+        color: "#4572A7"
+      }
+    ];
+  }
+  nv.addGraph(function() {
+    var chart = nv.models.scatterChart()
+      .showDistX(true)
+      .showDistY(true)
+      .showLegend(false)
+      .forceX([0, 100]);
+    chart.tooltipContent(function(graph) {
+      return '<p>' + graph.point.class + '</p>';
+    });
+
+    chart.xAxis.axisLabel('Code Coverage (in percent)');
+    chart.yAxis.axisLabel('Cyclomatic Complexity');
+
+    d3.select('#classComplexity svg')
+      .datum(getComplexityData([[0,3,"<a href=\"gst\/B2csController.php.html#9\">App\\Controllers\\taxation\\gst\\B2csController<\/a>"],[0,3,"<a href=\"gst\/CreditDebitController.php.html#9\">App\\Controllers\\taxation\\gst\\CreditDebitController<\/a>"],[0,2,"<a href=\"gst\/DocumentsIssuedController.php.html#8\">App\\Controllers\\taxation\\gst\\DocumentsIssuedController<\/a>"],[0,3,"<a href=\"gst\/GSTFilingController.php.html#7\">App\\Controllers\\taxation\\gst\\GSTFilingController<\/a>"],[0,1,"<a href=\"gst\/GSTNoticesController.php.html#7\">App\\Controllers\\taxation\\gst\\GSTNoticesController<\/a>"],[0,1,"<a href=\"gst\/GSTR9CController.php.html#7\">App\\Controllers\\taxation\\gst\\GSTR9CController<\/a>"],[0,1,"<a href=\"gst\/GSTR9Controller.php.html#7\">App\\Controllers\\taxation\\gst\\GSTR9Controller<\/a>"],[0,1,"<a href=\"gst\/GSTRegistrationController.php.html#7\">App\\Controllers\\taxation\\gst\\GSTRegistrationController<\/a>"],[0,29,"<a href=\"gst\/GSTRegistrationVController.php.html#9\">App\\Controllers\\taxation\\gst\\GSTRegistrationVController<\/a>"],[0,3,"<a href=\"gst\/GstInvoiceController.php.html#9\">App\\Controllers\\taxation\\gst\\GstInvoiceController<\/a>"],[0,153,"<a href=\"gst\/GstPartiesController.php.html#16\">App\\Controllers\\taxation\\gst\\GstPartiesController<\/a>"],[0,499,"<a href=\"gst\/GstReturnController.php.html#23\">App\\Controllers\\taxation\\gst\\GstReturnController<\/a>"],[0,2,"<a href=\"gst\/HsnController.php.html#8\">App\\Controllers\\taxation\\gst\\HsnController<\/a>"],[0,2,"<a href=\"gst\/NilExemptController.php.html#8\">App\\Controllers\\taxation\\gst\\NilExemptController<\/a>"],[0,1,"<a href=\"incometax\/ITAuditController.php.html#7\">App\\Controllers\\taxation\\incometax\\ITAuditController<\/a>"],[0,3,"<a href=\"incometax\/ITBusinessController.php.html#7\">App\\Controllers\\taxation\\incometax\\ITBusinessController<\/a>"],[0,1,"<a href=\"incometax\/ITNoticeController.php.html#7\">App\\Controllers\\taxation\\incometax\\ITNoticeController<\/a>"],[0,3,"<a href=\"incometax\/ITSalariedController.php.html#7\">App\\Controllers\\taxation\\incometax\\ITSalariedController<\/a>"],[0,55,"<a href=\"incometax\/ItrPartiesController.php.html#10\">App\\Controllers\\taxation\\incometax\\ItrPartiesController<\/a>"]], 'Class Complexity'))
+      .transition()
+      .duration(500)
+      .call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  nv.addGraph(function() {
+    var chart = nv.models.scatterChart()
+      .showDistX(true)
+      .showDistY(true)
+      .showLegend(false)
+      .forceX([0, 100]);
+    chart.tooltipContent(function(graph) {
+      return '<p>' + graph.point.class + '</p>';
+    });
+
+    chart.xAxis.axisLabel('Code Coverage (in percent)');
+    chart.yAxis.axisLabel('Method Complexity');
+
+    d3.select('#methodComplexity svg')
+      .datum(getComplexityData([[0,3,"<a href=\"gst\/B2csController.php.html#11\">App\\Controllers\\taxation\\gst\\B2csController::index<\/a>"],[0,3,"<a href=\"gst\/CreditDebitController.php.html#11\">App\\Controllers\\taxation\\gst\\CreditDebitController::index<\/a>"],[0,2,"<a href=\"gst\/DocumentsIssuedController.php.html#10\">App\\Controllers\\taxation\\gst\\DocumentsIssuedController::index<\/a>"],[0,3,"<a href=\"gst\/GSTFilingController.php.html#9\">App\\Controllers\\taxation\\gst\\GSTFilingController::index<\/a>"],[0,1,"<a href=\"gst\/GSTNoticesController.php.html#9\">App\\Controllers\\taxation\\gst\\GSTNoticesController::index<\/a>"],[0,1,"<a href=\"gst\/GSTR9CController.php.html#9\">App\\Controllers\\taxation\\gst\\GSTR9CController::index<\/a>"],[0,1,"<a href=\"gst\/GSTR9Controller.php.html#9\">App\\Controllers\\taxation\\gst\\GSTR9Controller::index<\/a>"],[0,1,"<a href=\"gst\/GSTRegistrationController.php.html#9\">App\\Controllers\\taxation\\gst\\GSTRegistrationController::index<\/a>"],[0,1,"<a href=\"gst\/GSTRegistrationVController.php.html#14\">App\\Controllers\\taxation\\gst\\GSTRegistrationVController::__construct<\/a>"],[0,1,"<a href=\"gst\/GSTRegistrationVController.php.html#20\">App\\Controllers\\taxation\\gst\\GSTRegistrationVController::index<\/a>"],[0,20,"<a href=\"gst\/GSTRegistrationVController.php.html#27\">App\\Controllers\\taxation\\gst\\GSTRegistrationVController::submit<\/a>"],[0,6,"<a href=\"gst\/GSTRegistrationVController.php.html#160\">App\\Controllers\\taxation\\gst\\GSTRegistrationVController::sendAdminEmail<\/a>"],[0,1,"<a href=\"gst\/GSTRegistrationVController.php.html#209\">App\\Controllers\\taxation\\gst\\GSTRegistrationVController::buildEmailRow<\/a>"],[0,3,"<a href=\"gst\/GstInvoiceController.php.html#11\">App\\Controllers\\taxation\\gst\\GstInvoiceController::index<\/a>"],[0,6,"<a href=\"gst\/GstPartiesController.php.html#18\">App\\Controllers\\taxation\\gst\\GstPartiesController::index<\/a>"],[0,9,"<a href=\"gst\/GstPartiesController.php.html#71\">App\\Controllers\\taxation\\gst\\GstPartiesController::ledger_balance<\/a>"],[0,22,"<a href=\"gst\/GstPartiesController.php.html#160\">App\\Controllers\\taxation\\gst\\GstPartiesController::sendOtp<\/a>"],[0,4,"<a href=\"gst\/GstPartiesController.php.html#309\">App\\Controllers\\taxation\\gst\\GstPartiesController::searchGstin<\/a>"],[0,40,"<a href=\"gst\/GstPartiesController.php.html#341\">App\\Controllers\\taxation\\gst\\GstPartiesController::verifyOtp<\/a>"],[0,3,"<a href=\"gst\/GstPartiesController.php.html#563\">App\\Controllers\\taxation\\gst\\GstPartiesController::save<\/a>"],[0,4,"<a href=\"gst\/GstPartiesController.php.html#602\">App\\Controllers\\taxation\\gst\\GstPartiesController::logoutPortal<\/a>"],[0,1,"<a href=\"gst\/GstPartiesController.php.html#628\">App\\Controllers\\taxation\\gst\\GstPartiesController::getOtpSessionKey<\/a>"],[0,1,"<a href=\"gst\/GstPartiesController.php.html#635\">App\\Controllers\\taxation\\gst\\GstPartiesController::getAuthSessionKey<\/a>"],[0,1,"<a href=\"gst\/GstPartiesController.php.html#642\">App\\Controllers\\taxation\\gst\\GstPartiesController::shouldReuseExistingAuthSession<\/a>"],[0,5,"<a href=\"gst\/GstPartiesController.php.html#659\">App\\Controllers\\taxation\\gst\\GstPartiesController::hasReusableAuthRecord<\/a>"],[0,10,"<a href=\"gst\/GstPartiesController.php.html#684\">App\\Controllers\\taxation\\gst\\GstPartiesController::activateExistingAuthSession<\/a>"],[0,2,"<a href=\"gst\/GstPartiesController.php.html#841\">App\\Controllers\\taxation\\gst\\GstPartiesController::buildOtpRequestErrorMessage<\/a>"],[0,1,"<a href=\"gst\/GstPartiesController.php.html#852\">App\\Controllers\\taxation\\gst\\GstPartiesController::buildActiveAuthResponse<\/a>"],[0,1,"<a href=\"gst\/GstPartiesController.php.html#868\">App\\Controllers\\taxation\\gst\\GstPartiesController::buildApiContext<\/a>"],[0,4,"<a href=\"gst\/GstPartiesController.php.html#884\">App\\Controllers\\taxation\\gst\\GstPartiesController::callWhiteBooksAuthService<\/a>"],[0,6,"<a href=\"gst\/GstPartiesController.php.html#935\">App\\Controllers\\taxation\\gst\\GstPartiesController::resolvePartyNameByGstin<\/a>"],[0,8,"<a href=\"gst\/GstPartiesController.php.html#984\">App\\Controllers\\taxation\\gst\\GstPartiesController::findFirstStringByKeys<\/a>"],[0,1,"<a href=\"gst\/GstPartiesController.php.html#1007\">App\\Controllers\\taxation\\gst\\GstPartiesController::jsonResponse<\/a>"],[0,20,"<a href=\"gst\/GstPartiesController.php.html#1014\">App\\Controllers\\taxation\\gst\\GstPartiesController::ajax_get_ledger_data<\/a>"],[0,4,"<a href=\"gst\/GstPartiesController.php.html#1334\">App\\Controllers\\taxation\\gst\\GstPartiesController::getMockLedgerData<\/a>"],[0,1,"<a href=\"gst\/GstReturnController.php.html#43\">App\\Controllers\\taxation\\gst\\GstReturnController::before_select<\/a>"],[0,2,"<a href=\"gst\/GstReturnController.php.html#64\">App\\Controllers\\taxation\\gst\\GstReturnController::select<\/a>"],[0,4,"<a href=\"gst\/GstReturnController.php.html#88\">App\\Controllers\\taxation\\gst\\GstReturnController::gstr1Form<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#170\">App\\Controllers\\taxation\\gst\\GstReturnController::gstr1Index<\/a>"],[0,2,"<a href=\"gst\/GstReturnController.php.html#226\">App\\Controllers\\taxation\\gst\\GstReturnController::gstr2bIndex<\/a>"],[0,4,"<a href=\"gst\/GstReturnController.php.html#260\">App\\Controllers\\taxation\\gst\\GstReturnController::gstr2bSection<\/a>"],[0,6,"<a href=\"gst\/GstReturnController.php.html#305\">App\\Controllers\\taxation\\gst\\GstReturnController::downloadGstr2b<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#332\">App\\Controllers\\taxation\\gst\\GstReturnController::gstr3bIndex<\/a>"],[0,10,"<a href=\"gst\/GstReturnController.php.html#389\">App\\Controllers\\taxation\\gst\\GstReturnController::gstr3bSection<\/a>"],[0,39,"<a href=\"gst\/GstReturnController.php.html#472\">App\\Controllers\\taxation\\gst\\GstReturnController::buildGstr3bWorkflowState<\/a>"],[0,11,"<a href=\"gst\/GstReturnController.php.html#500\">App\\Controllers\\taxation\\gst\\GstReturnController::saveGstr3bData<\/a>"],[0,17,"<a href=\"gst\/GstReturnController.php.html#576\">App\\Controllers\\taxation\\gst\\GstReturnController::generateChallanGstr3b<\/a>"],[0,17,"<a href=\"gst\/GstReturnController.php.html#692\">App\\Controllers\\taxation\\gst\\GstReturnController::offsetGstr3b<\/a>"],[0,10,"<a href=\"gst\/GstReturnController.php.html#777\">App\\Controllers\\taxation\\gst\\GstReturnController::fileGstr3b<\/a>"],[0,19,"<a href=\"gst\/GstReturnController.php.html#840\">App\\Controllers\\taxation\\gst\\GstReturnController::saveGstr3bTable<\/a>"],[0,9,"<a href=\"gst\/GstReturnController.php.html#951\">App\\Controllers\\taxation\\gst\\GstReturnController::saveTable<\/a>"],[0,6,"<a href=\"gst\/GstReturnController.php.html#1016\">App\\Controllers\\taxation\\gst\\GstReturnController::deleteRow<\/a>"],[0,6,"<a href=\"gst\/GstReturnController.php.html#1052\">App\\Controllers\\taxation\\gst\\GstReturnController::saveMeta<\/a>"],[0,2,"<a href=\"gst\/GstReturnController.php.html#1087\">App\\Controllers\\taxation\\gst\\GstReturnController::generateJson<\/a>"],[0,2,"<a href=\"gst\/GstReturnController.php.html#1104\">App\\Controllers\\taxation\\gst\\GstReturnController::previewJson<\/a>"],[0,2,"<a href=\"gst\/GstReturnController.php.html#1119\">App\\Controllers\\taxation\\gst\\GstReturnController::previewSummary<\/a>"],[0,2,"<a href=\"gst\/GstReturnController.php.html#1139\">App\\Controllers\\taxation\\gst\\GstReturnController::previewSummaryFragment<\/a>"],[0,26,"<a href=\"gst\/GstReturnController.php.html#1159\">App\\Controllers\\taxation\\gst\\GstReturnController::saveToProvider<\/a>"],[0,16,"<a href=\"gst\/GstReturnController.php.html#1622\">App\\Controllers\\taxation\\gst\\GstReturnController::proceedToProviderFile<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#1933\">App\\Controllers\\taxation\\gst\\GstReturnController::requestProviderEvcOtp<\/a>"],[0,4,"<a href=\"gst\/GstReturnController.php.html#1951\">App\\Controllers\\taxation\\gst\\GstReturnController::fileProviderReturn<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#1980\">App\\Controllers\\taxation\\gst\\GstReturnController::checkFinalFilingStatus<\/a>"],[0,16,"<a href=\"gst\/GstReturnController.php.html#1998\">App\\Controllers\\taxation\\gst\\GstReturnController::fetchPortalSummary<\/a>"],[0,32,"<a href=\"gst\/GstReturnController.php.html#2274\">App\\Controllers\\taxation\\gst\\GstReturnController::buildGstr1JsonPayload<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#2509\">App\\Controllers\\taxation\\gst\\GstReturnController::encodeWarningsHeader<\/a>"],[0,5,"<a href=\"gst\/GstReturnController.php.html#2521\">App\\Controllers\\taxation\\gst\\GstReturnController::buildPreviewSummaryViewData<\/a>"],[0,2,"<a href=\"gst\/GstReturnController.php.html#2551\">App\\Controllers\\taxation\\gst\\GstReturnController::buildManagedApiContext<\/a>"],[0,1,"<a href=\"gst\/GstReturnController.php.html#2586\">App\\Controllers\\taxation\\gst\\GstReturnController::extractProviderReference<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#2605\">App\\Controllers\\taxation\\gst\\GstReturnController::extractProviderSignId<\/a>"],[0,1,"<a href=\"gst\/GstReturnController.php.html#2628\">App\\Controllers\\taxation\\gst\\GstReturnController::extractProviderArn<\/a>"],[0,2,"<a href=\"gst\/GstReturnController.php.html#2638\">App\\Controllers\\taxation\\gst\\GstReturnController::derivePanFromGstin<\/a>"],[0,1,"<a href=\"gst\/GstReturnController.php.html#2648\">App\\Controllers\\taxation\\gst\\GstReturnController::buildProceedToFilePayload<\/a>"],[0,4,"<a href=\"gst\/GstReturnController.php.html#2656\">App\\Controllers\\taxation\\gst\\GstReturnController::normalizeProceedToFileError<\/a>"],[0,2,"<a href=\"gst\/GstReturnController.php.html#2672\">App\\Controllers\\taxation\\gst\\GstReturnController::clearAll<\/a>"],[0,9,"<a href=\"gst\/GstReturnController.php.html#2706\">App\\Controllers\\taxation\\gst\\GstReturnController::searchGstin<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#2767\">App\\Controllers\\taxation\\gst\\GstReturnController::searchHsn<\/a>"],[0,1,"<a href=\"gst\/GstReturnController.php.html#2790\">App\\Controllers\\taxation\\gst\\GstReturnController::findPartyById<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#2798\">App\\Controllers\\taxation\\gst\\GstReturnController::resolveAuthenticatedParty<\/a>"],[0,13,"<a href=\"gst\/GstReturnController.php.html#2820\">App\\Controllers\\taxation\\gst\\GstReturnController::getPartyAuthStatus<\/a>"],[0,4,"<a href=\"gst\/GstReturnController.php.html#2996\">App\\Controllers\\taxation\\gst\\GstReturnController::buildAuthFailureMessage<\/a>"],[0,1,"<a href=\"gst\/GstReturnController.php.html#3013\">App\\Controllers\\taxation\\gst\\GstReturnController::getAuthSessionKey<\/a>"],[0,2,"<a href=\"gst\/GstReturnController.php.html#3020\">App\\Controllers\\taxation\\gst\\GstReturnController::formatReturnPeriod<\/a>"],[0,8,"<a href=\"gst\/GstReturnController.php.html#3029\">App\\Controllers\\taxation\\gst\\GstReturnController::findFirstStringByKeys<\/a>"],[0,4,"<a href=\"gst\/GstReturnController.php.html#3052\">App\\Controllers\\taxation\\gst\\GstReturnController::toGstDate<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#3068\">App\\Controllers\\taxation\\gst\\GstReturnController::getGstr2bDataset<\/a>"],[0,7,"<a href=\"gst\/GstReturnController.php.html#3101\">App\\Controllers\\taxation\\gst\\GstReturnController::buildGstr2bWorkbook<\/a>"],[0,7,"<a href=\"gst\/GstReturnController.php.html#3171\">App\\Controllers\\taxation\\gst\\GstReturnController::populateGstr2bWorksheet<\/a>"],[0,2,"<a href=\"gst\/GstReturnController.php.html#3204\">App\\Controllers\\taxation\\gst\\GstReturnController::sanitizeSpreadsheetTitle<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#3216\">App\\Controllers\\taxation\\gst\\GstReturnController::buildGstr2bCards<\/a>"],[0,1,"<a href=\"gst\/GstReturnController.php.html#3239\">App\\Controllers\\taxation\\gst\\GstReturnController::gstr2bSectionDefinitions<\/a>"],[0,17,"<a href=\"gst\/GstReturnController.php.html#3540\">App\\Controllers\\taxation\\gst\\GstReturnController::getGstr3bDataset<\/a>"],[0,2,"<a href=\"gst\/GstReturnController.php.html#3618\">App\\Controllers\\taxation\\gst\\GstReturnController::resolveGstr3bFiling<\/a>"],[0,8,"<a href=\"gst\/GstReturnController.php.html#3636\">App\\Controllers\\taxation\\gst\\GstReturnController::loadGstr3bPaymentSnapshot<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#3654\">App\\Controllers\\taxation\\gst\\GstReturnController::buildStoredGstr3bDataset<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#3667\">App\\Controllers\\taxation\\gst\\GstReturnController::gstr3bStoredPayloadNeedsLedgerRefresh<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#3674\">App\\Controllers\\taxation\\gst\\GstReturnController::persistGstr3bLedgerSnapshot<\/a>"],[0,6,"<a href=\"gst\/GstReturnController.php.html#3690\">App\\Controllers\\taxation\\gst\\GstReturnController::persistGstr3bDataset<\/a>"],[0,3,"<a href=\"gst\/GstReturnController.php.html#3708\">App\\Controllers\\taxation\\gst\\GstReturnController::hasPersistedGstr3bTables<\/a>"],[0,6,"<a href=\"gst\/GstReturnController.php.html#3721\">App\\Controllers\\taxation\\gst\\GstReturnController::applyGstr3bStoredTables<\/a>"],[0,10,"<a href=\"gst\/GstReturnController.php.html#3744\">App\\Controllers\\taxation\\gst\\GstReturnController::applyDerivedGstr3bTables<\/a>"],[0,15,"<a href=\"gst\/GstReturnController.php.html#3786\">App\\Controllers\\taxation\\gst\\GstReturnController::recalculateGstr3bTableTotals<\/a>"],[0,7,"<a href=\"gst\/GstReturnController.php.html#3836\">App\\Controllers\\taxation\\gst\\GstReturnController::sumGstr3bMoneyColumn<\/a>"],[0,1,"<a href=\"gst\/GstReturnController.php.html#3857\">App\\Controllers\\taxation\\gst\\GstReturnController::gstr3bStorageKey<\/a>"],[0,1,"<a href=\"gst\/GstReturnController.php.html#3862\">App\\Controllers\\taxation\\gst\\GstReturnController::cleanupLegacyGstr3bTableKeys<\/a>"],[0,22,"<a href=\"gst\/GstReturnController.php.html#3870\">App\\Controllers\\taxation\\gst\\GstReturnController::updateHsnSummaryFromB2b<\/a>"],[0,20,"<a href=\"gst\/GstReturnController.php.html#4017\">App\\Controllers\\taxation\\gst\\GstReturnController::checkUploadStatus<\/a>"],[0,2,"<a href=\"gst\/HsnController.php.html#10\">App\\Controllers\\taxation\\gst\\HsnController::index<\/a>"],[0,2,"<a href=\"gst\/NilExemptController.php.html#10\">App\\Controllers\\taxation\\gst\\NilExemptController::index<\/a>"],[0,1,"<a href=\"incometax\/ITAuditController.php.html#9\">App\\Controllers\\taxation\\incometax\\ITAuditController::index<\/a>"],[0,3,"<a href=\"incometax\/ITBusinessController.php.html#9\">App\\Controllers\\taxation\\incometax\\ITBusinessController::index<\/a>"],[0,1,"<a href=\"incometax\/ITNoticeController.php.html#9\">App\\Controllers\\taxation\\incometax\\ITNoticeController::index<\/a>"],[0,3,"<a href=\"incometax\/ITSalariedController.php.html#9\">App\\Controllers\\taxation\\incometax\\ITSalariedController::index<\/a>"],[0,6,"<a href=\"incometax\/ItrPartiesController.php.html#12\">App\\Controllers\\taxation\\incometax\\ItrPartiesController::index<\/a>"],[0,4,"<a href=\"incometax\/ItrPartiesController.php.html#57\">App\\Controllers\\taxation\\incometax\\ItrPartiesController::save<\/a>"],[0,6,"<a href=\"incometax\/ItrPartiesController.php.html#86\">App\\Controllers\\taxation\\incometax\\ItrPartiesController::update<\/a>"],[0,6,"<a href=\"incometax\/ItrPartiesController.php.html#116\">App\\Controllers\\taxation\\incometax\\ItrPartiesController::delete<\/a>"],[0,3,"<a href=\"incometax\/ItrPartiesController.php.html#152\">App\\Controllers\\taxation\\incometax\\ItrPartiesController::select<\/a>"],[0,6,"<a href=\"incometax\/ItrPartiesController.php.html#173\">App\\Controllers\\taxation\\incometax\\ItrPartiesController::validatePartyForm<\/a>"],[0,2,"<a href=\"incometax\/ItrPartiesController.php.html#212\">App\\Controllers\\taxation\\incometax\\ItrPartiesController::requireAuthenticatedUserId<\/a>"],[0,3,"<a href=\"incometax\/ItrPartiesController.php.html#219\">App\\Controllers\\taxation\\incometax\\ItrPartiesController::documents<\/a>"],[0,10,"<a href=\"incometax\/ItrPartiesController.php.html#262\">App\\Controllers\\taxation\\incometax\\ItrPartiesController::uploadDocument<\/a>"],[0,4,"<a href=\"incometax\/ItrPartiesController.php.html#333\">App\\Controllers\\taxation\\incometax\\ItrPartiesController::deleteDocument<\/a>"],[0,5,"<a href=\"incometax\/ItrPartiesController.php.html#359\">App\\Controllers\\taxation\\incometax\\ItrPartiesController::downloadDocument<\/a>"]], 'Method Complexity'))
+      .transition()
+      .duration(500)
+      .call(chart);
+
+    nv.utils.windowResize(chart.update);
+
+    return chart;
+  });
+
+  function getComplexityData(data, label) {
+    var values = [];
+    $.each(data, function(key) {
+      var value = Math.round(data[key][0]*100) / 100;
+      values.push({
+        x: value,
+        y: data[key][1],
+        class: data[key][2],
+        size: 0.05,
+        shape: 'diamond'
+      });
+    });
+
+    return [
+      {
+        key: label,
+        values: values,
+        color: "#4572A7"
+      }
+    ];
+  }
+});
+  </script>
+ </body>
+</html>

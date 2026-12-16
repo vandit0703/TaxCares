@@ -10,6 +10,11 @@ $alerts = $alerts ?? [];
 $workflow = $workflow ?? [];
 $analytics = $analytics ?? ['charts' => []];
 $hasData = (bool) ($hasData ?? false);
+$gstr3bOtpRequired = (bool) ($gstr3bOtpRequired ?? false);
+$gstr3bEvcUrl = (string) ($gstr3bEvcUrl ?? '');
+$gstr3bProviderStatus = (string) ($gstr3bProviderStatus ?? '');
+$gstr3bFiledArn = (string) ($gstr3bFiledArn ?? '');
+$gstr3bFiledAt = (string) ($gstr3bFiledAt ?? '');
 $pid = esc((string) ($party['id'] ?? ''));
 $emptyState = gst_ui_empty_message('gstr3b');
 ?>
@@ -20,6 +25,12 @@ $emptyState = gst_ui_empty_message('gstr3b');
   .g3b-dashboard-index .gst-tone-cyan { --gst-stat-color: #0891b2; --gst-stat-glow: rgba(8, 145, 178, 0.1); }
   .g3b-dashboard-index .gst-tone-emerald { --gst-stat-color: #059669; --gst-stat-glow: rgba(5, 150, 105, 0.1); }
   .g3b-dashboard-index .gst-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+  .g3b-dashboard-index .g3b-inline-status-bar { display:flex; flex-wrap:wrap; gap:.55rem; align-items:center; margin-top:1rem; padding:.6rem .85rem; border-radius:999px; background:#f8fafc; border:1px solid rgba(15,23,42,.06); }
+  .g3b-dashboard-index .g3b-inline-status-label { font-size:.72rem; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:.08em; }
+  .g3b-dashboard-index .g3b-inline-status-pill { display:inline-flex; align-items:center; gap:.4rem; padding:.26rem .7rem; border-radius:999px; font-size:.72rem; font-weight:800; }
+  .g3b-dashboard-index .g3b-inline-status-pill--done { background:rgba(5,150,105,.1); color:#047857; }
+  .g3b-dashboard-index .g3b-inline-status-pill--pending { background:rgba(148,163,184,.12); color:#475569; }
+  .g3b-dashboard-index .g3b-inline-status-pill--failed { background:rgba(220,38,38,.08); color:#b91c1c; }
   .g3b-dashboard-index .g3b-index-actions-wrap { display:flex; justify-content:center; width:100%; }
   .g3b-dashboard-index .g3b-index-actions { display:flex; flex-wrap:wrap; gap:.85rem; align-items:center; justify-content:center; }
   .g3b-dashboard-index .g3b-index-action { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; min-width:200px; padding:.9rem 1.2rem; border-radius:14px; text-decoration:none; font-weight:800; }
@@ -40,14 +51,14 @@ $emptyState = gst_ui_empty_message('gstr3b');
   <section class="gst-hero">
     <div class="d-flex justify-content-between gap-3 flex-wrap align-items-start">
       <div>
-        <h2 class="gst-hero-title"><i class="bi bi-journal-check"></i> GSTR-3B Filing Dashboard</h2>
+        <h2 class="gst-hero-title"><i class="bi bi-journal-check"></i> GSTR-3B Filing Dashboard&nbsp;&nbsp;<span class="gst-chip">GSTIN: <?= esc((string) ($party['party_gstin'] ?? '-')) ?></span></h2>
         <!-- <p class="gst-hero-copy">Enterprise-grade review workspace for outward liability, interstate reporting, eligible ITC, exempt turnover, interest, tax payment, liability adjustments, net payable, and filing analytics without changing backend GST logic.</p> -->
-        <div class="gst-chip-row">
+        <!-- <div class="gst-chip-row">
           <span class="gst-chip"><?= esc((string) ($party['party_name'] ?? 'Selected Party')) ?></span>
           <span class="gst-chip">GSTIN: <?= esc((string) ($party['party_gstin'] ?? '-')) ?></span>
           <span class="gst-chip">Period: <?= esc((string) ($summary['period'] ?? '-')) ?></span>
           <span class="gst-chip">Generated: <?= esc((string) ($summary['generated_on'] ?? '-')) ?></span>
-        </div>
+        </div> -->
       </div>
     </div>
   </section>
@@ -65,6 +76,30 @@ $emptyState = gst_ui_empty_message('gstr3b');
       </article>
     <?php endforeach; ?>
   </section>
+
+  <?php if (! empty($gstr3bWorkflow)): ?>
+    <div class="g3b-inline-status-bar">
+      <?php
+        $statusSummary = [];
+        foreach ($gstr3bWorkflow as $step) {
+          $state = (string) ($step['state'] ?? 'pending');
+          $label = (string) ($step['label'] ?? '');
+          $text = (string) ($step['text'] ?? '');
+          if ($label !== '' && $text !== '') {
+            $statusSummary[] = ['label' => $label, 'state' => $state, 'text' => $text];
+          }
+        }
+        $statusSummary = array_slice($statusSummary, 0, 4);
+      ?>
+      <span class="g3b-inline-status-label">Workflow</span>
+      <?php foreach ($statusSummary as $status): ?>
+        <?php $stateClass = $status['state'] === 'done' ? 'g3b-inline-status-pill--done' : ($status['state'] === 'failed' ? 'g3b-inline-status-pill--failed' : 'g3b-inline-status-pill--pending'); ?>
+        <span class="g3b-inline-status-pill <?= esc($stateClass) ?>">
+          <?= esc($status['label']) ?>: <?= esc($status['text']) ?>
+        </span>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
 
   <?php if (! $hasData): ?>
     <section class="gst-empty mt-3">
@@ -118,6 +153,23 @@ $emptyState = gst_ui_empty_message('gstr3b');
         </a>
       </div>
     </div>
+
+    <?php if ($gstr3bOtpRequired && $gstr3bEvcUrl !== ''): ?>
+      <section class="gst-panel mt-3">
+        <h3 class="gst-panel-title">EVC Verification</h3>
+        <p class="gst-panel-copy">Review and confirm the current official RETSUM before requesting or submitting EVC.</p>
+        <a href="<?= esc($gstr3bEvcUrl, 'attr') ?>" class="g3b-index-action g3b-index-action--primary mt-3">Continue to EVC Verification</a>
+      </section>
+    <?php endif; ?>
+
+    <?php if ($gstr3bFiledArn !== ''): ?>
+      <section class="gst-panel mt-3">
+        <h3 class="gst-panel-title">GSTR-3B Filed Successfully</h3>
+        <p class="gst-panel-copy">ARN: <?= esc($gstr3bFiledArn) ?><?php if ($gstr3bFiledAt !== ''): ?> | Filed On: <?= esc($gstr3bFiledAt) ?><?php endif; ?></p>
+      </section>
+    <?php elseif ($gstr3bProviderStatus !== ''): ?>
+      <p class="gst-panel-copy text-center mt-3">Status: <?= esc(ucwords(str_replace('_', ' ', $gstr3bProviderStatus))) ?></p>
+    <?php endif; ?>
 
   <?php endif; ?>
 </div>
