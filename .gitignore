@@ -65,7 +65,7 @@ writable/session/*
 writable/downloads/*
 !writable/downloads/index.html
 
-writable/uploads/*
+
 !writable/uploads/index.html
 
 writable/debugbar/*

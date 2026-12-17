@@ -1,0 +1,50 @@
+[
+    {
+        "gstin": "24DSLPB8373R1ZY",
+        "trade_name": "RUDRA ENTERPRISE",
+        "invoice_no": "02",
+        "invoice_date": "20-03-2026",
+        "taxable_value": "50000.00",
+        "gst_percent": "18",
+        "igst": "0.00",
+        "cgst": "4500.00",
+        "sgst": "4500.00",
+        "cess": "0.00",
+        "invoice_value": "59000.00",
+        "place_of_supply": "24",
+        "invoice_type": "R",
+        "rcm": "N"
+    },
+    {
+        "gstin": "29ABUFM3942L1ZE",
+        "trade_name": "MILLENIUM AND COMPANY",
+        "invoice_no": "03",
+        "invoice_date": "19-03-2026",
+        "taxable_value": "100000.00",
+        "gst_percent": "18",
+        "igst": "0.00",
+        "cgst": "9000.00",
+        "sgst": "9000.00",
+        "cess": "0.00",
+        "invoice_value": "118000.00",
+        "place_of_supply": "29",
+        "invoice_type": "R",
+        "rcm": "N"
+    },
+    {
+        "gstin": "24AQDPK0725H1Z9",
+        "trade_name": "RASMI INDUSTRIES",
+        "invoice_no": "",
+        "invoice_date": "",
+        "taxable_value": "",
+        "gst_percent": "0",
+        "igst": "0.00",
+        "cgst": "0.00",
+        "sgst": "0.00",
+        "cess": "0.00",
+        "invoice_value": "0.00",
+        "place_of_supply": "24",
+        "invoice_type": "R",
+        "rcm": "N"
+    }
+]

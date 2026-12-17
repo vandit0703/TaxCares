@@ -1,0 +1,22 @@
+[
+    {
+        "nil_rated": 0,
+        "exempted": 0,
+        "non_gst": 0
+    },
+    {
+        "nil_rated": 0,
+        "exempted": 500000,
+        "non_gst": 0
+    },
+    {
+        "nil_rated": 0,
+        "exempted": 0,
+        "non_gst": 0
+    },
+    {
+        "nil_rated": 0,
+        "exempted": 0,
+        "non_gst": 0
+    }
+]

@@ -1,0 +1,10 @@
+[
+    {
+        "doc_type": "Invoices for outward supply",
+        "series_from": "02",
+        "series_to": "03",
+        "total_number": "2",
+        "cancelled": "0",
+        "net_issued": "2"
+    }
+]

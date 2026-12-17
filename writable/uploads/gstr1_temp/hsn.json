@@ -1,0 +1,15 @@
+[
+    {
+        "hsn_code": "7406",
+        "record_type": "Goods",
+        "description": "",
+        "uqc": "OTH",
+        "total_quantity": "100",
+        "gst_percent": "18",
+        "taxable_value": "150000.00",
+        "igst": "0.00",
+        "cgst": "13500.00",
+        "sgst": "13500.00",
+        "cess": "0.00"
+    }
+]
