@@ -127,9 +127,20 @@ class GstReturnController extends BaseController
         $defaultGstin = strtoupper((string) ($party['party_gstin'] ?? ''));
         $defaultFp    = (string) ($party['return_period'] ?? '');
 
+        // Get current logged-in user ID
+        $userId = (int) session()->get('user_id');
+
         // Get or create a draft filing in DB
         $filingModel = new GstFilingModel();
-        $filing = $filingModel->getOrCreateDraft($userId, $dbPartyId, 'GSTR1', $defaultGstin, $defaultFp);
+
+        $filing = $filingModel->getOrCreateDraft(
+            $userId,
+            $dbPartyId,
+            'GSTR1',
+            $defaultGstin,
+            $defaultFp
+        );
+
         $filingId = (int) $filing['id'];
 
         // Store active filing_id in session for table controllers
