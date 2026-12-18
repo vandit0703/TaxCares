@@ -700,7 +700,7 @@
       </div>
       <div class="developer-credit mt-2 mt-lg-0">
         Developed by
-        <a href="https://www.vandiit.me" target="_blank" rel="noopener noreferrer">Vandit Katbamna</a>
+        <a href="#" target="_blank" rel="noopener noreferrer">Black Madhav Digital Solutions</a>
       </div>
       <div class="mini-links mt-2 mt-lg-0">
         <a href="<?= site_url('terms') ?>">Terms &amp; Conditions</a>
