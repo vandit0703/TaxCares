@@ -37,18 +37,18 @@ $successMessage = (string) (session()->getFlashdata('success') ?? '');
     </div>
 
     <?php if ($otpRequestedAt === ''): ?>
-      <form method="post" action="<?= esc((string) ($requestEvcUrl ?? ''), 'attr') ?>">
+      <form id="gstr3bRequestEvcForm" method="post" action="<?= esc((string) ($requestEvcUrl ?? ''), 'attr') ?>">
         <?= csrf_field() ?>
-        <button type="submit" class="gst-btn"><i class="bi bi-shield-lock"></i> Request EVC OTP</button>
+        <button id="gstr3bRequestEvcButton" type="submit" class="gst-btn"><i class="bi bi-shield-lock"></i> Request EVC OTP</button>
       </form>
     <?php else: ?>
-      <form method="post" action="<?= esc((string) ($fileUrl ?? ''), 'attr') ?>" class="mt-3">
+      <form id="gstr3bFileForm" method="post" action="<?= esc((string) ($fileUrl ?? ''), 'attr') ?>" class="mt-3">
         <?= csrf_field() ?>
         <label for="gstr3b-evc-otp" class="form-label fw-bold">EVC OTP</label>
         <input id="gstr3b-evc-otp" name="evc_otp" type="text" inputmode="numeric" autocomplete="one-time-code" class="form-control" required>
-        <button type="submit" class="gst-btn mt-3"><i class="bi bi-file-earmark-check"></i> File GSTR-3B</button>
+        <button id="gstr3bFileButton" type="submit" class="gst-btn mt-3"><i class="bi bi-file-earmark-check"></i> File GSTR-3B</button>
       </form>
-      <form method="post" action="<?= esc((string) ($requestEvcUrl ?? ''), 'attr') ?>" class="mt-2">
+      <form data-evc-request-form method="post" action="<?= esc((string) ($requestEvcUrl ?? ''), 'attr') ?>" class="mt-2">
         <?= csrf_field() ?>
         <button type="submit" class="btn btn-link px-0">Request a new EVC OTP</button>
       </form>
@@ -60,3 +60,50 @@ $successMessage = (string) (session()->getFlashdata('success') ?? '');
     </div>
   </section>
 </div>
+<script>
+(function () {
+  document.querySelectorAll('[data-evc-request-form], #gstr3bRequestEvcForm').forEach(function (form) {
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const button = form.querySelector('button');
+      if (button) { button.disabled = true; button.innerHTML = '<i class="bi bi-hourglass-split"></i> Requesting OTP...'; }
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'},
+          body: new FormData(form)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.message || 'Unable to request EVC OTP.');
+        window.location.reload();
+      } catch (error) {
+        alert(error.message || 'Unable to request EVC OTP.');
+        if (button) { button.disabled = false; button.innerHTML = '<i class="bi bi-shield-lock"></i> Request EVC OTP'; }
+      }
+    });
+  });
+
+  const fileForm = document.getElementById('gstr3bFileForm');
+  if (fileForm) {
+    fileForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const button = document.getElementById('gstr3bFileButton');
+      if (button) { button.disabled = true; button.innerHTML = '<i class="bi bi-hourglass-split"></i> Filing...'; }
+      try {
+        const response = await fetch(fileForm.action, {
+          method: 'POST',
+          headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'},
+          body: new FormData(fileForm)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.message || 'GSTR-3B filing failed.');
+        alert('GSTR-3B filed successfully. ARN: ' + (result.arn || 'Not returned'));
+        window.location.href = <?= json_encode(site_url('tax/gst-return/' . $partyId . '/gstr3b'), JSON_UNESCAPED_SLASHES) ?>;
+      } catch (error) {
+        alert(error.message || 'GSTR-3B filing failed.');
+        if (button) { button.disabled = false; button.innerHTML = '<i class="bi bi-file-earmark-check"></i> File GSTR-3B'; }
+      }
+    });
+  }
+})();
+</script>

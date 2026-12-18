@@ -33,6 +33,11 @@ class CreateHsnSacCodesTable extends Migration
                 'constraint' => '5,2',
                 'null'       => true,
             ],
+            'uqc' => [
+                'type'       => 'VARCHAR',
+                'constraint' => 8,
+                'null'       => true,
+            ],
             'created_at' => [
                 'type' => 'DATETIME',
                 'null' => true,

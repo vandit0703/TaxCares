@@ -724,9 +724,9 @@ class Gstr2bManagedService
         return $default;
     }
 
-    private function normalizeRows(array $rows): array
+    private function normalizeRows(mixed $rows): array
     {
-        if ($rows === []) {
+        if (! is_array($rows) || $rows === []) {
             return [];
         }
 

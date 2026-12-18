@@ -15,6 +15,7 @@ class HsnSacCodeModel extends Model
         'type',
         'description',
         'gst_rate',
+        'uqc',
     ];
     protected $useTimestamps = true;
     protected $createdField  = 'created_at';
@@ -30,9 +31,19 @@ class HsnSacCodeModel extends Model
     public function searchByCode(string $query, int $limit = 15): array
     {
         return $this->like('code', $query, 'after')
-                    ->select('code, type, description, gst_rate')
+                    ->select('code, type, description, gst_rate, uqc')
                     ->orderBy('code', 'ASC')
                     ->limit($limit)
                     ->find();
+    }
+
+    public function findExactCode(string $code): ?array
+    {
+        $normalizedCode = preg_replace('/[^0-9]/', '', trim($code)) ?? '';
+        $row = $this->where('code', $normalizedCode)
+                    ->select('code, type, description, gst_rate, uqc')
+                    ->first();
+
+        return is_array($row) ? $row : null;
     }
 }

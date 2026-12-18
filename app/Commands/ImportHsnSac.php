@@ -78,6 +78,7 @@ class ImportHsnSac extends BaseCommand
                 'type'        => $type,
                 'description' => mb_substr($desc, 0, 500),
                 'gst_rate'    => null,
+                'uqc'         => $type === 'Services' ? 'OTH' : 'KGS',
                 'created_at'  => $now,
                 'updated_at'  => $now,
             ];

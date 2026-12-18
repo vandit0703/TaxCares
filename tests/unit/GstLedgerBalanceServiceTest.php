@@ -22,18 +22,10 @@ final class GstLedgerBalanceServiceTest extends CIUnitTestCase
     public function testFetchUsesOfficialEndpointsDatesHeadersAndClosingBalancePaths(): void
     {
         $mock = $this->injectResponses([
-            ['status' => 200, 'body' => json_encode($this->cashResponse([
-                'igstbal' => ['tot' => 125.50],
-                'cgstbal' => ['tot' => 0],
-                'sgstbal' => ['tot' => 30],
-                'cessbal' => ['tot' => 4.25],
-            ]))],
-            ['status' => 200, 'body' => json_encode($this->itcResponse([
-                'igstTaxBal' => 900,
-                'cgstTaxBal' => 20.5,
-                'sgstTaxBal' => 0,
-                'cessTaxBal' => 8,
-            ]))],
+            ['status' => 200, 'body' => json_encode($this->combinedResponse(
+                ['igst_tot_bal' => 125.50, 'cgst_tot_bal' => 0, 'sgst_tot_bal' => 30, 'cess_tot_bal' => 4.25],
+                ['igst_bal' => 900, 'cgst_bal' => 20.5, 'sgst_bal' => 0, 'cess_bal' => 8]
+            ))],
         ]);
 
         $result = $this->service()->fetch(
@@ -44,20 +36,18 @@ final class GstLedgerBalanceServiceTest extends CIUnitTestCase
         );
 
         $this->assertTrue($result['ok']);
-        $this->assertCount(2, $mock->calls);
+        $this->assertCount(1, $mock->calls);
         $this->assertSame('GET', $mock->calls[0]['method']);
-        $this->assertSame('/ledgers/cashdtl', parse_url($mock->calls[0]['url'], PHP_URL_PATH));
-        $this->assertSame('/ledgers/itc', parse_url($mock->calls[1]['url'], PHP_URL_PATH));
+        $this->assertSame('/ledgers/bal', parse_url($mock->calls[0]['url'], PHP_URL_PATH));
 
-        foreach ($mock->calls as $index => $call) {
-            parse_str((string) parse_url($call['url'], PHP_URL_QUERY), $query);
-            $this->assertSame([
-                'gstin' => '27ABCDE1234F1Z5',
-                'todt' => '29-02-2024',
-                'email' => 'user@example.com',
-            ], array_diff_key($query, ['frdt' => true]));
-            $this->assertSame($index === 0 ? '01-04-2023' : '01-02-2024', $query['frdt']);
+        parse_str((string) parse_url($mock->calls[0]['url'], PHP_URL_QUERY), $query);
+        $this->assertSame([
+            'gstin' => '27ABCDE1234F1Z5',
+            'retperiod' => '022024',
+            'email' => 'user@example.com',
+        ], $query);
 
+        foreach ($mock->calls as $call) {
             $headers = $call['options']['headers'];
             foreach ([
                 'gst_username' => 'gst-user',
@@ -80,8 +70,10 @@ final class GstLedgerBalanceServiceTest extends CIUnitTestCase
     public function testCashStartUsesRegistrationDateWhenItIsAfterFinancialYearStart(): void
     {
         $mock = $this->injectResponses([
-            ['status' => 200, 'body' => json_encode($this->cashResponse(['igstbal' => ['tot' => 1]]))],
-            ['status' => 200, 'body' => json_encode($this->itcResponse(['igstTaxBal' => 2]))],
+            ['status' => 200, 'body' => json_encode($this->combinedResponse(
+                ['igst_tot_bal' => 1, 'cgst_tot_bal' => 0, 'sgst_tot_bal' => 0, 'cess_tot_bal' => 0],
+                ['igst_bal' => 2, 'cgst_bal' => 0, 'sgst_bal' => 0, 'cess_bal' => 0]
+            ))],
         ]);
 
         $result = $this->service()->fetch(
@@ -94,14 +86,17 @@ final class GstLedgerBalanceServiceTest extends CIUnitTestCase
 
         $this->assertTrue($result['ok']);
         parse_str((string) parse_url($mock->calls[0]['url'], PHP_URL_QUERY), $query);
-        $this->assertSame('15-08-2024', $query['frdt']);
+        $this->assertSame('092024', $query['retperiod']);
         $this->assertSame('15-08-2024', $result['date_range']['registration_date']);
     }
 
     public function testRegistrationDateAfterSelectedPeriodPreventsCashRequest(): void
     {
         $mock = $this->injectResponses([
-            ['status' => 200, 'body' => json_encode($this->itcResponse(['igstTaxBal' => 2]))],
+            ['status' => 200, 'body' => json_encode($this->combinedResponse(
+                ['igst_tot_bal' => 0, 'cgst_tot_bal' => 0, 'sgst_tot_bal' => 0, 'cess_tot_bal' => 0],
+                ['igst_bal' => 2, 'cgst_bal' => 0, 'sgst_bal' => 0, 'cess_bal' => 0]
+            ))],
         ]);
 
         $result = $this->service()->fetch(
@@ -112,33 +107,19 @@ final class GstLedgerBalanceServiceTest extends CIUnitTestCase
             '01-10-2026'
         );
 
-        $this->assertFalse($result['ok']);
-        $this->assertSame('LEDGER_DATE_RANGE_INVALID', $result['cash']['provider_error_code']);
-        $this->assertStringContainsString('valid range starts on 01-10-2026', $result['cash']['error']);
-        $this->assertSame('/ledgers/itc', parse_url($mock->calls[0]['url'], PHP_URL_PATH));
+        $this->assertTrue($result['ok']);
+        $this->assertSame('/ledgers/bal', parse_url($mock->calls[0]['url'], PHP_URL_PATH));
+        parse_str((string) parse_url($mock->calls[0]['url'], PHP_URL_QUERY), $query);
+        $this->assertSame('092026', $query['retperiod']);
     }
 
     public function testFetchMapsBalancesFromWhiteBooksDataEnvelope(): void
     {
         $this->injectResponses([
-            ['status' => 200, 'body' => json_encode([
-                'status_cd' => '1',
-                'data' => $this->cashResponse([
-                    'igstbal' => ['tot' => 12],
-                    'cgstbal' => ['tot' => 3],
-                    'sgstbal' => ['tot' => 4],
-                    'cessbal' => ['tot' => 5],
-                ]),
-            ])],
-            ['status' => 200, 'body' => json_encode([
-                'status_cd' => '1',
-                'data' => $this->itcResponse([
-                    'igstTaxBal' => 6,
-                    'cgstTaxBal' => 7,
-                    'sgstTaxBal' => 8,
-                    'cessTaxBal' => 9,
-                ]),
-            ])],
+            ['status' => 200, 'body' => json_encode($this->combinedResponse(
+                ['igst_tot_bal' => 12, 'cgst_tot_bal' => 3, 'sgst_tot_bal' => 4, 'cess_tot_bal' => 5],
+                ['igst_bal' => 6, 'cgst_bal' => 7, 'sgst_bal' => 8, 'cess_bal' => 9]
+            ))],
         ]);
 
         $result = $this->service()->fetch(
@@ -156,24 +137,10 @@ final class GstLedgerBalanceServiceTest extends CIUnitTestCase
     public function testValidLedgerEnvelopesWithoutStatusCodeAreAccepted(): void
     {
         $this->injectResponses([
-            ['status' => 200, 'body' => json_encode([
-                'cl_bal' => [
-                    'igstbal' => ['tot' => 11],
-                    'cgstbal' => ['tot' => 12],
-                    'sgstbal' => ['tot' => 13],
-                    'cessbal' => ['tot' => 14],
-                ],
-            ])],
-            ['status' => 200, 'body' => json_encode([
-                'itcLdgDtls' => [
-                    'cl_bal' => [
-                        'igstTaxBal' => 21,
-                        'cgstTaxBal' => 22,
-                        'sgstTaxBal' => 23,
-                        'cessTaxBal' => 24,
-                    ],
-                ],
-            ])],
+            ['status' => 200, 'body' => json_encode($this->combinedResponse(
+                ['igst_tot_bal' => 11, 'cgst_tot_bal' => 12, 'sgst_tot_bal' => 13, 'cess_tot_bal' => 14],
+                ['igst_bal' => 21, 'cgst_bal' => 22, 'sgst_bal' => 23, 'cess_bal' => 24]
+            ))],
         ]);
 
         $result = $this->service()->fetch(
@@ -193,18 +160,10 @@ final class GstLedgerBalanceServiceTest extends CIUnitTestCase
     public function testValidZeroBalancesRemainZero(): void
     {
         $this->injectResponses([
-            ['status' => 200, 'body' => json_encode($this->cashResponse([
-                'igstbal' => ['tot' => 0],
-                'cgstbal' => ['tot' => '0.00'],
-                'sgstbal' => ['tot' => 0],
-                'cessbal' => ['tot' => 0],
-            ]))],
-            ['status' => 200, 'body' => json_encode($this->itcResponse([
-                'igstTaxBal' => 0,
-                'cgstTaxBal' => '0.00',
-                'sgstTaxBal' => 0,
-                'cessTaxBal' => 0,
-            ]))],
+            ['status' => 200, 'body' => json_encode($this->combinedResponse(
+                ['igst_tot_bal' => 0, 'cgst_tot_bal' => '0.00', 'sgst_tot_bal' => 0, 'cess_tot_bal' => 0],
+                ['igst_bal' => 0, 'cgst_bal' => '0.00', 'sgst_bal' => 0, 'cess_bal' => 0]
+            ))],
         ]);
 
         $result = $this->service()->fetch(
@@ -227,24 +186,10 @@ final class GstLedgerBalanceServiceTest extends CIUnitTestCase
     public function testNestedProviderZeroBalancesRemainZero(): void
     {
         $this->injectResponses([
-            ['status' => 200, 'body' => json_encode([
-                'status_cd' => '1',
-                'data' => $this->cashResponse([
-                    'igstbal' => ['tot' => 0],
-                    'cgstbal' => ['tot' => '0.00'],
-                    'sgstbal' => ['tot' => 0],
-                    'cessbal' => ['tot' => 0],
-                ]),
-            ])],
-            ['status' => 200, 'body' => json_encode([
-                'status_cd' => '1',
-                'data' => $this->itcResponse([
-                    'igstTaxBal' => 0,
-                    'cgstTaxBal' => '0.00',
-                    'sgstTaxBal' => 0,
-                    'cessTaxBal' => 0,
-                ]),
-            ])],
+            ['status' => 200, 'body' => json_encode($this->combinedResponse(
+                ['igst_tot_bal' => 0, 'cgst_tot_bal' => '0.00', 'sgst_tot_bal' => 0, 'cess_tot_bal' => 0],
+                ['igst_bal' => 0, 'cgst_bal' => '0.00', 'sgst_bal' => 0, 'cess_bal' => 0]
+            ))],
         ]);
 
         $result = $this->service()->fetch(
@@ -266,8 +211,10 @@ final class GstLedgerBalanceServiceTest extends CIUnitTestCase
     public function testMissingBalanceFieldsRemainNull(): void
     {
         $this->injectResponses([
-            ['status' => 200, 'body' => '{"status_cd":"1","cl_bal":{"igstbal":{"tot":0}}}'],
-            ['status' => 200, 'body' => '{"status_cd":"1","itcLdgDtls":{"cl_bal":{"cgstTaxBal":15}}}'],
+            ['status' => 200, 'body' => json_encode($this->combinedResponse(
+                ['igst_tot_bal' => 0],
+                ['cgst_bal' => 15]
+            ))],
         ]);
 
         $result = $this->service()->fetch(
@@ -288,12 +235,6 @@ final class GstLedgerBalanceServiceTest extends CIUnitTestCase
     {
         $mock = $this->injectResponses([
             ['status' => 200, 'body' => '{"status_cd":"0","error":{"errorCode":"LG9097","errorMessage":"No data available for selected period and prior to the selected period"}}'],
-            ['status' => 200, 'body' => json_encode($this->itcResponse([
-                'igstTaxBal' => 0,
-                'cgstTaxBal' => 0,
-                'sgstTaxBal' => 0,
-                'cessTaxBal' => 0,
-            ]))],
         ]);
 
         $result = $this->service()->fetch(
@@ -326,20 +267,15 @@ final class GstLedgerBalanceServiceTest extends CIUnitTestCase
             'cess' => 0.0,
         ], $result['balances']['itc']);
         $this->assertStringNotContainsString('private-provider-response', json_encode($result));
-        $this->assertSame('/ledgers/cashdtl', parse_url($mock->calls[0]['url'], PHP_URL_PATH));
+        $this->assertSame('/ledgers/bal', parse_url($mock->calls[0]['url'], PHP_URL_PATH));
         parse_str((string) parse_url($mock->calls[0]['url'], PHP_URL_QUERY), $query);
-        $this->assertSame('01-04-2026', $query['frdt']);
-        $this->assertSame('30-09-2026', $query['todt']);
-        parse_str((string) parse_url($mock->calls[1]['url'], PHP_URL_QUERY), $query);
-        $this->assertSame('01-09-2026', $query['frdt']);
-        $this->assertSame('30-09-2026', $query['todt']);
+        $this->assertSame('092026', $query['retperiod']);
     }
 
     public function testHttp200ProviderRegistrationDateErrorIsNotSuccess(): void
     {
         $this->injectResponses([
             ['status' => 200, 'body' => '{"status_cd":"0","error":{"errorCode":"LG9024","errorMessage":"From date cannot be before date of registration"}}'],
-            ['status' => 200, 'body' => json_encode($this->itcResponse(['igstTaxBal' => 4]))],
         ]);
 
         $result = $this->service()->fetch(
@@ -367,6 +303,19 @@ final class GstLedgerBalanceServiceTest extends CIUnitTestCase
         $config->timeout = 10;
 
         return new GstLedgerBalanceService($config);
+    }
+
+    private function combinedResponse(array $cash, array $itc): array
+    {
+        return [
+            'status_cd' => '1',
+            'status_desc' => 'success',
+            'data' => [
+                'cash_bal' => $cash,
+                'itc_bal' => $itc,
+                'gstin' => '27ABCDE1234F1Z5',
+            ],
+        ];
     }
 
     private function authHeaders(): array

@@ -25,6 +25,10 @@ $localChallan = is_array($providerPayment['local_challan'] ?? null) ? $providerP
 $paymentDetails = is_array($providerPayment['payment_details'] ?? null) ? $providerPayment['payment_details'] : [];
 
 $challanRequired = (float) ($offsetCalculation['challan_required_total'] ?? 0);
+$matrixChallanRequired = (float) ($challanTotals['challan_required'] ?? 0);
+if ($matrixChallanRequired <= 0 && $challanRows !== []) {
+    $matrixChallanRequired = array_sum(array_map(static fn(array $row): float => (float) ($row['challan_required'] ?? 0), $challanRows));
+}
 $itcUtilized = array_sum((array) ($offsetCalculation['itc_utilization'] ?? []));
 $hasOffsetCalculation = $offsetCalculation !== [];
 $noOffsetRequired = (bool) ($offsetCalculation['no_offset_required'] ?? false);
@@ -263,6 +267,17 @@ foreach ($liabilityRows as $row) {
   .g3b-payment-summary-band { display:flex; justify-content:space-between; gap:1rem; align-items:center; padding:1rem 1.1rem; border-radius:20px; background:linear-gradient(135deg,#14b8a6,#6366f1); color:#fff; }
   .g3b-payment-summary-band strong { font-size:1rem; }
   .g3b-payment-summary-band span { font-size:1.35rem; font-weight:900; }
+  .g3b-matrix-updated { font-size:.78rem; color:#64748b; font-weight:800; }
+  .g3b-matrix-actions { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; }
+  .g3b-excel-table-wrap { width:100%; overflow-x:auto; }
+  .g3b-excel-table { width:100%; min-width:850px; border-collapse:collapse; background:#fff; }
+  .g3b-excel-table th, .g3b-excel-table td { border:1px solid #cbd5e1; padding:.68rem .75rem; text-align:right; white-space:nowrap; }
+  .g3b-excel-table th:nth-child(1), .g3b-excel-table th:nth-child(2), .g3b-excel-table th:nth-child(3),
+  .g3b-excel-table td:nth-child(1), .g3b-excel-table td:nth-child(2), .g3b-excel-table td:nth-child(3) { text-align:left; }
+  .g3b-excel-table th { background:#e8eef7; color:#17325c; font-size:.75rem; }
+  .g3b-excel-table td { color:#334155; font-size:.82rem; }
+  .g3b-excel-table .g3b-excel-section td { background:#dbeafe; color:#17325c; font-weight:900; text-align:left; }
+  .g3b-excel-table .g3b-excel-total td { background:#ecfccb; color:#365314; font-weight:900; }
   @media (max-width:1080px) {
     .g3b-payment-strip,
     .g3b-payment-matrix-row { grid-template-columns:1fr; }
@@ -329,56 +344,152 @@ foreach ($liabilityRows as $row) {
   <section class="g3b-payment-strip">
     <article class="g3b-payment-card">
       <h3>Total Output Tax</h3>
-      <p>Head-wise outward liability from the filled GSTR-3B data.</p>
+      <!-- <p>Head-wise outward liability from the filled GSTR-3B data.</p> -->
       <div class="g3b-payment-amount">₹<?= esc(gst_ui_money(array_sum(array_map(static fn(array $row): float => (float) ($row['output_tax'] ?? 0), $liabilityRows)))) ?></div>
     </article>
     <article class="g3b-payment-card">
       <h3>Total ITC + Opening Credit</h3>
-      <p>Credit pool available for GST-law set-off.</p>
+      <!-- <p>Credit pool available for GST-law set-off.</p> -->
       <div class="g3b-payment-amount">₹<?= esc(gst_ui_money(array_sum(array_map(static fn(array $row): float => (float) ($row['total_credit_pool'] ?? 0), $balanceRows)))) ?></div>
     </article>
     <article class="g3b-payment-card">
       <h3>RCM Payable In Cash</h3>
-      <p>This part cannot be adjusted against ITC.</p>
+      <!-- <p>This part cannot be adjusted against ITC.</p> -->
       <div class="g3b-payment-amount">₹<?= esc(gst_ui_money(array_sum(array_map(static fn(array $row): float => (float) ($row['rcm_payable_cash'] ?? 0), $challanRows)))) ?></div>
     </article>
     <article class="g3b-payment-card">
       <h3>Additional Challan</h3>
-      <p>Net deposit needed after opening cash ledger usage.</p>
+      <!-- <p>Net deposit needed after opening cash ledger usage.</p> -->
       <div class="g3b-payment-amount">₹<?= esc(gst_ui_money((float) ($challanTotals['challan_required'] ?? 0))) ?></div>
     </article>
   </section>
 
-  <section class="gst-panel">
-    <h3 class="gst-panel-title">One-Eye-View Payment Matrix</h3>
-    <p class="gst-panel-copy">Descriptions are on the left and all tax heads are shown side by side, so the user can see the full challan picture in one view.</p>
-    <div class="g3b-payment-matrix mt-3">
-      <div class="g3b-payment-matrix-row">
-        <div class="g3b-payment-matrix-head" style="text-align:left;">Description</div>
-        <div class="g3b-payment-matrix-head">IGST</div>
-        <div class="g3b-payment-matrix-head">CGST</div>
-        <div class="g3b-payment-matrix-head">SGST</div>
-        <div class="g3b-payment-matrix-head">CESS</div>
+  <section class="gst-panel g3b-excel-matrix">
+    <div class="d-flex justify-content-between gap-3 flex-wrap align-items-start">
+      <div>
+        <h3 class="gst-panel-title">One-Eye-View Payment Matrix</h3>
+        <p class="gst-panel-copy">GSTR-3B payment summary by tax head.</p>
       </div>
-      <?php foreach ($matrixRows as $matrixRow): ?>
-        <div class="g3b-payment-matrix-row">
-          <div class="g3b-payment-matrix-label">
-            <strong><?= esc($matrixRow['label']) ?></strong>
-            <span><?= esc($matrixRow['hint']) ?></span>
-          </div>
-          <?php foreach (['IGST', 'CGST', 'SGST', 'CESS'] as $headName): ?>
-            <?php
-              $bucket = $headMap[$headName][$matrixRow['source']] ?? [];
-              $value = (float) ($bucket[$matrixRow['key']] ?? 0);
-            ?>
-            <div class="g3b-payment-matrix-value<?= $value <= 0 ? ' muted' : '' ?>">₹<?= esc(gst_ui_money($value)) ?></div>
+      <div class="g3b-matrix-updated">Last updated: <?= esc($providerPayment['saved_at'] !== '' ? $providerPayment['saved_at'] : 'Not saved yet') ?></div>
+    </div>
+    <form method="post" action="<?= esc((string) ($providerPayment['save_url'] ?? site_url('tax/gst-return/' . (int) ($party['id'] ?? 0) . '/gstr3b/save-data')), 'attr') ?>" class="mt-3">
+      <?= csrf_field() ?>
+      <button type="submit" class="gst-btn" data-save-gstr3b><i class="bi bi-save2"></i> Save Data</button>
+    </form>
+    <?php if (! empty($providerPayment['dashboard_matrix'])): ?>
+      <div class="g3b-matrix-actions mt-3">
+        <?php if ($matrixChallanRequired > 0): ?>
+          <form method="post" action="<?= esc((string) ($providerPayment['challan_url'] ?? ''), 'attr') ?>">
+            <?= csrf_field() ?>
+            <button type="submit" class="gst-btn"><i class="bi bi-file-earmark-pdf"></i> Generate Local Payment PDF</button>
+          </form>
+        <?php endif; ?>
+        <?php if (! empty($localChallan['file'])): ?>
+          <a class="gst-btn" href="<?= esc((string) ($providerPayment['challan_download_url'] ?? ''), 'attr') ?>" target="_blank"><i class="bi bi-download"></i> Download Local Payment PDF</a>
+        <?php endif; ?>
+        <?php if (! empty($providerPayment['evc_url'])): ?>
+          <a class="gst-btn" href="<?= esc((string) $providerPayment['evc_url'], 'attr') ?>"><i class="bi bi-shield-lock"></i> Continue to EVC OTP</a>
+        <?php endif; ?>
+      </div>
+      <?php if ($matrixChallanRequired > 0): ?>
+        <!-- <p class="gst-panel-copy mt-2">APPLICATION-GENERATED PAYMENT DOCUMENT - NOT AN OFFICIAL GST PORTAL CHALLAN</p> -->
+      <?php endif; ?>
+    <?php endif; ?>
+    <div class="g3b-excel-table-wrap mt-3">
+      <table class="g3b-excel-table">
+        <thead>
+          <tr><th>Sr. No.</th><th>Particulars</th><th>GSTR-3B Table Reference</th><th>IGST</th><th>CGST</th><th>SGST/UTGST</th><th>Cess</th></tr>
+        </thead>
+        <tbody>
+          <?php
+            $serial = 0;
+            $valueFor = static function (string $head, array $headMap, string $source, string $key): float {
+              return (float) ($headMap[$head][$source][$key] ?? 0);
+            };
+            $tableReferenceUrls = [
+              '3.1' => site_url('tax/gst-return/' . (int) ($party['id'] ?? 0) . '/gstr3b/outward'),
+              '3.2' => site_url('tax/gst-return/' . (int) ($party['id'] ?? 0) . '/gstr3b/interstate'),
+              '4' => site_url('tax/gst-return/' . (int) ($party['id'] ?? 0) . '/gstr3b/itc'),
+              '5' => site_url('tax/gst-return/' . (int) ($party['id'] ?? 0) . '/gstr3b/exempt'),
+              '5.1' => site_url('tax/gst-return/' . (int) ($party['id'] ?? 0) . '/gstr3b/interest'),
+            ];
+            $sections = [
+              'A. GST Output Liability' => [
+                ['Total Output Liability', 'Table 3.1 / 3.2', 'liability', 'output_tax'],
+              ],
+              'B. Opening Balances' => [
+                ['Opening ITC Balance', 'Table 4', 'balance', 'opening_credit'],
+                ['Opening Cash Balance', 'Table 5', null, null],
+                ['Tax', 'Table 5', 'balance', 'opening_cash_tax'],
+                ['Interest', 'Table 5.1', 'balance', 'opening_cash_interest'],
+                ['Late Fees', 'Table 5.1', 'balance', 'opening_cash_late_fee'],
+              ],
+              'C. Eligible ITC' => [
+                ['Eligible ITC', 'Table 4', 'balance', 'net_itc'],
+              ],
+              'D. Total GST Balance for Use' => [
+                ['Total GST Balance for Use', 'Table 4 / 5', null, null],
+              ],
+              'E. Additional Cash Required' => [
+                ['Tax Payable / Receivable', 'Table 5', 'challan', 'tax_payable_cash'],
+                ['RCM Payable / Receivable', 'Table 5', 'challan', 'rcm_payable_cash'],
+                ['Interest Payable / Receivable', 'Table 5.1', 'challan', 'interest_payable_cash'],
+                ['Late Fees Payable / Receivable', 'Table 5.1', 'challan', 'late_fee_payable_cash'],
+                ['Final Additional Cash Required', 'Table 5 / 5.1', 'challan', 'challan_required'],
+              ],
+            ];
+          ?>
+          <?php foreach ($sections as $sectionTitle => $rows): ?>
+            <tr class="g3b-excel-section"><td colspan="7"><?= esc($sectionTitle) ?></td></tr>
+            <?php foreach ($rows as $row): ?>
+              <?php $serial++; [$label, $reference, $source, $key] = $row; ?>
+              <tr<?= $label === 'Final Additional Cash Required' ? ' class="g3b-excel-total"' : '' ?>>
+                <td><?= $serial ?></td>
+                <td><?= esc($label) ?></td>
+                <td>
+                  <?php
+                    $referenceParts = preg_split('/\s*\/\s*/', preg_replace('/^Table\s+/i', '', $reference) ?: '') ?: [];
+                    foreach ($referenceParts as $referencePart) {
+                      $referencePart = trim($referencePart);
+                      $referenceUrl = $tableReferenceUrls[$referencePart] ?? '';
+                      if ($referenceUrl !== '') {
+                        echo '<a href="' . esc($referenceUrl, 'attr') . '">Table ' . esc($referencePart) . '</a>';
+                      } else {
+                        echo esc($reference);
+                      }
+                      if ($referencePart !== end($referenceParts)) {
+                        echo ' / ';
+                      }
+                    }
+                  ?>
+                </td>
+                <?php foreach (['IGST', 'CGST', 'SGST', 'CESS'] as $headName): ?>
+                  <?php
+                    $value = 0.0;
+                    if ($source !== null && $key !== null) {
+                      $value = $valueFor($headName, $headMap, $source, $key);
+                    } elseif ($label === 'Opening Cash Balance') {
+                      $value = (float) ($headMap[$headName]['balance']['opening_cash_tax'] ?? 0)
+                        + (float) ($headMap[$headName]['balance']['opening_cash_interest'] ?? 0)
+                        + (float) ($headMap[$headName]['balance']['opening_cash_late_fee'] ?? 0);
+                    } elseif ($label === 'Total GST Balance for Use') {
+                      $value = (float) ($headMap[$headName]['balance']['total_credit_pool'] ?? 0)
+                        + (float) ($headMap[$headName]['balance']['opening_cash_tax'] ?? 0)
+                        + (float) ($headMap[$headName]['balance']['opening_cash_interest'] ?? 0)
+                        + (float) ($headMap[$headName]['balance']['opening_cash_late_fee'] ?? 0);
+                    }
+                  ?>
+                  <td><?= $value == 0.0 ? '0.00' : '₹' . esc(gst_ui_money($value)) ?></td>
+                <?php endforeach; ?>
+              </tr>
+            <?php endforeach; ?>
           <?php endforeach; ?>
-        </div>
-      <?php endforeach; ?>
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <section class="gst-panel">
+  <!-- <section class="gst-panel">
     <h3 class="gst-panel-title">How ITC Is Offset</h3>
     <p class="gst-panel-copy">The same GST-law offset is shown below in one eye view, with descriptions on the left and the tax heads across the top.</p>
     <div class="g3b-payment-matrix mt-3">
@@ -402,10 +513,23 @@ foreach ($liabilityRows as $row) {
         </div>
       <?php endforeach; ?>
     </div>
-  </section>
+  </section> -->
 
   <section class="g3b-payment-summary-band">
     <strong>Total Additional Challan Required</strong>
     <span>₹<?= esc(gst_ui_money((float) ($challanTotals['challan_required'] ?? 0))) ?></span>
   </section>
 </div>
+<script>
+(function () {
+  document.querySelectorAll('[data-save-gstr3b]').forEach(function (button) {
+    const form = button.closest('form');
+    if (!form) return;
+    form.addEventListener('submit', function () {
+      if (button.disabled) return;
+      button.disabled = true;
+      button.innerHTML = '<i class="bi bi-hourglass-split"></i> Saving...';
+    });
+  });
+})();
+</script>

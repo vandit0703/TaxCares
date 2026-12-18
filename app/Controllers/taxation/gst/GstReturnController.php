@@ -464,6 +464,44 @@ class GstReturnController extends BaseController
         $data['gstr3bFiledArn'] = (string) ($filing['filed_arn'] ?? '');
         $data['gstr3bFiledAt'] = (string) ($filing['filed_at'] ?? '');
         $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
+        $paymentSection = is_array($dataset['sections']['payment'] ?? null)
+            ? $dataset['sections']['payment']
+            : [];
+        $providerPayment = [
+            'initial_retsum' => $snapshot['initial_retsum'] ?? [],
+            'offset_payload' => $snapshot['offset_payload'] ?? [],
+            'offset_calculation' => $snapshot['offset_calculation'] ?? [],
+            'final_retsum' => $snapshot['final_retsum'] ?? [],
+            'no_offset_required' => (bool) ($snapshot['no_offset_required'] ?? false),
+            'local_challan' => $snapshot['local_challan'] ?? [],
+            'saved_at' => (string) ($snapshot['saved_at'] ?? ''),
+            'dashboard_matrix' => true,
+            'save_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/save-data'),
+            'evc_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'),
+            'offset_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/offset'),
+            'challan_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/challan'),
+            'challan_download_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/challan/download'),
+            'official_summary_fetch_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary/fetch'),
+            'official_summary_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'),
+        ];
+        $firstRetsum = is_array($snapshot['first_retsum'] ?? null)
+            ? $snapshot['first_retsum']
+            : (is_array($snapshot['initial_retsum'] ?? null) ? $snapshot['initial_retsum'] : []);
+        if ($firstRetsum !== []) {
+            $preview = (new Gstr3bManagedService())->previewOffsetAllocation(
+                $this->buildManagedApiContext($partyState['party'], (string) ($filing['gstin'] ?? ''), (string) ($filing['filing_period'] ?? ''), $partyState['auth']),
+                $firstRetsum,
+                is_array($snapshot['autoliability'] ?? null) ? $snapshot['autoliability'] : [],
+                is_array($snapshot['retsave_payload'] ?? null) ? $snapshot['retsave_payload'] : []
+            );
+            $providerPayment['preview'] = ($preview['ok'] ?? false)
+                ? ($preview['data']['offset_calculation'] ?? [])
+                : [];
+        }
+        $data['gstr3bPaymentTables'] = is_array($paymentSection['tables'] ?? null)
+            ? $paymentSection['tables']
+            : [];
+        $data['gstr3bProviderPayment'] = $providerPayment;
         $data['gstr3bWorkflow'] = $this->buildGstr3bWorkflowState(
             $partyState['auth'],
             $filing,
@@ -528,8 +566,10 @@ class GstReturnController extends BaseController
             'offset_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/offset'),
             'challan_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/challan'),
             'challan_download_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/challan/download'),
+            'saved_at' => (string) ($snapshot['saved_at'] ?? ''),
             'official_summary_fetch_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary/fetch'),
             'official_summary_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'),
+            'save_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/save-data'),
         ];
         $firstRetsum = is_array($snapshot['first_retsum'] ?? null)
             ? $snapshot['first_retsum']
@@ -784,19 +824,34 @@ class GstReturnController extends BaseController
     {
         $partyState = $this->resolveAuthenticatedParty($partyId);
         if ($partyState instanceof RedirectResponse) {
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(401)->setJSON([
+                    'ok' => false,
+                    'message' => 'GST authentication is missing or expired. Re-authenticate this party before requesting EVC OTP.',
+                    'error_code' => 'GST_AUTH_REQUIRED',
+                ]);
+            }
             return $partyState;
         }
 
         [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
         $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
         if (! $this->gstr3bPaymentSummaryIsReady($filing, $snapshot)) {
+            $message = 'Complete the payment step before requesting EVC OTP.';
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(409)->setJSON(['ok' => false, 'message' => $message, 'error_code' => 'PAYMENT_NOT_READY']);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
-                ->with('error', 'Complete the payment step before requesting EVC OTP.');
+                ->with('error', $message);
         }
         $officialState = $this->resolveOfficialGstr3bSummaryState($snapshot, $partyState['party'], $gstin, $returnPeriod);
         if (! ($officialState['confirmed'] ?? false)) {
+            $message = 'A current confirmed official summary is required before requesting EVC OTP.';
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(409)->setJSON(['ok' => false, 'message' => $message, 'error_code' => 'OFFICIAL_SUMMARY_NOT_CONFIRMED']);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
-                ->with('error', 'A current confirmed official summary is required before requesting EVC OTP.');
+                ->with('error', $message);
         }
 
         $previousEvc = is_array($snapshot['gstr3b_evc'] ?? null) ? $snapshot['gstr3b_evc'] : [];
@@ -806,8 +861,12 @@ class GstReturnController extends BaseController
             && $lastOtpAt !== false
             && $lastOtpAt > time() - 60
         ) {
+            $message = 'An EVC OTP was just requested for this verified summary. Wait before requesting another.';
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(429)->setJSON(['ok' => false, 'message' => $message, 'error_code' => 'EVC_OTP_COOLDOWN']);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
-                ->with('error', 'An EVC OTP was just requested for this verified summary. Wait before requesting another.');
+                ->with('error', $message);
         }
 
         $ctx = $this->buildManagedApiContext($partyState['party'], $gstin, $returnPeriod, $partyState['auth']);
@@ -815,8 +874,16 @@ class GstReturnController extends BaseController
         $ctx['form_type'] = 'R3B';
         $result = (new GstApiAuthService())->requestEvcOtp($ctx, (int) ($filing['id'] ?? 0));
         if (! ($result['ok'] ?? $result['success'] ?? false)) {
+            $message = (string) ($result['message'] ?? $result['error'] ?? 'Unable to request the EVC OTP. Please try again.');
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode((int) ($result['status_code'] ?? 502))->setJSON([
+                    'ok' => false,
+                    'message' => $message,
+                    'error_code' => (string) ($result['error_code'] ?? ''),
+                ]);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
-                ->with('error', 'Unable to request the EVC OTP. Please try again.');
+                ->with('error', $message);
         }
 
         $snapshot['gstr3b_evc'] = [
@@ -832,8 +899,20 @@ class GstReturnController extends BaseController
             $snapshot,
             ['provider_status' => 'otp_required']
         )) {
+            $message = 'The EVC OTP request could not be recorded. Do not file until the request state is confirmed.';
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(500)->setJSON(['ok' => false, 'message' => $message, 'error_code' => 'EVC_STATE_SAVE_FAILED']);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
-                ->with('error', 'The EVC OTP request could not be recorded. Do not file until the request state is confirmed.');
+                ->with('error', $message);
+        }
+
+        if ($this->request->isAJAX()) {
+            return $this->response->setStatusCode(200)->setJSON([
+                'ok' => true,
+                'message' => 'EVC OTP request accepted. Enter the OTP to file GSTR-3B.',
+                'otp_requested' => true,
+            ]);
         }
 
         return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
@@ -956,10 +1035,30 @@ class GstReturnController extends BaseController
 
         $party = $partyState['party'];
         [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($party);
+
+        if (strtolower((string) ($filing['provider_status'] ?? '')) === 'saving') {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', 'A GSTR-3B save is already in progress. Wait for it to finish before submitting again.');
+        }
+
+        $filingModel = new GstFilingModel();
+        $db = db_connect();
+        $db->table('gst_filings')
+            ->where('id', (int) ($filing['id'] ?? 0))
+            ->where('user_id', (int) session()->get('user_id'))
+            ->where('provider_status !=', 'saving')
+            ->update([
+                'provider_status' => 'saving',
+                'provider_synced_at' => date('Y-m-d H:i:s'),
+            ]);
+        if ($db->affectedRows() !== 1) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', 'A GSTR-3B save is already in progress. Wait for it to finish before submitting again.');
+        }
+
         $service = new Gstr3bManagedService();
         $ctx = $this->buildManagedApiContext($party, $gstin, $returnPeriod, $partyState['auth']);
         $dataset = $this->getGstr3bDataset($party);
-        $filingModel = new GstFilingModel();
         $savedFiling = $filingModel->find((int) ($filing['id'] ?? 0));
         $providerSnapshot = json_decode((string) ($savedFiling['provider_response'] ?? ''), true);
         $providerSnapshot = is_array($providerSnapshot) ? $providerSnapshot : [];
@@ -979,19 +1078,23 @@ class GstReturnController extends BaseController
                 'RETSUM' => 'retsum_failed',
                 default => 'save_failed',
             };
+            $providerErrorCode = (string) ($result['error_code'] ?? '');
+            $providerMessage = $providerErrorCode === 'RT-3BAS1011'
+                ? 'The current GSTR-3B filing is already Frozen/Filed at WhiteBooks. No save was performed.'
+                : $message;
             $filingModel->updateProviderState((int) ($filing['id'] ?? 0), [
                 'provider_status' => $failureStatus,
                 'provider_reference' => $reference,
                 'provider_response' => (string) ($result['raw'] ?? '') !== ''
                     ? (string) $result['raw']
                     : json_encode($providerData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'provider_error_code' => (string) ($result['error_code'] ?? ''),
-                'provider_error_message' => 'Filing information is temporarily unavailable.',
+                'provider_error_code' => $providerErrorCode,
+                'provider_error_message' => $providerMessage,
                 'provider_synced_at' => date('Y-m-d H:i:s'),
             ]);
             session()->remove('gst_gstr3b_saved_snapshot_' . (int) $partyId);
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
-                ->with('error', 'Unable to save GSTR-3B. Please try again.');
+                ->with('error', $providerMessage);
         }
 
         $filingModel->updateProviderState((int) ($filing['id'] ?? 0), [
@@ -1230,13 +1333,21 @@ class GstReturnController extends BaseController
         [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
         $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
         if (! $this->gstr3bPaymentSummaryIsReady($filing, $snapshot)) {
+            $message = 'Complete the payment step before filing GSTR-3B.';
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(409)->setJSON(['ok' => false, 'message' => $message, 'error_code' => 'PAYMENT_NOT_READY']);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
-                ->with('error', 'Complete the payment step before filing GSTR-3B.');
+                ->with('error', $message);
         }
         $officialState = $this->resolveOfficialGstr3bSummaryState($snapshot, $partyState['party'], $gstin, $returnPeriod);
         if (! ($officialState['confirmed'] ?? false)) {
+            $message = 'Review and confirm the current official GSTR-3B summary before filing.';
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(409)->setJSON(['ok' => false, 'message' => $message, 'error_code' => 'OFFICIAL_SUMMARY_NOT_CONFIRMED']);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
-                ->with('error', 'Review and confirm the current official GSTR-3B summary before filing.');
+                ->with('error', $message);
         }
 
         $evcState = is_array($snapshot['gstr3b_evc'] ?? null) ? $snapshot['gstr3b_evc'] : [];
@@ -1244,28 +1355,44 @@ class GstReturnController extends BaseController
             trim((string) ($evcState['otp_requested_at'] ?? '')) === ''
             || ! hash_equals($officialState['checksum'], (string) ($evcState['summary_checksum'] ?? ''))
         ) {
+            $message = 'Request EVC OTP for the currently confirmed summary before filing.';
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(409)->setJSON(['ok' => false, 'message' => $message, 'error_code' => 'EVC_OTP_NOT_REQUESTED']);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
-                ->with('error', 'Request EVC OTP for the currently confirmed summary before filing.');
+                ->with('error', $message);
         }
 
         $json = $this->request->getJSON(true);
         $otp = trim((string) (((is_array($json) ? ($json['evc_otp'] ?? '') : '') ?: $this->request->getPost('evc_otp'))));
         if ($otp === '') {
+            $message = 'EVC OTP is required for final GSTR-3B filing.';
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(422)->setJSON(['ok' => false, 'message' => $message, 'error_code' => 'EVC_OTP_REQUIRED']);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
-                ->with('error', 'EVC OTP is required for final GSTR-3B filing.');
+                ->with('error', $message);
         }
 
         $finalRetsum = is_array($officialState['record']['response'] ?? null)
             ? $officialState['record']['response']
             : [];
         if ($finalRetsum === []) {
+            $message = 'The confirmed official RETSUM response is unavailable. Refresh and verify it again.';
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(409)->setJSON(['ok' => false, 'message' => $message, 'error_code' => 'OFFICIAL_RETSUM_UNAVAILABLE']);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'))
-                ->with('error', 'The confirmed official RETSUM response is unavailable. Refresh and verify it again.');
+                ->with('error', $message);
         }
 
         if (trim((string) ($filing['filed_arn'] ?? '')) !== '' || strtolower((string) ($filing['provider_status'] ?? '')) === 'filed') {
+            $message = 'This GSTR-3B filing already has a filed status. Duplicate filing was prevented.';
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(409)->setJSON(['ok' => false, 'message' => $message, 'error_code' => 'DUPLICATE_FILING']);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
-                ->with('error', 'This GSTR-3B filing already has a filed status. Duplicate filing was prevented.');
+                ->with('error', $message);
         }
 
         $db = db_connect();
@@ -1278,8 +1405,12 @@ class GstReturnController extends BaseController
                 'provider_synced_at' => date('Y-m-d H:i:s'),
             ]);
         if ($db->affectedRows() !== 1) {
+            $message = 'A GSTR-3B filing request is already in progress or the EVC request is no longer current. Refresh the filing status before retrying.';
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(409)->setJSON(['ok' => false, 'message' => $message, 'error_code' => 'FILING_STATE_CONFLICT']);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/evc'))
-                ->with('error', 'A GSTR-3B filing request is already in progress or the EVC request is no longer current. Refresh the filing status before retrying.');
+                ->with('error', $message);
         }
 
         $service = new Gstr3bManagedService();
@@ -1306,10 +1437,19 @@ class GstReturnController extends BaseController
                 'provider_synced_at' => date('Y-m-d H:i:s'),
             ]);
 
+            $failureMessage = $alreadyFiled
+                ? 'WhiteBooks reports that this return may already be filed. No success was recorded because no confirmed filing ARN was returned. Verify the filing status with the GST portal before retrying.'
+                : $message;
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(502)->setJSON([
+                    'ok' => false,
+                    'message' => $failureMessage,
+                    'arn' => '',
+                    'error_code' => (string) ($result['error_code'] ?? 'FILE_FAILED'),
+                ]);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
-                ->with('error', $alreadyFiled
-                    ? 'WhiteBooks reports that this return may already be filed. No success was recorded because no confirmed filing ARN was returned. Verify the filing status with the GST portal before retrying.'
-                    : $message);
+                ->with('error', $failureMessage);
         }
 
         $snapshot['file_response'] = $data;
@@ -1328,8 +1468,21 @@ class GstReturnController extends BaseController
                 'partyId' => (int) $partyId,
             ]);
 
+            $message = 'WhiteBooks accepted the GSTR-3B filing and returned ARN ' . $arn . ', but the local filing state could not be saved. Do not retry filing; verify the ARN on the GST portal.';
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(500)->setJSON(['ok' => false, 'message' => $message, 'arn' => $arn, 'error_code' => 'FILING_STATE_SAVE_FAILED']);
+            }
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
-                ->with('error', 'WhiteBooks accepted the GSTR-3B filing and returned ARN ' . $arn . ', but the local filing state could not be saved. Do not retry filing; verify the ARN on the GST portal.');
+                ->with('error', $message);
+        }
+
+        if ($this->request->isAJAX()) {
+            return $this->response->setStatusCode(200)->setJSON([
+                'ok' => true,
+                'message' => 'GSTR-3B filed successfully.',
+                'arn' => $arn,
+                'status' => 'filed',
+            ]);
         }
 
         return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
@@ -2967,12 +3120,32 @@ class GstReturnController extends BaseController
             ]);
         }
 
-        $model   = new HsnSacCodeModel();
-        $results = $model->searchByCode($q);
+        $model = new HsnSacCodeModel();
+        $exact = $model->findExactCode($q);
+
+        if ($exact) {
+            $exact['uqc'] = $exact['type'] === 'Services' ? 'OTH' : 'KGS';
+
+            return $this->response->setJSON([
+                'ok'      => true,
+                'exact'   => $exact,
+                'results' => [$exact],
+            ]);
+        }
+
+        $db = db_connect();
+        $databaseName = (string) ($db->getDatabase() ?: 'unknown');
+        $exact = $model->findExactCode($q);
+
+        log_message('debug', '[HSN lookup] input=' . $q . ' database=' . $databaseName . ' matches=' . ($exact ? 1 : 0));
+
+        $results = $exact ? [$exact] : [];
 
         return $this->response->setJSON([
             'ok'      => true,
+            'exact'   => null,
             'results' => $results,
+            'message' => 'HSN code not found in the HSN master table.',
         ]);
     }
 

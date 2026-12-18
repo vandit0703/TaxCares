@@ -53,25 +53,109 @@ class GstLedgerBalanceService
         $month = (int) $matches[1];
         $year = (int) $matches[2];
         $periodStart = sprintf('01-%02d-%04d', $month, $year);
-        $periodEnd = sprintf(
-            '%02d-%02d-%04d',
-            cal_days_in_month(CAL_GREGORIAN, $month, $year),
-            $month,
-            $year
-        );
-        $query = [
-            'gstin' => $gstin,
-            'frdt' => $periodStart,
-            'todt' => $periodEnd,
-            'email' => $email,
+        $periodEnd = sprintf('%02d-%02d-%04d', cal_days_in_month(CAL_GREGORIAN, $month, $year), $month, $year);
+
+        $headers = [
+            'Accept' => 'application/json',
+            'gst_username' => (string) ($authHeaders['gst_username'] ?? ''),
+            'state_cd' => (string) ($authHeaders['state_cd'] ?? ''),
+            'ip_address' => (string) ($authHeaders['ip_address'] ?? ''),
+            'txn' => (string) ($authHeaders['txn'] ?? ''),
+            'client_id' => (string) ($authHeaders['client_id'] ?? $this->config->clientId),
+            'client_secret' => (string) ($authHeaders['client_secret'] ?? $this->config->clientSecret),
         ];
+
+        foreach (['gst_username', 'state_cd', 'ip_address', 'txn', 'client_id', 'client_secret'] as $name) {
+            if (trim((string) $headers[$name]) === '') {
+                return [
+                    'ok' => false,
+                    'status_code' => 422,
+                    'error' => 'GST authentication request context is incomplete.',
+                    'error_code' => 'GST_AUTH_CONTEXT_INCOMPLETE',
+                    'cash' => $this->emptyResponse(),
+                    'itc' => $this->emptyResponse(),
+                    'balances' => $this->emptyBalances(),
+                ];
+            }
+        }
+
+        $combined = $this->requestCombinedLedger(
+            rtrim($this->config->productionBaseUrl, '/') . '/ledgers/bal',
+            ['gstin' => $gstin, 'retperiod' => $periodCode, 'email' => $email],
+            $headers
+        );
+
+        $cash = is_array($combined['cash'] ?? null) ? $combined['cash'] : $this->emptyResponse();
+        $itc = is_array($combined['itc'] ?? null) ? $combined['itc'] : $this->emptyResponse();
+        $errors = [];
+        if (! $cash['success']) {
+            $errors[] = 'Cash ledger: ' . $cash['error'];
+        }
+        if (! $itc['success']) {
+            $errors[] = 'ITC ledger: ' . $itc['error'];
+        }
+
+        return [
+            'ok' => $cash['success'] && $itc['success'],
+            'status_code' => (int) ($combined['http_status'] ?? 0),
+            'error' => implode(' ', $errors),
+            'error_code' => (string) ($combined['provider_error_code'] ?? ''),
+            'cash' => $cash,
+            'itc' => $itc,
+            'balances' => $this->parseBalances(
+                is_array($cash['data']) ? $cash['data'] : [],
+                is_array($itc['data']) ? $itc['data'] : []
+            ),
+            'date_range' => [
+                'cash' => ['from' => $periodStart, 'to' => $periodEnd],
+                'itc' => ['from' => $periodStart, 'to' => $periodEnd],
+                'registration_date' => trim((string) ($registrationDate ?? '')) ?: null,
+            ],
+            'raw' => (string) ($combined['raw'] ?? ''),
+        ];
+    }
+
+    public function fetchLegacy(string $gstin, string $periodCode, string $email, array $authHeaders, ?string $registrationDate = null): array
+    {
+        $gstin = strtoupper(trim($gstin));
+        $email = trim($email);
+
+        if (array_key_exists('auth_valid', $authHeaders) && $authHeaders['auth_valid'] !== true) {
+            return [
+                'ok' => false,
+                'status_code' => 401,
+                'error' => (string) ($authHeaders['context_error'] ?? 'GST authentication is missing or expired. Re-authenticate this party.'),
+                'error_code' => (string) ($authHeaders['context_error_code'] ?? 'GST_AUTH_REQUIRED'),
+                'cash' => $this->emptyResponse(),
+                'itc' => $this->emptyResponse(),
+                'balances' => $this->emptyBalances(),
+            ];
+        }
+
+        if (
+            $gstin === ''
+            || $email === ''
+            || ! preg_match('/^(0[1-9]|1[0-2])(\d{4})$/D', $periodCode, $matches)
+            || ! checkdate((int) $matches[1], 1, (int) $matches[2])
+        ) {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'error' => 'Ledger balance fetch requires a GSTIN, valid return period, and email.',
+                'cash' => $this->emptyResponse(),
+                'itc' => $this->emptyResponse(),
+                'balances' => $this->emptyBalances(),
+            ];
+        }
+
+        $month = (int) $matches[1];
+        $year = (int) $matches[2];
+        $periodStart = sprintf('01-%02d-%04d', $month, $year);
+        $periodEnd = sprintf('%02d-%02d-%04d', cal_days_in_month(CAL_GREGORIAN, $month, $year), $month, $year);
+        $query = ['gstin' => $gstin, 'frdt' => $periodStart, 'todt' => $periodEnd, 'email' => $email];
         $cashQuery = $query;
         $financialYearStart = sprintf('01-04-%04d', $month >= 4 ? $year : $year - 1);
-        $registrationDateResult = ['ok' => true, 'date' => $registrationDate];
-        $resolvedRegistrationDate = ($registrationDateResult['ok'] ?? false)
-            ? (string) ($registrationDateResult['date'] ?? '')
-            : null;
-        $effectiveCashStart = $this->laterDate($financialYearStart, $resolvedRegistrationDate);
+        $effectiveCashStart = $this->laterDate($financialYearStart, trim((string) ($registrationDate ?? '')) ?: null);
         $cashQuery['frdt'] = $effectiveCashStart ?? $financialYearStart;
 
         $headers = [
@@ -96,13 +180,11 @@ class GstLedgerBalanceService
                 ];
             }
         }
-        $baseUrl = rtrim($this->config->productionBaseUrl, '/');
 
-        $cash = ! ($registrationDateResult['ok'] ?? false)
-            ? $this->cashRegistrationDateResponse((string) ($registrationDateResult['error'] ?? 'Unable to resolve the GST registration date.'))
-            : ($effectiveCashStart !== null && $this->dateToTimestamp($effectiveCashStart) > $this->dateToTimestamp($periodEnd)
-                ? $this->invalidDateRangeResponse($cashQuery['frdt'], $periodEnd)
-                : $this->requestLedgerEndpoint($baseUrl . '/ledgers/cashdtl', $cashQuery, $headers, 'Cash', 'cl_bal'));
+        $baseUrl = rtrim($this->config->productionBaseUrl, '/');
+        $cash = $effectiveCashStart !== null && $this->dateToTimestamp($effectiveCashStart) > $this->dateToTimestamp($periodEnd)
+            ? $this->invalidDateRangeResponse($cashQuery['frdt'], $periodEnd)
+            : $this->requestLedgerEndpoint($baseUrl . '/ledgers/cashdtl', $cashQuery, $headers, 'Cash', 'cl_bal');
         $itc = $this->requestLedgerEndpoint($baseUrl . '/ledgers/itc', $query, $headers, 'ITC', 'itcLdgDtls');
         $ok = $cash['success'] && $itc['success'];
         $errors = [];
@@ -126,7 +208,7 @@ class GstLedgerBalanceService
             'date_range' => [
                 'cash' => ['from' => $cashQuery['frdt'], 'to' => $periodEnd],
                 'itc' => ['from' => $periodStart, 'to' => $periodEnd],
-                'registration_date' => $resolvedRegistrationDate,
+                'registration_date' => trim((string) ($registrationDate ?? '')) ?: null,
             ],
             'raw' => trim((string) ($cash['raw'] ?? '') . "\n" . (string) ($itc['raw'] ?? '')),
         ];
@@ -134,6 +216,34 @@ class GstLedgerBalanceService
 
     public function parseBalances(array $cash, array $itc): array
     {
+        $combinedCash = $cash;
+        $combinedItc = $itc;
+        if (is_array($cash['data'] ?? null) && is_array($cash['data']['cash_bal'] ?? null)) {
+            $combinedCash = $cash['data']['cash_bal'];
+            $combinedItc = is_array($cash['data']['itc_bal'] ?? null) ? $cash['data']['itc_bal'] : [];
+        } elseif (is_array($itc['data'] ?? null) && is_array($itc['data']['itc_bal'] ?? null)) {
+            $combinedCash = is_array($itc['data']['cash_bal'] ?? null) ? $itc['data']['cash_bal'] : [];
+            $combinedItc = $itc['data']['itc_bal'];
+        }
+
+        if (isset($combinedCash['igst_tot_bal']) || isset($combinedCash['cgst_tot_bal']) || isset($combinedCash['sgst_tot_bal']) || isset($combinedCash['cess_tot_bal'])
+            || isset($combinedItc['igst_bal']) || isset($combinedItc['cgst_bal']) || isset($combinedItc['sgst_bal']) || isset($combinedItc['cess_bal'])) {
+            return [
+                'cash' => [
+                    'igst' => $this->numericValue($combinedCash['igst_tot_bal'] ?? null),
+                    'cgst' => $this->numericValue($combinedCash['cgst_tot_bal'] ?? null),
+                    'sgst' => $this->numericValue($combinedCash['sgst_tot_bal'] ?? null),
+                    'cess' => $this->numericValue($combinedCash['cess_tot_bal'] ?? null),
+                ],
+                'itc' => [
+                    'igst' => $this->numericValue($combinedItc['igst_bal'] ?? null),
+                    'cgst' => $this->numericValue($combinedItc['cgst_bal'] ?? null),
+                    'sgst' => $this->numericValue($combinedItc['sgst_bal'] ?? null),
+                    'cess' => $this->numericValue($combinedItc['cess_bal'] ?? null),
+                ],
+            ];
+        }
+
         $cash = $this->unwrapResponseData($cash, 'cl_bal');
         $itc = $this->unwrapResponseData($itc, 'itcLdgDtls');
         $cashClosing = is_array($cash['cl_bal'] ?? null) ? $cash['cl_bal'] : [];
@@ -468,6 +578,162 @@ class GstLedgerBalanceService
     private function isFiniteNumeric($value): bool
     {
         return is_numeric($value) && is_finite((float) $value);
+    }
+
+    private function requestCombinedLedger(
+        string $endpoint,
+        array $query,
+        array $headers
+    ): array {
+        try {
+            $response = Services::curlrequest()->request('GET', $endpoint . '?' . http_build_query($query), [
+                'headers' => $headers,
+                'http_errors' => false,
+                'verify' => $this->config->verifySSL,
+                'timeout' => $this->config->timeout,
+            ]);
+            $statusCode = $response->getStatusCode();
+            $raw = $response->getBody();
+            $decoded = json_decode($raw, true);
+            if (! is_array($decoded)) {
+                $decoded = [];
+            }
+
+            $statusCd = (string) ($decoded['status_cd'] ?? '');
+            $providerError = is_array($decoded['error'] ?? null) ? $decoded['error'] : [];
+            $providerErrorCode = trim((string) ($providerError['errorCode'] ?? $providerError['error_cd'] ?? $providerError['error_code'] ?? $decoded['error_code'] ?? ''));
+            $providerErrorMessage = trim((string) ($providerError['errorMessage'] ?? $providerError['message'] ?? $decoded['status_desc'] ?? ''));
+            $data = is_array($decoded['data'] ?? null) ? $decoded['data'] : [];
+            $cashSource = is_array($data['cash_bal'] ?? null) ? $data['cash_bal'] : [];
+            $itcSource = is_array($data['itc_bal'] ?? null) ? $data['itc_bal'] : [];
+
+            $legacyCash = is_array($decoded['cl_bal'] ?? null)
+                ? $decoded['cl_bal']
+                : (is_array($decoded['data']['cl_bal'] ?? null) ? $decoded['data']['cl_bal'] : []);
+            $legacyItc = is_array($decoded['itcLdgDtls']['cl_bal'] ?? null)
+                ? $decoded['itcLdgDtls']['cl_bal']
+                : (is_array($decoded['data']['itcLdgDtls']['cl_bal'] ?? null) ? $decoded['data']['itcLdgDtls']['cl_bal'] : []);
+
+            if ($cashSource === [] && $itcSource === [] && ($legacyCash !== [] || $legacyItc !== [])) {
+                $periodCode = (string) ($query['retperiod'] ?? '');
+                $month = (int) substr($periodCode, 0, 2);
+                $year = (int) substr($periodCode, 2, 4);
+                $periodStart = sprintf('01-%02d-%04d', $month, $year);
+                $periodEnd = sprintf('%02d-%02d-%04d', cal_days_in_month(CAL_GREGORIAN, $month, $year), $month, $year);
+                $baseUrl = substr($endpoint, 0, strrpos($endpoint, '/') ?: strlen($endpoint));
+
+                if ($legacyCash !== []) {
+                    $itcLegacy = $this->requestLedgerEndpoint($baseUrl . '/ledgers/itc', [
+                        'gstin' => (string) ($query['gstin'] ?? ''),
+                        'frdt' => $periodStart,
+                        'todt' => $periodEnd,
+                        'email' => (string) ($query['email'] ?? ''),
+                    ], $headers, 'ITC', 'itcLdgDtls');
+                    $legacyItc = is_array($itcLegacy['data']['itcLdgDtls']['cl_bal'] ?? null)
+                        ? $itcLegacy['data']['itcLdgDtls']['cl_bal']
+                        : [];
+                    $cashSource = [
+                        'igst_tot_bal' => $legacyCash['igstbal']['tot'] ?? null,
+                        'cgst_tot_bal' => $legacyCash['cgstbal']['tot'] ?? null,
+                        'sgst_tot_bal' => $legacyCash['sgstbal']['tot'] ?? null,
+                        'cess_tot_bal' => $legacyCash['cessbal']['tot'] ?? null,
+                    ];
+                } elseif ($legacyItc !== []) {
+                    $cashLegacy = $this->requestLedgerEndpoint($baseUrl . '/ledgers/cashdtl', [
+                        'gstin' => (string) ($query['gstin'] ?? ''),
+                        'frdt' => $periodStart,
+                        'todt' => $periodEnd,
+                        'email' => (string) ($query['email'] ?? ''),
+                    ], $headers, 'Cash', 'cl_bal');
+                    $legacyCash = is_array($cashLegacy['data']['cl_bal'] ?? null)
+                        ? $cashLegacy['data']['cl_bal']
+                        : [];
+                    $itcSource = [
+                        'igst_bal' => $legacyItc['igstTaxBal'] ?? null,
+                        'cgst_bal' => $legacyItc['cgstTaxBal'] ?? null,
+                        'sgst_bal' => $legacyItc['sgstTaxBal'] ?? null,
+                        'cess_bal' => $legacyItc['cessTaxBal'] ?? null,
+                    ];
+                }
+
+                if ($cashSource === [] && $legacyCash !== []) {
+                    $cashSource = [
+                        'igst_tot_bal' => $legacyCash['igstbal']['tot'] ?? null,
+                        'cgst_tot_bal' => $legacyCash['cgstbal']['tot'] ?? null,
+                        'sgst_tot_bal' => $legacyCash['sgstbal']['tot'] ?? null,
+                        'cess_tot_bal' => $legacyCash['cessbal']['tot'] ?? null,
+                    ];
+                }
+            }
+
+            $emptyConfirmed = $statusCd === '0' && $providerErrorCode === 'LG9097';
+            $success = $statusCode >= 200
+                && $statusCode < 300
+                && (($statusCd === '1') || $emptyConfirmed)
+                && ($emptyConfirmed || ($cashSource !== [] && $itcSource !== []));
+
+            if ($emptyConfirmed) {
+                $cashSource = [
+                    'igst_tot_bal' => 0,
+                    'cgst_tot_bal' => 0,
+                    'sgst_tot_bal' => 0,
+                    'cess_tot_bal' => 0,
+                ];
+                $itcSource = [
+                    'igst_bal' => 0,
+                    'cgst_bal' => 0,
+                    'sgst_bal' => 0,
+                    'cess_bal' => 0,
+                ];
+            }
+
+            $cashData = [
+                'status_cd' => $success ? '1' : $statusCd,
+                'cl_bal' => [
+                    'igstbal' => ['tot' => $cashSource['igst_tot_bal'] ?? null],
+                    'cgstbal' => ['tot' => $cashSource['cgst_tot_bal'] ?? null],
+                    'sgstbal' => ['tot' => $cashSource['sgst_tot_bal'] ?? null],
+                    'cessbal' => ['tot' => $cashSource['cess_tot_bal'] ?? null],
+                ],
+            ];
+            $itcData = [
+                'status_cd' => $success ? '1' : $statusCd,
+                'itcLdgDtls' => [
+                    'cl_bal' => [
+                        'igstTaxBal' => $itcSource['igst_bal'] ?? null,
+                        'cgstTaxBal' => $itcSource['cgst_bal'] ?? null,
+                        'sgstTaxBal' => $itcSource['sgst_bal'] ?? null,
+                        'cessTaxBal' => $itcSource['cess_bal'] ?? null,
+                    ],
+                ],
+            ];
+
+            $errorMessage = $providerErrorMessage !== ''
+                ? $providerErrorMessage
+                : 'Combined ledger request failed (HTTP ' . $statusCode . ').';
+
+            $baseResponse = [
+                'http_status' => $statusCode,
+                'status_cd' => $statusCd,
+                'provider_error_code' => $providerErrorCode,
+                'provider_error_message' => $providerErrorMessage,
+                'raw' => $raw,
+            ];
+
+            if (! $success) {
+                $cashResponse = $baseResponse + ['success' => false, 'data' => null, 'error' => 'Cash ledger: ' . $errorMessage];
+                $itcResponse = $baseResponse + ['success' => false, 'data' => null, 'error' => 'ITC ledger: ' . $errorMessage];
+                return $baseResponse + ['cash' => $cashResponse, 'itc' => $itcResponse];
+            }
+
+            $cashResponse = $baseResponse + ['success' => true, 'data' => $cashData, 'error' => '', 'empty_confirmed' => $emptyConfirmed];
+            $itcResponse = $baseResponse + ['success' => true, 'data' => $itcData, 'error' => '', 'empty_confirmed' => $emptyConfirmed];
+            return $baseResponse + ['cash' => $cashResponse, 'itc' => $itcResponse];
+        } catch (Throwable $exception) {
+            $error = 'Combined ledger request failed: ' . $exception->getMessage();
+            $failure = ['success' => false, 'http_status' => 502, 'status_cd' => '', 'provider_error_code' => 'CONNECTION_FAILURE', 'provider_error_message' => '', 'data' => null, 'raw' => '', 'error' => $error];
+            return ['http_status' => 502, 'provider_error_code' => 'CONNECTION_FAILURE', 'cash' => $failure, 'itc' => $failure, 'raw' => ''];
+        }
     }
 
     private function requestLedgerEndpoint(

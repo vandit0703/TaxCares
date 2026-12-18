@@ -104,6 +104,7 @@ $routes->get('tax/gst-return/(:segment)/gstr2b/download', 'taxation\gst\GstRetur
 $routes->get('tax/gst-return/(:segment)/gstr2b/(:segment)', 'taxation\gst\GstReturnController::gstr2bSection/$1/$2');
 $routes->get('tax/gst-return/(:segment)/gstr3b', 'taxation\gst\GstReturnController::gstr3bIndex/$1');
 $routes->get('tax/gst-return/(:segment)/gstr3b/save-data', 'taxation\gst\GstReturnController::saveGstr3bData/$1');
+$routes->post('tax/gst-return/(:segment)/gstr3b/save-data', 'taxation\gst\GstReturnController::saveGstr3bData/$1');
 $routes->get('tax/gst-return/(:segment)/gstr3b/payment', 'taxation\gst\GstReturnController::gstr3bSection/$1/payment');
 $routes->get('tax/gst-return/(:segment)/gstr3b/payment/challan/download', 'taxation\gst\GstReturnController::downloadGstr3bChallan/$1');
 $routes->post('tax/gst-return/(:segment)/gstr3b/payment/summary/fetch', 'taxation\gst\GstReturnController::fetchGstr3bOfficialSummary/$1');

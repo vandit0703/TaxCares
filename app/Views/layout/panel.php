@@ -7,6 +7,18 @@ if ($__basePrefix !== '' && str_starts_with($__route, $__basePrefix)) {
 
 $__isItrWizardRoute = str_starts_with($__route, 'itr-wizard');
 $__isGstRoute = str_starts_with($__route, 'gst/') || str_starts_with($__route, 'tax/gst-') || $__route === 'tax/gstr-9' || $__route === 'tax/gstr-9c-audit';
+$__isGstr1ModuleRoute = preg_match('#^tax/gst-return/[^/]+/gstr1(?:-form)?(?:/.*)?$#', $__route) === 1
+    || (str_starts_with($__route, 'gst/') && ! str_starts_with($__route, 'gst/gstr1a'));
+$__isGstr2bModuleRoute = preg_match('#^tax/gst-return/[^/]+/gstr2b(?:/.*)?$#', $__route) === 1;
+$__isGstr3bModuleRoute = preg_match('#^tax/gst-return/[^/]+/gstr3b(?:/.*)?$#', $__route) === 1;
+$__showGstBackToReturnTypes = $__isGstr1ModuleRoute || $__isGstr2bModuleRoute || $__isGstr3bModuleRoute;
+$__gstReturnPartyId = (int) (session()->get('gst_active_party_id') ?: 0);
+if (preg_match('#^tax/gst-return/([^/]+)/#', $__route, $__match) === 1) {
+  $__gstReturnPartyId = (int) $__match[1];
+}
+$__gstReturnTypesUrl = $__gstReturnPartyId > 0
+  ? site_url('tax/gst-return/' . $__gstReturnPartyId)
+  : '';
 ?>
 <!doctype html>
 <html lang="en">
@@ -366,6 +378,9 @@ foreach ([
         <?php endif; ?>
 
         <?= isset($contentView) ? view($contentView, $panelViewData) : '' ?>
+        <?php if ($__showGstBackToReturnTypes && $__gstReturnTypesUrl !== ''): ?>
+          <?= view('taxation/gst/partials/back_to_return_types', ['returnTypesUrl' => $__gstReturnTypesUrl]) ?>
+        <?php endif; ?>
       </div>
     </main>
   </div>

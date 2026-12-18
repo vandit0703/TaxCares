@@ -1111,14 +1111,6 @@ class GstPartiesController extends BaseController
             ];
 
             $ledgerService = new GstLedgerBalanceService($config);
-            $registrationDateResult = $ledgerService->resolveRegistrationDate($gstin);
-            if (! ($registrationDateResult['ok'] ?? false)) {
-                return $this->jsonResponse([
-                    'ok' => false,
-                    'error' => (string) ($registrationDateResult['error'] ?? 'Unable to verify the GST registration date.'),
-                ], 502);
-            }
-
             $ledgerResult = $ledgerService->fetch($gstin, $periodCode, $email, [
                 'gst_username' => $username,
                 'state_cd' => $stateCode,
@@ -1126,109 +1118,15 @@ class GstPartiesController extends BaseController
                 'txn' => $txn,
                 'client_id' => $clientId,
                 'client_secret' => $clientSecret,
-            ], $registrationDateResult['date']);
+            ]);
             $cashResponse = $ledgerResult['cash'];
             $itcResponse = $ledgerResult['itc'];
 
-            /*
-            * 3. LIABILITY LEDGER
-            *
-            * IMPORTANT:
-            * /ledgers/tax expects frdt/todt as MMYYYY,
-            * unlike cashdtl and itc which expect DD-MM-YYYY.
-            */
-            $liabilityUrl = $baseUrl . '/ledgers/tax'
-                . '?gstin=' . urlencode($gstin)
-                . '&frdt=' . urlencode($periodCode)
-                . '&todt=' . urlencode($periodCode)
-                . '&email=' . urlencode($email);
-
-            $curl = curl_init();
-
-            curl_setopt_array($curl, [
-                CURLOPT_URL => $liabilityUrl,
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_CUSTOMREQUEST => 'GET',
-                CURLOPT_HTTPHEADER => $headers,
-                CURLOPT_TIMEOUT => 60,
-                CURLOPT_CONNECTTIMEOUT => 15,
-            ]);
-
-            $liabilityRaw = curl_exec($curl);
-
-            $liabilityHttpCode = (int) curl_getinfo(
-                $curl,
-                CURLINFO_HTTP_CODE
-            );
-
-            $liabilityCurlError = curl_error($curl);
-
-            curl_close($curl);
-
-            if ($liabilityRaw === false || $liabilityCurlError !== '') {
-
-                $liabilityResponse = [
-                    'success' => false,
-                    'http_status' => $liabilityHttpCode,
-                    'error' => $liabilityCurlError,
-                    'data' => null,
-                ];
-
-            } else {
-
-                $liabilityData = json_decode(
-                    $liabilityRaw,
-                    true
-                );
-
-                if (json_last_error() !== JSON_ERROR_NONE) {
-
-                    $liabilityResponse = [
-                        'success' => false,
-                        'http_status' => $liabilityHttpCode,
-                        'error' => 'Invalid JSON response',
-                        'data' => null,
-                    ];
-
-                } else {
-
-                    $liabilityStatusCd = (string) ($liabilityData['status_cd'] ?? '');
-
-                    $liabilityResponse = [
-                        'success' =>
-                            $liabilityHttpCode >= 200 &&
-                            $liabilityHttpCode < 300 &&
-                            $liabilityStatusCd === '1',
-                        'http_status' => $liabilityHttpCode,
-                        'status_cd' => $liabilityStatusCd,
-                        'data' => $liabilityData,
-                    ];
-                }
-            }
-
-            /*
-            * Log the three responses.
-            */
-            log_message('info', 'WHITEBOOKS LEDGER RESULTS: ' . json_encode([
-                'cash' => [
-                    'success' => $cashResponse['success'],
-                    'http_status' => $cashResponse['http_status'],
-                ],
-                'itc' => [
-                    'success' => $itcResponse['success'],
-                    'http_status' => $itcResponse['http_status'],
-                ],
-                'liability' => [
-                    'success' => $liabilityResponse['success'],
-                    'http_status' => $liabilityResponse['http_status'],
-                ],
+            log_message('info', 'WHITEBOOKS COMBINED LEDGER RESULT: ' . json_encode([
+                'cash' => ['success' => $cashResponse['success'], 'http_status' => $cashResponse['http_status']],
+                'itc' => ['success' => $itcResponse['success'], 'http_status' => $itcResponse['http_status']],
             ]));
 
-            /*
-            * Return live API response.
-            *
-            * Do NOT use auth_token / sek.
-            */
             $ledgerService->persistSuccessfulBalances(
                 $userId,
                 $partyId,
@@ -1269,7 +1167,6 @@ class GstPartiesController extends BaseController
             $displayApiStatus = [
                 'cash' => ($displayCashResponse['success'] ?? false) === true,
                 'itc' => ($displayItcResponse['success'] ?? false) === true,
-                'liability' => $liabilityResponse['success'],
             ];
 
             $hasSuccessfulLedger = $displayApiStatus['cash'] || $displayApiStatus['itc'];
@@ -1289,7 +1186,6 @@ class GstPartiesController extends BaseController
                 'data' => [
                     'cash' => $displayCashResponse,
                     'itc' => $displayItcResponse,
-                    'liability' => $liabilityResponse['data'],
                 ],
                 'balances' => $displayBalances,
                 'date_range' => $displayDateRange,
@@ -1298,7 +1194,6 @@ class GstPartiesController extends BaseController
                 'fetch_api_status' => [
                     'cash' => $cashResponse['success'],
                     'itc' => $itcResponse['success'],
-                    'liability' => $liabilityResponse['success'],
                 ],
             ], $responseStatus);
 

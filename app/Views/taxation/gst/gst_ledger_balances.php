@@ -1018,6 +1018,8 @@
           FETCH LATEST BALANCE
       </button></strong>
           <div id="ledgerDateRange" style="font-size:.75rem; margin-top:.4rem; opacity:.9;"></div>
+          <div id="ledgerLoadingState" style="display:none; font-size:.75rem; margin-top:.35rem;"><i class="fas fa-spinner fa-spin me-1"></i> Fetching both ledger balances...</div>
+          <div id="ledgerErrorMessage" role="alert" style="display:none; color:#b42318; font-size:.78rem; margin-top:.35rem;"></div>
 
           </div>
         </div>
@@ -1263,6 +1265,18 @@
           }
 
 
+          const loadingState = document.getElementById('ledgerLoadingState');
+          const errorState = document.getElementById('ledgerErrorMessage');
+          if (loadingState) loadingState.style.display = 'block';
+          if (errorState) {
+              errorState.style.display = 'none';
+              errorState.textContent = '';
+          }
+          ['cashIGST','cashCGST','cashSGST','cashCESS','itcIGST','itcCGST','itcSGST','itcCESS'].forEach(function (id) {
+              const element = document.getElementById(id);
+              if (element) element.textContent = 'Loading...';
+          });
+
           try {
 
               const formData = new FormData();
@@ -1329,7 +1343,15 @@
                   throw new Error(res.error || 'One or more ledgers could not be fetched.');
                 }
 
+              if (loadingState) loadingState.style.display = 'none';
+
           } catch (error) {
+
+              if (loadingState) loadingState.style.display = 'none';
+              if (errorState) {
+                  errorState.textContent = error.message || 'Unable to fetch ledger balances.';
+                  errorState.style.display = 'block';
+              }
 
               console.error(
                   'Error fetching GST ledger:',

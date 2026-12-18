@@ -15,6 +15,8 @@ $gstr3bEvcUrl = (string) ($gstr3bEvcUrl ?? '');
 $gstr3bProviderStatus = (string) ($gstr3bProviderStatus ?? '');
 $gstr3bFiledArn = (string) ($gstr3bFiledArn ?? '');
 $gstr3bFiledAt = (string) ($gstr3bFiledAt ?? '');
+$gstr3bPaymentTables = is_array($gstr3bPaymentTables ?? null) ? $gstr3bPaymentTables : [];
+$gstr3bProviderPayment = is_array($gstr3bProviderPayment ?? null) ? $gstr3bProviderPayment : [];
 $pid = esc((string) ($party['id'] ?? ''));
 $emptyState = gst_ui_empty_message('gstr3b');
 ?>
@@ -63,19 +65,19 @@ $emptyState = gst_ui_empty_message('gstr3b');
     </div>
   </section>
 
-  <section class="gst-grid-cards mt-3">
-    <?php foreach ($overviewCards as $card): ?>
-      <article class="gst-stat-card gst-tone-<?= esc((string) ($card['tone'] ?? 'blue')) ?>">
-        <div class="gst-stat-head">
-          <div>
-            <div class="gst-stat-label"><?= esc((string) ($card['title'] ?? '')) ?></div>
-            <div class="gst-stat-value"><?= esc(gst_ui_card_value($card)) ?></div>
+    <!-- <section class="gst-grid-cards mt-3">
+      <?php foreach ($overviewCards as $card): ?>
+        <article class="gst-stat-card gst-tone-<?= esc((string) ($card['tone'] ?? 'blue')) ?>">
+          <div class="gst-stat-head">
+            <div>
+              <div class="gst-stat-label"><?= esc((string) ($card['title'] ?? '')) ?></div>
+              <div class="gst-stat-value"><?= esc(gst_ui_card_value($card)) ?></div>
+            </div>
+            <span class="gst-stat-icon"><i class="bi <?= esc((string) ($card['icon'] ?? 'bi-graph-up')) ?>"></i></span>
           </div>
-          <span class="gst-stat-icon"><i class="bi <?= esc((string) ($card['icon'] ?? 'bi-graph-up')) ?>"></i></span>
-        </div>
-      </article>
-    <?php endforeach; ?>
-  </section>
+        </article>
+      <?php endforeach; ?>
+    </section> -->
 
   <?php if (! empty($gstr3bWorkflow)): ?>
     <div class="g3b-inline-status-bar">
@@ -101,6 +103,12 @@ $emptyState = gst_ui_empty_message('gstr3b');
     </div>
   <?php endif; ?>
 
+  <?= view('taxation/gst/partials/gstr3b_payment_overview', [
+    'party' => $party,
+    'tables' => $gstr3bPaymentTables,
+    'providerPayment' => $gstr3bProviderPayment,
+  ]) ?>
+
   <?php if (! $hasData): ?>
     <section class="gst-empty mt-3">
       <div class="gst-empty-icon"><i class="bi bi-database-x"></i></div>
@@ -115,8 +123,8 @@ $emptyState = gst_ui_empty_message('gstr3b');
     <section class="gst-panel mt-3">
       <div class="d-flex justify-content-between gap-3 flex-wrap align-items-start mb-3">
         <div>
-          <h3 class="gst-panel-title">Section Navigator</h3>
-          <p class="gst-panel-copy">Use the section cards for focused drilldown. All GSTR-3B tables remain editable within each section workspace.</p>
+          <!-- <h3 class="gst-panel-title">Section Navigator</h3> -->
+          <!-- <p class="gst-panel-copy">Use the section cards for focused drilldown. All GSTR-3B tables remain editable within each section workspace.</p> -->
         </div>
       </div>
       <div class="gr-cards">
@@ -143,10 +151,13 @@ $emptyState = gst_ui_empty_message('gstr3b');
 
     <div class="g3b-index-actions-wrap mt-3">
       <div class="g3b-index-actions">
-        <a href="<?= site_url('tax/gst-return/' . $pid . '/gstr3b/save-data') ?>" class="g3b-index-action g3b-index-action--secondary">
-          <i class="bi bi-save2"></i>
-          <span>Save Data</span>
-        </a>
+        <form method="post" action="<?= site_url('tax/gst-return/' . $pid . '/gstr3b/save-data') ?>" class="g3b-index-action-form">
+          <?= csrf_field() ?>
+          <button type="submit" class="g3b-index-action g3b-index-action--secondary" data-save-gstr3b>
+            <i class="bi bi-save2"></i>
+            <span>Save Data</span>
+          </button>
+        </form>
         <a href="<?= site_url('tax/gst-return/' . $pid . '/gstr3b/payment') ?>" class="g3b-index-action g3b-index-action--primary">
           <i class="bi bi-credit-card-2-front"></i>
           <span>Proceed to Payment</span>

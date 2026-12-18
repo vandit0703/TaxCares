@@ -1905,12 +1905,13 @@ $uqcOptions = [
     tr.innerHTML = `
       <td>
         <input type="text" class="form-control form-control-sm hsn-code-input text-uppercase font-monospace ${isValidClass}" placeholder="HSN Code" maxlength="8" value="${hsnCode}" oninput="handleHsnCodeChange(this)" onchange="handleHsnCodeChange(this)" style="text-align: center;">
+        <small class="hsn-status-message d-block mt-1" style="font-size:.7rem;"></small>
       </td>
       <td>
-        <input type="text" class="form-control form-control-sm hsn-desc-input" placeholder="Description (Editable)" value="${description}">
+        <input type="text" class="form-control form-control-sm hsn-desc-input" placeholder="Description (Editable)" value="${description}" oninput="this.dataset.edited='true'">
       </td>
       <td>
-        <select class="form-select form-select-sm hsn-uqc-select">
+        <select class="form-select form-select-sm hsn-uqc-select" onchange="this.dataset.edited='true'">
           ${uqcOptionsHtml}
         </select>
       </td>
@@ -1931,6 +1932,10 @@ $uqcOptions = [
     `;
     
     tbody.appendChild(tr);
+
+    if (hsnCode.trim().length >= 4) {
+      handleHsnCodeChange(tr.querySelector('.hsn-code-input'));
+    }
   }
 
 
@@ -1999,9 +2004,6 @@ $uqcOptions = [
       totalInput.classList.remove('hsn-unlocked');
       qtyInput.classList.add('bg-light', 'hsn-locked');
       totalInput.classList.add('bg-light', 'hsn-locked');
-      qtyInput.value = '';
-      totalInput.value = '';
-      priceInput.value = '0.00';
     }
   }
 
@@ -2022,32 +2024,40 @@ $uqcOptions = [
       return;
     }
     
-    // Check existence in database via search API
+    const status = row.querySelector('.hsn-status-message');
+
     fetch(BASE + '/search-hsn?q=' + encodeURIComponent(val))
       .then(res => res.json())
       .then(data => {
-        if (data.ok && data.results && data.results.length > 0) {
-          const exactMatch = data.results.find(r => r.code === val);
-          if (exactMatch) {
-            const descInput = row.querySelector('.hsn-desc-input');
-            if (descInput) descInput.value = exactMatch.description || '';
-            setHsnRowState(row, true);
-            input.classList.remove('is-invalid');
-            input.classList.add('is-valid');
-          } else {
-            // Valid length but not in DB
-            setHsnRowState(row, false);
-            input.classList.remove('is-valid');
-            input.classList.add('is-invalid');
-            const descInput = row.querySelector('.hsn-desc-input');
-            if (descInput) descInput.value = '';
+        if (input.value !== val || !row.isConnected) return;
+
+        const exactMatch = data.exact || null;
+        if (exactMatch) {
+          const descInput = row.querySelector('.hsn-desc-input');
+          if (descInput && descInput.dataset.edited !== 'true') {
+            descInput.value = exactMatch.description || '';
+          }
+          const uqcSelect = row.querySelector('.hsn-uqc-select');
+          if (uqcSelect && uqcSelect.dataset.edited !== 'true' && exactMatch.uqc) {
+            uqcSelect.value = exactMatch.uqc;
+          }
+          setHsnRowState(row, true);
+          input.classList.remove('is-invalid');
+          input.classList.add('is-valid');
+          if (status) {
+            status.textContent = 'Valid HSN code';
+            status.className = 'hsn-status-message d-block mt-1 text-success';
           }
         } else {
           setHsnRowState(row, false);
           input.classList.remove('is-valid');
           input.classList.add('is-invalid');
           const descInput = row.querySelector('.hsn-desc-input');
-          if (descInput) descInput.value = '';
+          if (descInput && descInput.dataset.edited !== 'true') descInput.value = '';
+          if (status) {
+            status.textContent = data.message || 'HSN code not found';
+            status.className = 'hsn-status-message d-block mt-1 text-danger';
+          }
         }
         calcHsnTableTotals();
       })
@@ -2056,6 +2066,10 @@ $uqcOptions = [
         setHsnRowState(row, false);
         input.classList.remove('is-valid');
         input.classList.add('is-invalid');
+        if (status) {
+          status.textContent = 'Unable to verify HSN code. Please try again.';
+          status.className = 'hsn-status-message d-block mt-1 text-danger';
+        }
         calcHsnTableTotals();
       });
   }

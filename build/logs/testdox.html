@@ -51,135 +51,12 @@
         </style>
     </head>
     <body>
-        <h2>Ca Assistance Request Service</h2>
-        <ul>
-            <li class="success">Valid request persists the selected practice and customer availability</li>
-            <li class="success">Invalid fields are reported and not persisted</li>
-            <li class="success">Service catalog contains all nine requested practice areas</li>
-        </ul>
-        <h2>Example Database</h2>
-        <ul>
-            <li class="success">Model find all</li>
-            <li class="success">Soft delete leaves row</li>
-        </ul>
-        <h2>Example Session</h2>
-        <ul>
-            <li class="success">Session simple</li>
-        </ul>
-        <h2>Gst Api Auth Service</h2>
-        <ul>
-            <li class="success">Request otp success uses exact white books headers and stores txn</li>
-            <li class="success">Request auth token success uses stored txn ip and cookie replay</li>
-            <li class="success">Request auth token wrong otp fails cleanly</li>
-            <li class="success">Request evc otp supports gstr 3b form type</li>
-            <li class="success">Request evc otp uses gstr 1a form type</li>
-        </ul>
-        <h2>Gst Filing Model Period</h2>
-        <ul>
-            <li class="success">Period specific draft does not reuse another period</li>
-        </ul>
-        <h2>Gst Ledger Balance Service</h2>
-        <ul>
-            <li class="success">Fetch uses official endpoints dates headers and closing balance paths</li>
-            <li class="success">Cash start uses registration date when it is after financial year start</li>
-            <li class="success">Registration date after selected period prevents cash request</li>
-            <li class="success">Fetch maps balances from white books data envelope</li>
-            <li class="success">Valid ledger envelopes without status code are accepted</li>
-            <li class="success">Valid zero balances remain zero</li>
-            <li class="success">Nested provider zero balances remain zero</li>
-            <li class="success">Missing balance fields remain null</li>
-            <li class="success">Confirmed empty provider response becomes zero ledger</li>
-            <li class="success">Http 200 provider registration date error is not success</li>
-        </ul>
-        <h2>Gst Notices Controller</h2>
-        <ul>
-            <li class="success">Selected party must belong to signed in user</li>
-            <li class="success">Notices dashboard contains the requested empty state</li>
-        </ul>
-        <h2>Gst Notices Service</h2>
-        <ul>
-            <li class="success">Fetch returns provider notice fields and uses required request data</li>
-            <li class="success">Fetch accepts an explicit empty notices list</li>
-            <li class="success">Notc 010 is successful empty notices response</li>
-            <li class="success">Other status zero provider errors remain errors</li>
-            <li class="success">Notc 010 with different message remains an error</li>
-            <li class="success">Fetch rejects missing gstin without calling provider</li>
-            <li class="success">Fetch rejects missing email without calling provider</li>
-            <li class="success">Fetch rejects missing gst credentials without calling provider</li>
-            <li class="success">Fetch rejects missing transaction id</li>
-            <li class="success">Fetch handles provider not found</li>
-            <li class="success">Fetch handles invalid credentials response</li>
-            <li class="success">Fetch handles provider bad request</li>
-            <li class="success">Fetch handles provider forbidden response</li>
-            <li class="success">Fetch handles provider server error</li>
-            <li class="success">Fetch handles network timeout</li>
-            <li class="success">Fetch handles dns failure</li>
-            <li class="success">Fetch handles empty response</li>
-            <li class="success">Fetch rejects malformed json response</li>
-        </ul>
-        <h2>Gst Party Auth Model Context</h2>
-        <ul>
-            <li class="success">Successful auth persists party context and builds status from its record</li>
-            <li class="success">Expired auth record is not authenticated</li>
-            <li class="success">Resolver uses only the selected party auth record</li>
-            <li class="success">Resolver rejects authentication without provider transaction</li>
-            <li class="success">Resolver rejects expired party authentication</li>
-        </ul>
-        <h2>Gst Return Status Service</h2>
-        <ul>
-            <li class="success">Fetch gstr 1 status uses reference return type and period</li>
-            <li class="success">Fetch gstr 3b status uses its own reference and period</li>
-            <li class="success">Fetch by return type uses the distinct endpoint and exact configured type</li>
-            <li class="success">Gstr 3b by return type uses its independent configured type</li>
-            <li class="success">Gstr 1a by return type uses its own reference and configured type</li>
-            <li class="success">By return type http 404 and 500 remain provider errors</li>
-            <li class="success">Public tracking uses documented query and headers without assuming response fields</li>
-            <li class="success">Public tracking can pass the documented optional type</li>
-            <li class="success">Public tracking rejects invalid financial year and handles 404 and 500</li>
-            <li class="success">Public tracking requires dedicated credentials</li>
-            <li class="success">By return type requires an explicit provider type</li>
-            <li class="success">Recorded retstatus proceed to file response becomes not filed</li>
-            <li class="success">Fetch accepts only explicit provider status labels</li>
-            <li class="success">Calendar classification requires provider confirmation</li>
-            <li class="success">Five periods are validated independently for each return type</li>
-            <li class="success">Filing association requires matching user party and gstin</li>
-            <li class="success">Temporary refresh failure preserves previously verified status</li>
-            <li class="success">Missing rett type configuration remains unverified</li>
-            <li class="success">Calendar classification only maps confirmed nonfiled states</li>
-            <li class="success">Draft and failed local submissions remain externally unverified</li>
-            <li class="success">Missing refid does not call white books</li>
-            <li class="success">Provider error and http 500 remain errors</li>
-            <li class="success">Invalid provider reference does not become not filed</li>
-            <li class="success">Different gstin and period are sent as requested</li>
-            <li class="success">Malformed and unmapped status responses remain errors</li>
-            <li class="success">Unrelated upload status does not mark return as filed</li>
-            <li class="success">Processing status codes do not become filing statuses</li>
-            <li class="success">Calendar uses dynamic status cells and refresh action</li>
-            <li class="success">Ledger balance view renders without periods and uses safe json encoding</li>
-            <li class="success">Gstr 1 reference extraction rejects auth transaction ack and arn</li>
-        </ul>
-        <h2>Gstr1Api Endpoint</h2>
-        <ul>
-            <li class="success">Proceed to file sends the correct return type for both returns</li>
-            <li class="success">Final status uses shared reference endpoint for gstr 1a</li>
-            <li class="success">Legacy evc auth service uses r 1a form type when given gstr 1a</li>
-            <li class="success">Retsum uses configured sandbox host and corresponding return path</li>
-            <li class="success">Managed hsn summary uses return specific path and headers</li>
-            <li class="success">Managed return status keeps shared path but sends gstr 1a type headers</li>
-            <li class="success">Managed upload maps the configured path and retains payload</li>
-            <li class="success">Final file uses the return specific path with same query headers and payload</li>
-        </ul>
-        <h2>Gstr1Managed Filing Service</h2>
-        <ul>
-            <li class="success">Save return uses return specific path and preserves payload</li>
-            <li class="success">Unsupported return type is rejected</li>
-            <li class="success">Default gstr 1 path still validates its required context</li>
-            <li class="success">Summary and final file use gstr 1a paths with shared parameters</li>
-            <li class="success">Proceed to file uses gstr 1a return type on shared endpoint</li>
-            <li class="success">Return type endpoint mapping preserves environment host</li>
-        </ul>
         <h2>Gstr3b Managed Service</h2>
         <ul>
+            <li class="success">Local payment document rounding uses exact decimal cents</li>
+            <li class="success">Local payment document rejects different user party gstin or period</li>
+            <li class="success">Local payment document contains taxpayer and non official notice</li>
+            <li class="success">Whitebooks challan endpoints and history are absent from workflow</li>
             <li class="success">Gst api loads selected production credential pair and email</li>
             <li class="success">Gst api does not mix partial production pair with legacy credentials</li>
             <li class="success">Build save payload maps eco details from provider snapshot</li>
@@ -212,30 +89,14 @@
             <li class="success">Provider ledger failure blocks payment balance verification</li>
             <li class="success">Payment preview shows challan amount after current period itc and opening cash</li>
             <li class="success">Complete offset waits until fresh cash ledger covers the cash requirement</li>
-            <li class="success">Generate challan uses only calculated cash and documented request fields</li>
-            <li class="success">Generate challan loads configured credentials when context values are blank</li>
-            <li class="success">Auto liability and generate challan use the same configured auth pair and developer email</li>
-            <li class="success">Generate challan preserves invalid client id provider response</li>
-            <li class="success">Generate challan does not send request when credentials are missing</li>
-            <li class="success">Generate challan rejects http 200 without explicit provider success status</li>
             <li class="success">Auto liability blocks expired resolved context before http</li>
-            <li class="success">Challan history uses documented endpoint query dates and headers</li>
-            <li class="success">Challan history rejects invalid date format without request</li>
-            <li class="success">Challan history treats an empty provider list as success</li>
-            <li class="success">Challan history requires configured account email</li>
             <li class="success">File return rejects missing retsum before provider request</li>
             <li class="success">File return transport failure does not leak evc otp</li>
             <li class="success">File return uses documented headers and parses successful arn</li>
             <li class="success">File return propagates provider otp rejection</li>
             <li class="success">File return rejects blank otp without provider request</li>
-            <li class="success">Generate challan totals match actual positive components only</li>
             <li class="success">Complete offset does not require optional ledger identifiers</li>
             <li class="success">Complete offset preserves white books response errors</li>
-        </ul>
-        <h2>Health</h2>
-        <ul>
-            <li class="success">Is defined app path</li>
-            <li class="success">Base url has been set</li>
         </ul>
     </body>
 </html>

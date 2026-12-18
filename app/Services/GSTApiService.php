@@ -229,6 +229,20 @@ class GSTApiService
     /**
      * Secrets must never reach the log file or the gst_filing_logs table.
      */
+    private function maskGstin(string $gstin): string
+    {
+        $gstin = trim($gstin);
+        if ($gstin === '') {
+            return '[empty]';
+        }
+
+        if (strlen($gstin) <= 6) {
+            return str_repeat('*', strlen($gstin));
+        }
+
+        return substr($gstin, 0, 2) . str_repeat('*', strlen($gstin) - 6) . substr($gstin, -4);
+    }
+
     private function maskSensitiveHeaders(array $headers): array
     {
         foreach ([

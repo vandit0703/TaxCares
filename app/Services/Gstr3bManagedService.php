@@ -2341,7 +2341,7 @@ class Gstr3bManagedService
                 $registrationDate = (string) ($registrationDateResult['date'] ?? '');
             }
         }
-        $ledger = $this->ledgerBalanceService->fetch(
+        $ledger = $this->ledgerBalanceService->fetchLegacy(
             $gstin,
             $returnPeriod,
             $email,
