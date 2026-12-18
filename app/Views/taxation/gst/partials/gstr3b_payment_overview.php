@@ -341,28 +341,28 @@ foreach ($liabilityRows as $row) {
       <?php endif; ?>
     </section>
   <?php endif; ?>
-  <section class="g3b-payment-strip">
+  <!-- <section class="g3b-payment-strip">
     <article class="g3b-payment-card">
       <h3>Total Output Tax</h3>
-      <!-- <p>Head-wise outward liability from the filled GSTR-3B data.</p> -->
+      <p>Head-wise outward liability from the filled GSTR-3B data.</p>
       <div class="g3b-payment-amount">₹<?= esc(gst_ui_money(array_sum(array_map(static fn(array $row): float => (float) ($row['output_tax'] ?? 0), $liabilityRows)))) ?></div>
     </article>
     <article class="g3b-payment-card">
       <h3>Total ITC + Opening Credit</h3>
-      <!-- <p>Credit pool available for GST-law set-off.</p> -->
+      <p>Credit pool available for GST-law set-off.</p>
       <div class="g3b-payment-amount">₹<?= esc(gst_ui_money(array_sum(array_map(static fn(array $row): float => (float) ($row['total_credit_pool'] ?? 0), $balanceRows)))) ?></div>
     </article>
     <article class="g3b-payment-card">
       <h3>RCM Payable In Cash</h3>
-      <!-- <p>This part cannot be adjusted against ITC.</p> -->
+      <p>This part cannot be adjusted against ITC.</p>
       <div class="g3b-payment-amount">₹<?= esc(gst_ui_money(array_sum(array_map(static fn(array $row): float => (float) ($row['rcm_payable_cash'] ?? 0), $challanRows)))) ?></div>
     </article>
     <article class="g3b-payment-card">
       <h3>Additional Challan</h3>
-      <!-- <p>Net deposit needed after opening cash ledger usage.</p> -->
+      <p>Net deposit needed after opening cash ledger usage.</p>
       <div class="g3b-payment-amount">₹<?= esc(gst_ui_money((float) ($challanTotals['challan_required'] ?? 0))) ?></div>
     </article>
-  </section>
+  </section> -->
 
   <section class="gst-panel g3b-excel-matrix">
     <div class="d-flex justify-content-between gap-3 flex-wrap align-items-start">
