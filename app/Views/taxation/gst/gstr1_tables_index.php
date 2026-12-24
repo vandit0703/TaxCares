@@ -391,12 +391,7 @@ $s4Done = ($providerStatus === 'filed');
       <?php endif; ?>
     </div>
     <div>
-      <?php if ($isGstr1a): ?>
-      <div>
-        <label for="metaFp">Filing Period (MMYYYY)</label>
-        <input id="metaFp" type="text" maxlength="6" placeholder="032026" value="<?= esc($fp) ?>" style="width:140px;">
-      </div>
-      <?php endif; ?>
+      
       <!-- <div style="align-self:flex-end;">
         <button onclick="saveMeta()" class="gt-btn gt-btn-green gt-save-meta">
           <i class="bi bi-check-lg"></i> Save
