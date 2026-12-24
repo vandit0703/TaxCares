@@ -364,6 +364,7 @@ class GSTApiService
             $data['error']['error_message'] ?? null,
             $data['message'] ?? null,
             $data['msg'] ?? null,
+            $data['status_desc'] ?? null,
             $data['error_description'] ?? null,
         ];
 

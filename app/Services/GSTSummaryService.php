@@ -200,9 +200,23 @@ class GSTSummaryService
             return $this->api->formatResponse(422, false, 'Unsupported GST return type.', [], ['INVALID_RETURN_TYPE']);
         }
 
-        $gstin = trim((string) ($ctx['gstin'] ?? ''));
+        $gstin = strtoupper(trim((string) ($ctx['gstin'] ?? '')));
         $fp    = trim((string) ($ctx['ret_period'] ?? ''));
         $email = trim((string) ($ctx['email'] ?? ''));
+        $summaryType = strtoupper(trim((string) ($ctx['smrytyp'] ?? '')));
+
+        if (! preg_match('/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/', $gstin)) {
+            return $this->api->formatResponse(422, false, 'Invalid GSTIN.', [], ['INVALID_GSTIN']);
+        }
+        if (! preg_match('/^(0[1-9]|1[0-2])[0-9]{4}$/', $fp)) {
+            return $this->api->formatResponse(422, false, 'Invalid return period. Use MMYYYY.', [], ['INVALID_RETURN_PERIOD']);
+        }
+        if ($email === '') {
+            return $this->api->formatResponse(422, false, 'Registered taxpayer email is required.', [], ['INVALID_EMAIL']);
+        }
+        if ($summaryType !== '' && $summaryType !== 'L') {
+            return $this->api->formatResponse(422, false, 'Unsupported summary type. Use L for the long summary.', [], ['INVALID_SUMMARY_TYPE']);
+        }
 
         $endpoint = $this->config->endpointForReturnType($this->config->gstr1SummaryEndpoint, $returnType);
         if ($endpoint === '') {
@@ -216,6 +230,9 @@ class GSTSummaryService
             'retperiod' => $fp,
             'email'     => $email,
         ];
+        if ($summaryType === 'L') {
+            $query['smrytyp'] = 'L';
+        }
 
         $endpoint .= (str_contains($endpoint, '?') ? '&' : '?')
             . http_build_query($query);

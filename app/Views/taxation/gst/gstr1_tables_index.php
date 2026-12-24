@@ -384,14 +384,19 @@ $s4Done = ($providerStatus === 'filed');
     </div> -->
     <div class="gt-meta">
       <label for="metaGstin">GSTIN</label>
-      <label id="metaGstin" maxlength="15" value="<?= $gstin ?>" style="width:210px; text-transform:uppercase;"><?= $gstin ?></label>
+      <?php if ($isGstr1a): ?>
+        <input id="metaGstin" type="text" maxlength="15" value="<?= esc($gstin) ?>" readonly style="width:210px; text-transform:uppercase;">
+      <?php else: ?>
+        <label id="metaGstin" style="width:210px; text-transform:uppercase;"><?= esc($gstin) ?></label>
+      <?php endif; ?>
     </div>
     <div>
-      
-      <!-- <div>
+      <?php if ($isGstr1a): ?>
+      <div>
         <label for="metaFp">Filing Period (MMYYYY)</label>
-        <input id="metaFp" type="text" maxlength="6" placeholder="032026" value="<?= $fp ?>" style="width:140px;">
-      </div> -->
+        <input id="metaFp" type="text" maxlength="6" placeholder="032026" value="<?= esc($fp) ?>" style="width:140px;">
+      </div>
+      <?php endif; ?>
       <!-- <div style="align-self:flex-end;">
         <button onclick="saveMeta()" class="gt-btn gt-btn-green gt-save-meta">
           <i class="bi bi-check-lg"></i> Save
@@ -638,6 +643,15 @@ $s4Done = ($providerStatus === 'filed');
 const BASE = <?= json_encode($gstBaseUrl) ?>;
 const RETURN_TYPE = <?= json_encode($returnType) ?>;
 const RETURN_LABEL = <?= json_encode($isGstr1a ? 'GSTR-1A' : 'GSTR-1') ?>;
+const META_GSTIN = <?= json_encode((string) $gstin) ?>;
+const META_FP = <?= json_encode((string) $fp) ?>;
+
+function getMetaFieldValue(id, fallback) {
+  const element = document.getElementById(id);
+  if (!element) return String(fallback ?? '').trim();
+  if ('value' in element) return String(element.value ?? '').trim();
+  return String(element.textContent ?? '').trim();
+}
 
 function markFilingAsFiled(arn) {
   const btn1 = document.getElementById('btnUpload');
@@ -1005,8 +1019,8 @@ function generateErrorReportString(parseError, status, statusText, rawResponse) 
 
 function downloadErrorReport() {
   if (!errorReportContent) return;
-  const gstin = document.getElementById('metaGstin').value.trim().toUpperCase() || 'GSTIN';
-  const fp = document.getElementById('metaFp').value.trim() || 'FP';
+  const gstin = getMetaFieldValue('metaGstin', META_GSTIN).toUpperCase() || 'GSTIN';
+  const fp = getMetaFieldValue('metaFp', META_FP) || 'FP';
   const fileName = RETURN_TYPE + '_Error_Report_' + gstin.replace(/[^A-Z0-9]/g, '') + '_' + fp.replace(/[^0-9]/g, '') + '.txt';
   const blob = new Blob([errorReportContent], { type: 'text/plain' });
   const url = URL.createObjectURL(blob);
@@ -1025,8 +1039,8 @@ function closeJsonPreviewModal() {
 
 function downloadJsonFromPreview() {
   if (!loadedJsonPayload) return;
-  const gstin = document.getElementById('metaGstin').value.trim().toUpperCase() || 'GSTIN';
-  const fp = document.getElementById('metaFp').value.trim() || 'FP';
+  const gstin = getMetaFieldValue('metaGstin', META_GSTIN).toUpperCase() || 'GSTIN';
+  const fp = getMetaFieldValue('metaFp', META_FP) || 'FP';
   const fileName = RETURN_TYPE + '_' + gstin.replace(/[^A-Z0-9]/g, '') + '_' + fp.replace(/[^0-9]/g, '') + '.json';
   const blob = new Blob([loadedJsonPayload], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -1055,8 +1069,8 @@ function saveMetaRequest(options = {}) {
   const showErrorToast = options.showErrorToast !== false;
   const successMessage = options.successMessage || 'GSTIN and filing period saved locally.';
   const errorMessage = options.errorMessage || 'Failed to save GSTIN and filing period locally.';
-  const gstin = document.getElementById('metaGstin').value.trim().toUpperCase();
-  const fp    = document.getElementById('metaFp').value.trim();
+  const gstin = getMetaFieldValue('metaGstin', META_GSTIN).toUpperCase();
+  const fp = getMetaFieldValue('metaFp', META_FP);
   if (!gstin || !fp) {
     if (showErrorToast) {
       showToast('Please enter GSTIN & Filing Period', 'error');
@@ -1259,9 +1273,14 @@ function loadPortalSummary() {
 }
 
 function saveToProviderRequest() {
+  const isGstr1a = RETURN_TYPE === 'GSTR1A';
+  const controller = isGstr1a ? new AbortController() : null;
+  const timeoutId = isGstr1a ? window.setTimeout(() => controller.abort(), 60000) : null;
+
   return fetch(BASE + '/provider/save-gstr1', {
     method: 'POST',
-    headers: { 'Accept': 'application/json' }
+    headers: { 'Accept': 'application/json' },
+    ...(controller ? { signal: controller.signal } : {})
   })
   .then(async r => {
     const data = await r.json().catch(() => ({}));
@@ -1272,6 +1291,15 @@ function saveToProviderRequest() {
       markFilingAsFiled(data.arn);
     }
     return data;
+  })
+  .catch(err => {
+    if (controller && err && err.name === 'AbortError') {
+      throw new Error('GSTR-1A upload timed out. Please retry.');
+    }
+    throw err;
+  })
+  .finally(() => {
+    if (timeoutId !== null) window.clearTimeout(timeoutId);
   });
 }
 
@@ -1370,8 +1398,8 @@ function generateJson() {
       latestGeneratedJson = txt || '';
       const wrap = document.getElementById('jsonOutputWrap');
       const summary = document.getElementById('exportSummary');
-      const gstin = document.getElementById('metaGstin').value.trim().toUpperCase() || 'GSTIN';
-      const fp = document.getElementById('metaFp').value.trim() || 'FP';
+      const gstin = getMetaFieldValue('metaGstin', META_GSTIN).toUpperCase() || 'GSTIN';
+      const fp = getMetaFieldValue('metaFp', META_FP) || 'FP';
       const fileName = RETURN_TYPE + '_' + gstin.replace(/[^A-Z0-9]/g, '') + '_' + fp.replace(/[^0-9]/g, '') + '.json';
       const size = new Blob([latestGeneratedJson], { type: 'application/json' }).size;
       const sizeLabel = size >= 1024 ? (size / 1024).toFixed(1) + ' KB' : size + ' B';
@@ -1405,8 +1433,8 @@ function downloadRenderedJson() {
     return;
   }
 
-  const gstin = document.getElementById('metaGstin').value.trim().toUpperCase() || 'GSTIN';
-  const fp = document.getElementById('metaFp').value.trim() || 'FP';
+  const gstin = getMetaFieldValue('metaGstin', META_GSTIN).toUpperCase() || 'GSTIN';
+  const fp = getMetaFieldValue('metaFp', META_FP) || 'FP';
   const fileName = RETURN_TYPE + '_' + gstin.replace(/[^A-Z0-9]/g, '') + '_' + fp.replace(/[^0-9]/g, '') + '.json';
   const blob = new Blob([latestGeneratedJson], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -1610,8 +1638,8 @@ function confirmFinalFile() {
     return;
   }
 
-  const evcOtp = document.getElementById('previewEvcOtp').value.trim();
-  const signId = document.getElementById('previewSignId').value.trim();
+  const evcOtp = getMetaFieldValue('previewEvcOtp', '');
+  const signId = getMetaFieldValue('previewSignId', '');
 
   // if (!/^\d{6}$/.test(evcOtp)) {
   //   setPreviewWorkflowStatus('Enter a valid 6-digit EVC OTP.', 'error');

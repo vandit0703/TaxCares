@@ -1,3 +1,138 @@
+Ca Assistance Request Service
+ [x] Valid request persists the selected practice and customer availability
+ [x] Invalid fields are reported and not persisted
+ [x] Service catalog contains all nine requested practice areas
+
+Example Database
+ [x] Model find all
+ [x] Soft delete leaves row
+
+Example Session
+ [x] Session simple
+
+Gst Api Auth Service
+ [x] Request otp success uses exact white books headers and stores txn
+ [x] Request auth token success uses stored txn ip and cookie replay
+ [x] Request auth token wrong otp fails cleanly
+ [x] Request evc otp supports gstr 3b form type
+ [x] Request evc otp uses gstr 1a form type
+
+Gst Filing Model Period
+ [x] Period specific draft does not reuse another period
+
+Gst Ledger Balance Service
+ [x] Fetch uses official endpoints dates headers and closing balance paths
+ [x] Cash start uses registration date when it is after financial year start
+ [x] Registration date after selected period prevents cash request
+ [x] Fetch maps balances from white books data envelope
+ [x] Valid ledger envelopes without status code are accepted
+ [x] Valid zero balances remain zero
+ [x] Nested provider zero balances remain zero
+ [x] Missing balance fields remain null
+ [x] Confirmed empty provider response becomes zero ledger
+ [x] Http 200 provider registration date error is not success
+
+Gst Notices Controller
+ [x] Selected party must belong to signed in user
+ [x] Notices dashboard contains the requested empty state
+
+Gst Notices Service
+ [x] Fetch returns provider notice fields and uses required request data
+ [x] Fetch accepts an explicit empty notices list
+ [x] Notc 010 is successful empty notices response
+ [x] Other status zero provider errors remain errors
+ [x] Notc 010 with different message remains an error
+ [x] Fetch rejects missing gstin without calling provider
+ [x] Fetch rejects missing email without calling provider
+ [x] Fetch rejects missing gst credentials without calling provider
+ [x] Fetch rejects missing transaction id
+ [x] Fetch handles provider not found
+ [x] Fetch handles invalid credentials response
+ [x] Fetch handles provider bad request
+ [x] Fetch handles provider forbidden response
+ [x] Fetch handles provider server error
+ [x] Fetch handles network timeout
+ [x] Fetch handles dns failure
+ [x] Fetch handles empty response
+ [x] Fetch rejects malformed json response
+
+Gst Party Auth Model Context
+ [x] Successful auth persists party context and builds status from its record
+ [x] Expired auth record is not authenticated
+ [x] Resolver uses only the selected party auth record
+ [x] Resolver rejects authentication without provider transaction
+ [x] Resolver rejects expired party authentication
+
+Gst Reports Controller
+ [x] Valid resolved authentication context is forwarded to summary service
+ [x] Expired authentication does not call summary service
+
+Gst Reports View
+ [x] Reports view displays only the six supported section names
+ [x] Reports view normalizes only sec sum and hides technical columns
+
+Gst Return Status Service
+ [x] Fetch gstr 1 status uses reference return type and period
+ [x] Fetch gstr 3b status uses its own reference and period
+ [x] Fetch by return type uses the distinct endpoint and exact configured type
+ [x] Gstr 3b by return type uses its independent configured type
+ [x] Gstr 1a by return type uses its own reference and configured type
+ [x] By return type http 404 and 500 remain provider errors
+ [x] Public tracking uses documented query and headers without assuming response fields
+ [x] Public tracking can pass the documented optional type
+ [x] Public tracking rejects invalid financial year and handles 404 and 500
+ [x] Public tracking requires dedicated credentials
+ [x] By return type requires an explicit provider type
+ [x] Recorded retstatus proceed to file response becomes not filed
+ [x] Fetch accepts only explicit provider status labels
+ [x] Calendar classification requires provider confirmation
+ [x] Five periods are validated independently for each return type
+ [x] Filing association requires matching user party and gstin
+ [x] Temporary refresh failure preserves previously verified status
+ [x] Missing rett type configuration remains unverified
+ [x] Calendar classification only maps confirmed nonfiled states
+ [x] Draft and failed local submissions remain externally unverified
+ [x] Missing refid does not call white books
+ [x] Provider error and http 500 remain errors
+ [x] Invalid provider reference does not become not filed
+ [x] Different gstin and period are sent as requested
+ [x] Malformed and unmapped status responses remain errors
+ [x] Unrelated upload status does not mark return as filed
+ [x] Processing status codes do not become filing statuses
+ [x] Calendar uses dynamic status cells and refresh action
+ [x] Ledger balance view renders without periods and uses safe json encoding
+ [x] Gstr 1 reference extraction rejects auth transaction ack and arn
+
+Gst Summary Service
+ [x] Short summary uses required query without smrytyp
+ [x] Long summary adds smrytyp l
+ [x] Alternate return period is sent without changing selected period
+ [x] Invalid period is rejected before api call
+
+Gstr1Api Endpoint
+ [x] Proceed to file sends the correct return type for both returns
+ [x] Final status uses shared reference endpoint for gstr 1a
+ [x] Summary preserves provider status description
+ [x] Legacy evc auth service uses r 1a form type when given gstr 1a
+ [x] Retsum uses configured sandbox host and corresponding return path
+ [x] Managed hsn summary uses return specific path and headers
+ [x] Managed return status keeps shared path but sends gstr 1a type headers
+ [x] Managed upload maps the configured path and retains payload
+ [x] Final file uses the return specific path with same query headers and payload
+
+Gstr1Managed Filing Service
+ [x] Save return uses return specific path and preserves payload
+ [x] Unsupported return type is rejected
+ [x] Default gstr 1 path still validates its required context
+ [x] Summary and final file use gstr 1a paths with shared parameters
+ [x] Proceed to file uses gstr 1a return type on shared endpoint
+ [x] Return type endpoint mapping preserves environment host
+
+Gstr1a Upload
+ [x] Gstr 1a meta fields are initialized and direct trim reads are removed
+ [x] Gstr 1a upload has timeout api error and button reset handling
+ [x] Gstr 1a save meta server validation requires g s t i n and period
+
 Gstr3b Managed Service
  [x] Local payment document rounding uses exact decimal cents
  [x] Local payment document rejects different user party gstin or period
@@ -43,4 +178,8 @@ Gstr3b Managed Service
  [x] File return rejects blank otp without provider request
  [x] Complete offset does not require optional ledger identifiers
  [x] Complete offset preserves white books response errors
+
+Health
+ [x] Is defined app path
+ [x] Base url has been set
 

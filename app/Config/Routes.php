@@ -69,6 +69,7 @@ $routes->get('tax/gst-notices', 'taxation\gst\GSTNoticesController::index');
 $routes->get('tax/gst-notices/(:num)', 'taxation\gst\GSTNoticesController::index/$1');
 $routes->post('tax/gst-notices/fetch/(:num)', 'taxation\gst\GSTNoticesController::fetch/$1');
 $routes->get('tax/gst-reports', 'taxation\gst\GSTReportsController::index');
+$routes->get('tax/gst-reports/summary', 'taxation\gst\GSTReportsController::summary');
 $routes->get('tax/gstr-9', 'taxation\gst\GSTR9Controller::index');
 $routes->get('tax/gstr-9c-audit', 'taxation\gst\GSTR9CController::index');
 

@@ -56,6 +56,26 @@ final class Gstr1ApiEndpointTest extends CIUnitTestCase
         $this->assertArrayNotHasKey('type', $query);
     }
 
+    public function testSummaryPreservesProviderStatusDescription(): void
+    {
+        $config = $this->sandboxConfig();
+        $this->injectHttpResponse('{"status_cd":"0","status_desc":"WB_ERR_9503 : Invalid GST Auth Token"}');
+        $api = new GSTApiService($config);
+
+        $result = $api->executeRequest(
+            'GET',
+            'https://api.whitebooks.in/gstr1/retsum',
+            $this->context('GSTR1') + ['whitebooks_new_api' => true],
+            null,
+            'FETCH_SUMMARY',
+            0
+        );
+
+        $this->assertFalse($result['success']);
+        $this->assertSame('WB_ERR_9503 : Invalid GST Auth Token', $result['message']);
+        $this->assertSame('API_ERROR', $result['error_code']);
+    }
+
     public function testLegacyEvcAuthServiceUsesR1aFormTypeWhenGivenGstr1a(): void
     {
         $config = $this->sandboxConfig();
@@ -221,6 +241,7 @@ final class Gstr1ApiEndpointTest extends CIUnitTestCase
                     public function __construct(private string $body) {}
                     public function getStatusCode(): int { return 200; }
                     public function getBody(): string { return $this->body; }
+                    public function headers(): array { return []; }
                 };
             }
         };

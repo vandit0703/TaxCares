@@ -1709,6 +1709,20 @@ class GstReturnController extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Invalid data.']);
         }
 
+        if ($returnType === 'GSTR1A') {
+            $gstin = strtoupper(trim((string) ($meta['gstin'] ?? '')));
+            $filingPeriod = trim((string) ($meta['fp'] ?? ''));
+            if ($gstin === '' || $filingPeriod === '') {
+                return $this->response->setJSON(['success' => false, 'message' => 'GSTIN and filing period are required for GSTR-1A.']);
+            }
+            if (! preg_match('/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/', $gstin)) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Invalid GSTIN format.']);
+            }
+            if (! preg_match('/^[0-9]{6}$/', $filingPeriod)) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Filing period must be MMYYYY (6 digits).']);
+            }
+        }
+
         $filingId = $this->activeFilingIdForType($returnType);
         if ($filingId <= 0) {
             return $this->response->setJSON(['success' => false, 'message' => 'No active filing session.']);
