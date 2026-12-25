@@ -252,14 +252,24 @@ class GSTReportsController extends BaseController
             return $this->response->setStatusCode(200)->setJSON($cached);
         }
 
-        $result = (new Gstr3bManagedService())->fetchReturnSummary($context);
+        $gstr3bService = new Gstr3bManagedService();
+        $result = $gstr3bService->fetchReturnSummary($context);
         $statusCode = (int) ($result['status_code'] ?? 500);
+        $data = is_array($result['data'] ?? null) ? $result['data'] : [];
+        $report = is_array($data['data'] ?? null) ? $data['data'] : [];
+        $sections = ($result['ok'] ?? false)
+            ? $gstr3bService->buildOfficialSummarySections($report)
+            : [];
         $payload = [
             'ok' => (bool) ($result['ok'] ?? false),
             'status_code' => $statusCode,
             'message' => (string) ($result['error'] ?? ($result['ok'] ? 'GSTR-3B summary retrieved successfully.' : 'Unable to retrieve GSTR-3B summary.')),
             'error_code' => (string) ($result['error_code'] ?? ''),
-            'data' => is_array($result['data'] ?? null) ? $result['data'] : [],
+            'data' => $data,
+            'report' => $report,
+            'gstin' => strtoupper(trim((string) ($report['gstin'] ?? $context['gstin'] ?? ''))),
+            'ret_period' => trim((string) ($report['ret_period'] ?? $period)),
+            'sections' => $sections,
             'cached' => false,
         ];
 

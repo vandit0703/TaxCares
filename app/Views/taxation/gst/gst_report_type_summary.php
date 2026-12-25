@@ -133,6 +133,13 @@ $reportPartyId = (int) ($reportParty['id'] ?? 0);
         return String(key).replace(/[_-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
     }
 
+    function formatMoney(value) {
+        if (value === null || value === undefined || value === '') return '₹0.00';
+        const number = typeof value === 'number' ? value : Number(String(value).replace(/,/g, ''));
+        if (!Number.isFinite(number)) return '₹' + String(value);
+        return '₹' + number.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
     function renderSummary(payload) {
         state.hidden = true;
         state.textContent = '';
@@ -147,13 +154,20 @@ $reportPartyId = (int) ($reportParty['id'] ?? 0);
                 if (Array.isArray(value)) tables.push({ title: normalizeTitle(key), rows: value });
             });
         } else {
-            const root = payload.data && payload.data.data && typeof payload.data.data === 'object' ? payload.data.data : (payload.data || {});
-            if (Array.isArray(root.sec_sum)) {
-                root.sec_sum.forEach((row) => {
-                    if (!row || typeof row !== 'object') return;
-                    tables.push({ title: row.sec_nm || 'GSTR-3B Section', rows: [row] });
-                });
-            }
+            const report = payload.report || (payload.data && payload.data.data) || {};
+            const context = document.createElement('div');
+            context.className = 'gst-common-report-context';
+            context.innerHTML = '<div><span>GSTIN</span><strong>' + String(payload.gstin || '-').replace(/[<>&]/g, '') + '</strong></div>'
+                + '<div><span>Return Period</span><strong>' + String(payload.ret_period || periodSelect.value).replace(/[<>&]/g, '') + '</strong></div>';
+            details.appendChild(context);
+
+            const sections = Array.isArray(payload.sections) ? payload.sections : [];
+            sections.forEach((section) => {
+                const rows = Array.isArray(section.rows) ? section.rows : [];
+                if (rows.length > 0) {
+                    tables.push({ title: section.title || 'GSTR-3B Section', rows: rows, columns: section.columns || {} });
+                }
+            });
         }
 
         const filteredTables = tables.filter((table) => table.rows.length > 0);
@@ -169,11 +183,15 @@ $reportPartyId = (int) ($reportParty['id'] ?? 0);
             heading.textContent = table.title;
             section.appendChild(heading);
 
-            const columns = [];
-            table.rows.forEach((row) => Object.keys(row).forEach((key) => {
-                const hidden = ['chksum', 'sec_nm', 'gstin', 'ret_period', 'retperiod', 'status_cd', 'status_desc', 'newsumflag'];
-                if (!hidden.includes(key.toLowerCase().replace(/[^a-z0-9]/g, '')) && !columns.includes(key)) columns.push(key);
-            }));
+            let columns = [];
+            if (table.columns && typeof table.columns === 'object') {
+                columns = Object.keys(table.columns);
+            } else {
+                table.rows.forEach((row) => Object.keys(row).forEach((key) => {
+                    const hidden = ['chksum', 'sec_nm', 'gstin', 'ret_period', 'retperiod', 'status_cd', 'status_desc', 'newsumflag'];
+                    if (!hidden.includes(key.toLowerCase().replace(/[^a-z0-9]/g, '')) && !columns.includes(key)) columns.push(key);
+                }));
+            }
 
             if (columns.length === 0) {
                 const empty = document.createElement('div');
@@ -192,7 +210,7 @@ $reportPartyId = (int) ($reportParty['id'] ?? 0);
             const headRow = document.createElement('tr');
             columns.forEach((column) => {
                 const th = document.createElement('th');
-                th.textContent = normalizeTitle(column);
+                th.textContent = table.columns && table.columns[column] ? table.columns[column] : normalizeTitle(column);
                 headRow.appendChild(th);
             });
             head.appendChild(headRow);
@@ -203,7 +221,11 @@ $reportPartyId = (int) ($reportParty['id'] ?? 0);
                 const tr = document.createElement('tr');
                 columns.forEach((column) => {
                     const td = document.createElement('td');
-                    td.textContent = row[column] === null || row[column] === undefined || row[column] === '' ? '-' : String(row[column]);
+                    const moneyColumns = ['txval', 'iamt', 'camt', 'samt', 'csamt', 'inter', 'intra', 'tx', 'intr', 'fee'];
+                    const rawValue = row[column];
+                    td.textContent = rawValue === null || rawValue === undefined || rawValue === ''
+                        ? (moneyColumns.includes(column) ? '₹0.00' : '-')
+                        : (moneyColumns.includes(column) && typeof rawValue !== 'object' ? formatMoney(rawValue) : String(rawValue));
                     tr.appendChild(td);
                 });
                 body.appendChild(tr);
@@ -239,6 +261,10 @@ $reportPartyId = (int) ($reportParty['id'] ?? 0);
     .gst-common-report-state { margin: .75rem 0; border-radius: 6px; padding: .75rem; font-weight: 700; }
     .gst-common-report-state.is-error { background: #fef2f2; color: #b91c1c; }
     .gst-common-report-state .gst-common-report-button { margin-left: .75rem; }
+    .gst-common-report-context { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-bottom: .75rem; background: #dbe3ea; border: 1px solid #dbe3ea; border-radius: 8px; overflow: hidden; }
+    .gst-common-report-context > div { background: #fff; padding: .75rem; }
+    .gst-common-report-context span { display: block; color: #64748b; font-size: .72rem; }
+    .gst-common-report-context strong { display: block; margin-top: .2rem; color: #0f172a; }
     .gst-common-report-empty { display: grid; place-items: center; min-height: 130px; border: 1px dashed #cbd5e1; border-radius: 8px; background: #f8fafc; color: #64748b; padding: 1rem; }
     .gst-common-report-table-section { margin-top: .9rem; }
     .gst-common-report-table-section h2 { margin: 0 0 .45rem; color: #0f172a; font-size: .95rem; }
@@ -246,6 +272,6 @@ $reportPartyId = (int) ($reportParty['id'] ?? 0);
     .gst-common-report-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
     .gst-common-report-table th, .gst-common-report-table td { border-bottom: 1px solid #e2e8f0; padding: .55rem .65rem; text-align: left; vertical-align: top; white-space: nowrap; }
     .gst-common-report-table th { background: #f8fafc; color: #334155; font-weight: 800; }
-    @media (max-width: 900px) { .gst-common-report-controls { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 900px) { .gst-common-report-controls { grid-template-columns: 1fr 1fr; } .gst-common-report-context { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .gst-common-report-page { padding: .85rem; } .gst-common-report-controls { grid-template-columns: 1fr; } }
 </style>

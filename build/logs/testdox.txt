@@ -190,6 +190,12 @@ Gstr3b Managed Service
  [x] Complete offset does not require optional ledger identifiers
  [x] Complete offset preserves white books response errors
 
+Gstr3b Report Display
+ [x] Nested provider response maps to official sections
+ [x] Missing fields and empty arrays do not create dummy rows
+ [x] Provider status cd zero is not normalized as success
+ [x] Reports view uses nested report and structured sections
+
 Gstr3b Workflow State
  [x] Initial gstr 3b buttons restrict later actions
  [x] Gstr 3b workflow is derived server side

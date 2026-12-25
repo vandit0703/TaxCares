@@ -1887,10 +1887,11 @@ class Gstr3bManagedService
             'osup_nongst' => '3.1(e) Non-GST outward supplies',
         ];
         foreach ($supplyDefinitions as $key => $label) {
-            if (array_key_exists($key, (array) ($summary['sup_details'] ?? []))) {
+            $source = is_array($summary['sup_details'][$key] ?? null) ? $summary['sup_details'][$key] : null;
+            if ($source !== null && $source !== []) {
                 $supplyRows[] = $this->officialTaxAmountRow(
                     $label,
-                    (array) $summary['sup_details'][$key],
+                    $source,
                     ['txval', 'iamt', 'camt', 'samt', 'csamt']
                 );
             }
@@ -1929,8 +1930,9 @@ class Gstr3bManagedService
             );
         }
         foreach (['eco_sup' => 'Supplies on which e-commerce operator is liable', 'eco_reg_sup' => 'Supplies made through registered e-commerce operator'] as $key => $label) {
-            if (array_key_exists($key, (array) ($summary['eco_dtls'] ?? []))) {
-                $ecoRows[] = $this->officialTaxAmountRow($label, (array) $summary['eco_dtls'][$key], ['txval', 'iamt', 'camt', 'samt', 'csamt']);
+            $source = is_array($summary['eco_dtls'][$key] ?? null) ? $summary['eco_dtls'][$key] : null;
+            if ($source !== null && $source !== []) {
+                $ecoRows[] = $this->officialTaxAmountRow($label, $source, ['txval', 'iamt', 'camt', 'samt', 'csamt']);
             }
         }
         if ($ecoRows !== []) {
@@ -1958,7 +1960,7 @@ class Gstr3bManagedService
                 $interRows[] = $this->officialInterStateRow($label, $entry);
             }
         }
-        if (array_key_exists('inter_sup', $summary)) {
+        if ($interRows !== []) {
             $sections[] = $this->officialTableSection(
                 '3.2',
                 '3.2 Inter-State Supplies',
@@ -1992,7 +1994,7 @@ class Gstr3bManagedService
                     $rows[] = $this->officialTaxAmountRow($typeLabels[$type] ?? ($type !== '' ? $type : 'Provider row'), $entry, ['iamt', 'camt', 'samt', 'csamt']);
                 }
             }
-            if ($rows !== [] || (is_array($source) && $source === [])) {
+            if ($rows !== []) {
                 $sections[] = $this->officialTableSection(
                     $number,
                     $number . ' ' . $title,
@@ -2005,7 +2007,7 @@ class Gstr3bManagedService
         $inward = is_array($summary['inward_sup']['isup_details'] ?? null)
             ? $summary['inward_sup']['isup_details']
             : null;
-        if ($inward !== null) {
+        if ($inward !== null && $inward !== []) {
             $inwardRows = [];
             foreach ($this->normalizeRows($inward) as $entry) {
                 $type = strtoupper(trim((string) ($entry['ty'] ?? '')));
@@ -2031,8 +2033,9 @@ class Gstr3bManagedService
         $charges = is_array($summary['intr_ltfee'] ?? null) ? $summary['intr_ltfee'] : [];
         $chargeRows = [];
         foreach (['intr_details' => 'Interest', 'ltfee_details' => 'Late Fee'] as $key => $label) {
-            if (array_key_exists($key, $charges) && is_array($charges[$key])) {
-                $chargeRows[] = $this->officialTaxAmountRow($label, $charges[$key], ['iamt', 'camt', 'samt', 'csamt']);
+            $source = is_array($charges[$key] ?? null) ? $charges[$key] : null;
+            if ($source !== null && $source !== []) {
+                $chargeRows[] = $this->officialTaxAmountRow($label, $source, ['iamt', 'camt', 'samt', 'csamt']);
             }
         }
         if ($chargeRows !== []) {
@@ -2066,7 +2069,7 @@ class Gstr3bManagedService
                     ];
                 }
             }
-            if ($paymentRows !== [] || (is_array($payment[$key]) && $payment[$key] === [])) {
+            if ($paymentRows !== []) {
                 $sections[] = $this->officialTableSection(
                     '6.1',
                     '6.1 Payment of Tax - ' . $label,
