@@ -109,6 +109,11 @@ Gst Summary Service
  [x] Alternate return period is sent without changing selected period
  [x] Invalid period is rejected before api call
 
+Gst Unified Reports
+ [x] Reports landing provides all three return types
+ [x] Gstr 2b generation uses exact put endpoint and headers
+ [x] Gstr 3b summary uses exact retsum endpoint and parameters
+
 Gstr1Api Endpoint
  [x] Proceed to file sends the correct return type for both returns
  [x] Final status uses shared reference endpoint for gstr 1a
@@ -129,7 +134,7 @@ Gstr1Managed Filing Service
  [x] Return type endpoint mapping preserves environment host
 
 Gstr1a Upload
- [x] Gstr 1a meta fields are initialized and direct trim reads are removed
+ [ ] Gstr 1a meta fields are initialized and direct trim reads are removed
  [x] Gstr 1a upload has timeout api error and button reset handling
  [x] Gstr 1a save meta server validation requires g s t i n and period
 
@@ -178,6 +183,12 @@ Gstr3b Managed Service
  [x] File return rejects blank otp without provider request
  [x] Complete offset does not require optional ledger identifiers
  [x] Complete offset preserves white books response errors
+
+Gstr3b Workflow State
+ [x] Initial gstr 3b buttons restrict later actions
+ [x] Gstr 3b workflow is derived server side
+ [x] Direct save route is post only and final otp is validated
+ [x] Payment partial does not show premature challan or evc actions
 
 Health
  [x] Is defined app path

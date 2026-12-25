@@ -17,6 +17,12 @@ $gstr3bFiledArn = (string) ($gstr3bFiledArn ?? '');
 $gstr3bFiledAt = (string) ($gstr3bFiledAt ?? '');
 $gstr3bPaymentTables = is_array($gstr3bPaymentTables ?? null) ? $gstr3bPaymentTables : [];
 $gstr3bProviderPayment = is_array($gstr3bProviderPayment ?? null) ? $gstr3bProviderPayment : [];
+$gstr3bActionState = is_array($gstr3bActionState ?? null) ? $gstr3bActionState : [];
+$gstr3bSaved = (bool) ($gstr3bActionState['saved'] ?? false);
+$gstr3bChallanRequired = (bool) ($gstr3bActionState['challan_required'] ?? false);
+$gstr3bChallanGenerated = (bool) ($gstr3bActionState['challan_generated'] ?? false);
+$gstr3bPaymentComplete = (bool) ($gstr3bActionState['payment_complete'] ?? false);
+$gstr3bCanEvc = (bool) ($gstr3bActionState['can_evc'] ?? false);
 $pid = esc((string) ($party['id'] ?? ''));
 $emptyState = gst_ui_empty_message('gstr3b');
 ?>
@@ -153,23 +159,30 @@ $emptyState = gst_ui_empty_message('gstr3b');
       <div class="g3b-index-actions">
         <form method="post" action="<?= site_url('tax/gst-return/' . $pid . '/gstr3b/save-data') ?>" class="g3b-index-action-form">
           <?= csrf_field() ?>
-          <button type="submit" class="g3b-index-action g3b-index-action--secondary" data-save-gstr3b>
-            <i class="bi bi-save2"></i>
-            <span>Save Data</span>
+          <button type="submit" class="g3b-index-action g3b-index-action--secondary" data-save-gstr3b <?= $gstr3bSaved ? 'disabled' : '' ?> title="<?= $gstr3bSaved ? 'GSTR-3B data is already saved' : 'Save GSTR-3B data before proceeding' ?>">
+            <i class="bi <?= $gstr3bSaved ? 'bi-check-circle' : 'bi-save2' ?>"></i>
+            <span><?= $gstr3bSaved ? 'Data Saved' : 'Save Data' ?></span>
           </button>
         </form>
+        <?php if ($gstr3bSaved): ?>
         <a href="<?= site_url('tax/gst-return/' . $pid . '/gstr3b/payment') ?>" class="g3b-index-action g3b-index-action--primary">
           <i class="bi bi-credit-card-2-front"></i>
-          <span>Proceed to Payment</span>
+          <span><?= $gstr3bChallanRequired ? ($gstr3bPaymentComplete ? 'Payment Complete' : 'Generate / Complete Challan') : 'Proceed to Payment' ?></span>
         </a>
+        <?php else: ?>
+        <span class="g3b-index-action g3b-index-action--primary" style="opacity:.55;cursor:not-allowed" title="Save GSTR-3B data first">
+          <i class="bi bi-lock"></i>
+          <span>Payment Restricted Until Save</span>
+        </span>
+        <?php endif; ?>
       </div>
     </div>
 
-    <?php if ($gstr3bOtpRequired && $gstr3bEvcUrl !== ''): ?>
+    <?php if ($gstr3bCanEvc && $gstr3bEvcUrl !== ''): ?>
       <section class="gst-panel mt-3">
         <h3 class="gst-panel-title">EVC Verification</h3>
         <p class="gst-panel-copy">Review and confirm the current official RETSUM before requesting or submitting EVC.</p>
-        <a href="<?= esc($gstr3bEvcUrl, 'attr') ?>" class="g3b-index-action g3b-index-action--primary mt-3">Continue to EVC Verification</a>
+        <a href="<?= esc($gstr3bEvcUrl, 'attr') ?>" class="g3b-index-action g3b-index-action--primary mt-3"><i class="bi bi-shield-lock"></i> <?= $gstr3bOtpRequired ? 'Continue to EVC Verification' : 'Request EVC OTP' ?></a>
       </section>
     <?php endif; ?>
 

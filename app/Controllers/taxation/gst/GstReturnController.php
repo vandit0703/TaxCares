@@ -497,6 +497,9 @@ class GstReturnController extends BaseController
             $providerPayment['preview'] = ($preview['ok'] ?? false)
                 ? ($preview['data']['offset_calculation'] ?? [])
                 : [];
+            if ($providerPayment['preview'] !== []) {
+                $snapshot['offset_calculation'] = $providerPayment['preview'];
+            }
         }
         $data['gstr3bPaymentTables'] = is_array($paymentSection['tables'] ?? null)
             ? $paymentSection['tables']
@@ -507,6 +510,12 @@ class GstReturnController extends BaseController
             $filing,
             $snapshot
         );
+        $data['gstr3bActionState'] = $this->buildGstr3bActionState(
+            $partyState['party'],
+            $filing,
+            $snapshot
+        );
+        $data['gstr3bProviderPayment']['action_state'] = $data['gstr3bActionState'];
         $data['pageTitle'] = 'GSTR-3B Summary';
         $data['contentView'] = 'taxation/gst/gstr3b_index';
         $data['breadcrumb'] = [
@@ -570,6 +579,7 @@ class GstReturnController extends BaseController
             'official_summary_fetch_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary/fetch'),
             'official_summary_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/payment/summary'),
             'save_url' => site_url('tax/gst-return/' . $partyId . '/gstr3b/save-data'),
+            'action_state' => $data['gstr3bActionState'] ?? [],
         ];
         $firstRetsum = is_array($snapshot['first_retsum'] ?? null)
             ? $snapshot['first_retsum']
@@ -583,6 +593,9 @@ class GstReturnController extends BaseController
             );
             if ($preview['ok'] ?? false) {
                 $providerPayment['preview'] = $preview['data']['offset_calculation'] ?? [];
+                if ($providerPayment['preview'] !== []) {
+                    $snapshot['offset_calculation'] = $providerPayment['preview'];
+                }
             } else {
                 $providerPayment['preview'] = [];
                 log_message('error', 'GSTR-3B payment preview failed: {reason}', ['reason' => (string) ($preview['error'] ?? 'unknown')]);
@@ -601,6 +614,12 @@ class GstReturnController extends BaseController
             $paymentFiling,
             $snapshot
         );
+        $data['gstr3bActionState'] = $this->buildGstr3bActionState(
+            $partyState['party'],
+            $paymentFiling,
+            $snapshot
+        );
+        $data['gstr3bProviderPayment']['action_state'] = $data['gstr3bActionState'];
         $data['pageTitle'] = $sections[$section]['title'];
         $data['contentView'] = 'taxation/gst/gstr3b_section';
         $data['breadcrumb'] = [
@@ -1026,6 +1045,62 @@ class GstReturnController extends BaseController
         return $steps;
     }
 
+    private function buildGstr3bActionState(array $party, array $filing, array $snapshot = []): array
+    {
+        $partyGstin = strtoupper(trim((string) ($party['party_gstin'] ?? '')));
+        $filingGstin = strtoupper(trim((string) ($filing['gstin'] ?? $partyGstin)));
+        $period = trim((string) ($filing['filing_period'] ?? ''));
+        $providerStatus = strtolower(trim((string) ($filing['provider_status'] ?? '')));
+
+        $savedGstin = strtoupper(trim((string) ($snapshot['gstin'] ?? '')));
+        $savedPeriod = trim((string) ($snapshot['ret_period'] ?? ''));
+        $hasReference = trim((string) ($filing['provider_reference'] ?? '')) !== '';
+        $saved = $savedGstin !== ''
+            && $savedGstin === $partyGstin
+            && $savedGstin === $filingGstin
+            && $savedPeriod === $period
+            && $hasReference
+            && ! in_array($providerStatus, ['saving', 'save_failed', 'retsave_failed', 'retstatus_failed', 'autoliab_failed'], true);
+
+        $offsetCalculation = is_array($snapshot['offset_calculation'] ?? null)
+            ? $snapshot['offset_calculation']
+            : [];
+        $challanRequired = (float) ($offsetCalculation['challan_required_total'] ?? 0) > 0;
+
+        $localChallan = is_array($snapshot['local_challan'] ?? null) ? $snapshot['local_challan'] : [];
+        $challanGenerated = $challanRequired
+            && strtoupper(trim((string) ($localChallan['gstin'] ?? ''))) === $partyGstin
+            && trim((string) ($localChallan['period'] ?? '')) === $period
+            && trim((string) ($localChallan['file'] ?? '')) !== '';
+
+        $noOffsetRequired = (bool) ($snapshot['no_offset_required'] ?? false);
+        $paymentComplete = $saved && (
+            $noOffsetRequired
+            || in_array($providerStatus, ['offset_completed', 'offset_not_required', 'otp_required', 'evc_failed', 'file_failed', 'evc_requested', 'filed'], true)
+        );
+        if ($challanRequired && ! $challanGenerated) {
+            $paymentComplete = false;
+        }
+
+        $officialState = $this->resolveOfficialGstr3bSummaryState($snapshot, $party, $filingGstin, $period);
+        $evcState = is_array($snapshot['gstr3b_evc'] ?? null) ? $snapshot['gstr3b_evc'] : [];
+        $evcOtpRequested = trim((string) ($evcState['otp_requested_at'] ?? '')) !== ''
+            && hash_equals((string) ($officialState['checksum'] ?? ''), (string) ($evcState['summary_checksum'] ?? ''));
+
+        $canEvc = $saved && $paymentComplete && (bool) ($officialState['confirmed'] ?? false);
+        $canFile = $canEvc && $evcOtpRequested;
+
+        return [
+            'saved' => $saved,
+            'challan_required' => $challanRequired,
+            'challan_generated' => $challanGenerated,
+            'payment_complete' => $paymentComplete,
+            'evc_otp_requested' => $evcOtpRequested,
+            'can_evc' => $canEvc,
+            'can_file' => $canFile,
+        ];
+    }
+
     public function saveGstr3bData(string $partyId)
     {
         $partyState = $this->resolveAuthenticatedParty($partyId);
@@ -1138,6 +1213,11 @@ class GstReturnController extends BaseController
 
         [$filing, $gstin, $returnPeriod] = $this->resolveGstr3bFiling($partyState['party']);
         $snapshot = $this->loadGstr3bPaymentSnapshot($partyId, $filing);
+        $actionState = $this->buildGstr3bActionState($partyState['party'], $filing, $snapshot);
+        if (! ($actionState['saved'] ?? false)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b'))
+                ->with('error', 'Save GSTR-3B data successfully before generating a payment document.');
+        }
         $firstRetsum = is_array($snapshot['first_retsum'] ?? null)
             ? $snapshot['first_retsum']
             : (is_array($snapshot['initial_retsum'] ?? null) ? $snapshot['initial_retsum'] : []);
@@ -1164,6 +1244,11 @@ class GstReturnController extends BaseController
         $amount = max(0.0, (float) ($calculation['challan_required_total'] ?? 0));
         if ($amount <= 0) {
             return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))->with('error', 'There is no additional cash payment required.');
+        }
+        $previewActionState = $this->buildGstr3bActionState($partyState['party'], $filing, array_merge($snapshot, ['offset_calculation' => $calculation]));
+        if (! ($previewActionState['challan_required'] ?? false) || ($previewActionState['payment_complete'] ?? false)) {
+            return redirect()->to(site_url('tax/gst-return/' . $partyId . '/gstr3b/payment'))
+                ->with('error', 'A cash payment is not required or has already been completed.');
         }
         $rounding = $service->roundPaymentDocumentAmount(number_format($amount, 2, '.', ''));
         $roundedRupees = $rounding['rounded_rupees'];
@@ -1365,8 +1450,8 @@ class GstReturnController extends BaseController
 
         $json = $this->request->getJSON(true);
         $otp = trim((string) (((is_array($json) ? ($json['evc_otp'] ?? '') : '') ?: $this->request->getPost('evc_otp'))));
-        if ($otp === '') {
-            $message = 'EVC OTP is required for final GSTR-3B filing.';
+        if (! preg_match('/^[0-9]{6}$/', $otp)) {
+            $message = 'Enter a valid 6-digit EVC OTP for final GSTR-3B filing.';
             if ($this->request->isAJAX()) {
                 return $this->response->setStatusCode(422)->setJSON(['ok' => false, 'message' => $message, 'error_code' => 'EVC_OTP_REQUIRED']);
             }

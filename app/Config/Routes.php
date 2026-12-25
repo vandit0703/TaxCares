@@ -69,7 +69,12 @@ $routes->get('tax/gst-notices', 'taxation\gst\GSTNoticesController::index');
 $routes->get('tax/gst-notices/(:num)', 'taxation\gst\GSTNoticesController::index/$1');
 $routes->post('tax/gst-notices/fetch/(:num)', 'taxation\gst\GSTNoticesController::fetch/$1');
 $routes->get('tax/gst-reports', 'taxation\gst\GSTReportsController::index');
+$routes->get('tax/gst-reports/gstr1', 'taxation\gst\GSTReportsController::gstr1');
+$routes->get('tax/gst-reports/gstr2b', 'taxation\gst\GSTReportsController::gstr2b');
+$routes->get('tax/gst-reports/gstr3b', 'taxation\gst\GSTReportsController::gstr3b');
 $routes->get('tax/gst-reports/summary', 'taxation\gst\GSTReportsController::summary');
+$routes->get('tax/gst-reports/gstr2b/summary', 'taxation\gst\GSTReportsController::gstr2bSummary');
+$routes->get('tax/gst-reports/gstr3b/summary', 'taxation\gst\GSTReportsController::gstr3bSummary');
 $routes->get('tax/gstr-9', 'taxation\gst\GSTR9Controller::index');
 $routes->get('tax/gstr-9c-audit', 'taxation\gst\GSTR9CController::index');
 
@@ -104,7 +109,6 @@ $routes->get('tax/gst-return/(:segment)/gstr2b', 'taxation\gst\GstReturnControll
 $routes->get('tax/gst-return/(:segment)/gstr2b/download', 'taxation\gst\GstReturnController::downloadGstr2b/$1');
 $routes->get('tax/gst-return/(:segment)/gstr2b/(:segment)', 'taxation\gst\GstReturnController::gstr2bSection/$1/$2');
 $routes->get('tax/gst-return/(:segment)/gstr3b', 'taxation\gst\GstReturnController::gstr3bIndex/$1');
-$routes->get('tax/gst-return/(:segment)/gstr3b/save-data', 'taxation\gst\GstReturnController::saveGstr3bData/$1');
 $routes->post('tax/gst-return/(:segment)/gstr3b/save-data', 'taxation\gst\GstReturnController::saveGstr3bData/$1');
 $routes->get('tax/gst-return/(:segment)/gstr3b/payment', 'taxation\gst\GstReturnController::gstr3bSection/$1/payment');
 $routes->get('tax/gst-return/(:segment)/gstr3b/payment/challan/download', 'taxation\gst\GstReturnController::downloadGstr3bChallan/$1');

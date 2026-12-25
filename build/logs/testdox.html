@@ -175,6 +175,12 @@
             <li class="success">Alternate return period is sent without changing selected period</li>
             <li class="success">Invalid period is rejected before api call</li>
         </ul>
+        <h2>Gst Unified Reports</h2>
+        <ul>
+            <li class="success">Reports landing provides all three return types</li>
+            <li class="success">Gstr 2b generation uses exact put endpoint and headers</li>
+            <li class="success">Gstr 3b summary uses exact retsum endpoint and parameters</li>
+        </ul>
         <h2>Gstr1Api Endpoint</h2>
         <ul>
             <li class="success">Proceed to file sends the correct return type for both returns</li>
@@ -198,7 +204,7 @@
         </ul>
         <h2>Gstr1a Upload</h2>
         <ul>
-            <li class="success">Gstr 1a meta fields are initialized and direct trim reads are removed</li>
+            <li class="defect">Gstr 1a meta fields are initialized and direct trim reads are removed</li>
             <li class="success">Gstr 1a upload has timeout api error and button reset handling</li>
             <li class="success">Gstr 1a save meta server validation requires g s t i n and period</li>
         </ul>
@@ -248,6 +254,13 @@
             <li class="success">File return rejects blank otp without provider request</li>
             <li class="success">Complete offset does not require optional ledger identifiers</li>
             <li class="success">Complete offset preserves white books response errors</li>
+        </ul>
+        <h2>Gstr3b Workflow State</h2>
+        <ul>
+            <li class="success">Initial gstr 3b buttons restrict later actions</li>
+            <li class="success">Gstr 3b workflow is derived server side</li>
+            <li class="success">Direct save route is post only and final otp is validated</li>
+            <li class="success">Payment partial does not show premature challan or evc actions</li>
         </ul>
         <h2>Health</h2>
         <ul>

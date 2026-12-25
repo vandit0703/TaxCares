@@ -17,6 +17,54 @@ class Gstr2bManagedService
         $this->api = new GSTApiService($this->config);
     }
 
+    public function generateReturn(array $ctx): array
+    {
+        $gstin = strtoupper(trim((string) ($ctx['gstin'] ?? '')));
+        $returnPeriod = trim((string) ($ctx['ret_period'] ?? ''));
+        $email = trim((string) ($ctx['email'] ?? ''));
+
+        if (! preg_match('/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/', $gstin)
+            || ! preg_match('/^(0[1-9]|1[0-2])[0-9]{4}$/', $returnPeriod)
+            || $email === '') {
+            return [
+                'ok' => false,
+                'status_code' => 422,
+                'data' => [],
+                'raw' => '',
+                'error' => 'GSTR-2B generation requires a valid GSTIN, MMYYYY return period, and email.',
+                'error_code' => 'VALIDATION',
+            ];
+        }
+
+        $endpoint = 'https://api.whitebooks.in/gstr2b/gen2b?' . http_build_query(['email' => $email]);
+        $requestContext = $ctx;
+        $requestContext['whitebooks_new_api'] = true;
+        $requestContext['extra_headers'] = array_merge(
+            is_array($ctx['extra_headers'] ?? null) ? $ctx['extra_headers'] : [],
+            ['gstin' => $gstin, 'ret_period' => $returnPeriod]
+        );
+
+        $apiResponse = $this->api->executeRequest('PUT', $endpoint, $requestContext, null, 'GENERATE_GSTR2B');
+        $statusCode = (int) ($apiResponse['status'] ?? $apiResponse['status_code'] ?? 0);
+        $data = is_array($apiResponse['data'] ?? null) ? $apiResponse['data'] : [];
+        $raw = json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '';
+        $statusCd = (string) ($data['status_cd'] ?? '');
+        $ok = ($apiResponse['success'] ?? false) && $statusCode >= 200 && $statusCode < 300 && ($statusCd === '' || $statusCd === '1');
+
+        if ($ok) {
+            return ['ok' => true, 'status_code' => $statusCode, 'data' => $data, 'raw' => $raw];
+        }
+
+        return [
+            'ok' => false,
+            'status_code' => $statusCode,
+            'data' => $data,
+            'raw' => $raw,
+            'error' => $this->extractErrorMessage($data, 'WhiteBooks GSTR-2B generation failed.'),
+            'error_code' => (string) ($apiResponse['error_code'] ?? $data['error']['error_cd'] ?? 'API_ERROR'),
+        ];
+    }
+
     public function fetchReturn(array $ctx, ?int $fileNum = null): array
     {
         $gstin = strtoupper(trim((string) ($ctx['gstin'] ?? '')));

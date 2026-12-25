@@ -16,6 +16,10 @@ $offsetRows = (array) ($tableMap['g3b-table-payment-offset']['rows'] ?? []);
 $challanRows = (array) ($tableMap['g3b-table-payment-challan']['rows'] ?? []);
 $challanTotals = (array) ($tableMap['g3b-table-payment-challan']['totals'] ?? []);
 $providerPayment = is_array($providerPayment ?? null) ? $providerPayment : [];
+$actionState = is_array($providerPayment['action_state'] ?? null) ? $providerPayment['action_state'] : [];
+$canSave = ! (bool) ($actionState['saved'] ?? false);
+$canGenerateChallan = (bool) ($actionState['saved'] ?? false) && (bool) ($actionState['challan_required'] ?? false) && ! (bool) ($actionState['payment_complete'] ?? false);
+$canProceedToEvc = (bool) ($actionState['can_evc'] ?? false);
 $initialRetsum = is_array($providerPayment['initial_retsum'] ?? null) ? $providerPayment['initial_retsum'] : [];
 $offsetCalculation = is_array($providerPayment['preview'] ?? null)
     ? $providerPayment['preview']
@@ -320,12 +324,16 @@ foreach ($liabilityRows as $row) {
           <p class="gst-panel-copy">Additional payment required: <strong>&#8377;<?= esc(gst_ui_money($challanRequired)) ?></strong>. The generated document rounds this displayed amount upward to the next whole rupee. No payment is made or confirmed.</p>
           <form method="post" action="<?= site_url('tax/gst-return/' . (int) ($party['id'] ?? 0) . '/gstr3b/payment/challan') ?>">
             <?= csrf_field() ?>
-            <button type="submit" class="gst-btn"><i class="bi bi-file-earmark-pdf"></i> Generate Challan PDF</button>
+            <button type="submit" class="gst-btn" <?= $canGenerateChallan ? '' : 'disabled' ?>><i class="bi bi-file-earmark-pdf"></i> <?= $canGenerateChallan ? 'Generate Challan PDF' : 'Challan Not Available' ?></button>
           </form>
           <?php if (! empty($localChallan['file'])): ?>
             <a class="gst-btn mt-2" href="<?= esc((string) ($providerPayment['challan_download_url'] ?? ''), 'attr') ?>" target="_blank"><i class="bi bi-download"></i> Preview / Download Challan PDF</a>
           <?php endif; ?>
-          <a class="gst-btn mt-2" href="<?= site_url('tax/gst-return/' . (int) ($party['id'] ?? 0) . '/gstr3b') ?>"><i class="bi bi-arrow-right-circle"></i> Continue to GSTR-3B EVC Filing</a>
+          <?php if ($canProceedToEvc): ?>
+          <a class="gst-btn mt-2" href="<?= esc((string) ($providerPayment['evc_url'] ?? ''), 'attr') ?>"><i class="bi bi-arrow-right-circle"></i> Continue to GSTR-3B EVC Filing</a>
+          <?php else: ?>
+          <span class="gst-btn mt-2" style="opacity:.55;cursor:not-allowed"><i class="bi bi-lock"></i> EVC Filing Restricted Until Payment is Complete</span>
+          <?php endif; ?>
           <p class="gst-panel-copy mt-2">APPLICATION-GENERATED PAYMENT DOCUMENT &#8212; NOT AN OFFICIAL GST PORTAL CHALLAN</p>
         </div>
       <?php endif; ?>
@@ -374,11 +382,11 @@ foreach ($liabilityRows as $row) {
     </div>
     <form method="post" action="<?= esc((string) ($providerPayment['save_url'] ?? site_url('tax/gst-return/' . (int) ($party['id'] ?? 0) . '/gstr3b/save-data')), 'attr') ?>" class="mt-3">
       <?= csrf_field() ?>
-      <button type="submit" class="gst-btn" data-save-gstr3b><i class="bi bi-save2"></i> Save Data</button>
+      <button type="submit" class="gst-btn" data-save-gstr3b <?= $canSave ? '' : 'disabled' ?>><i class="bi <?= $canSave ? 'bi-save2' : 'bi-check-circle' ?>"></i> <?= $canSave ? 'Save Data' : 'Data Saved' ?></button>
     </form>
     <?php if (! empty($providerPayment['dashboard_matrix'])): ?>
       <div class="g3b-matrix-actions mt-3">
-        <?php if ($matrixChallanRequired > 0): ?>
+        <?php if ($matrixChallanRequired > 0 && $canGenerateChallan): ?>
           <form method="post" action="<?= esc((string) ($providerPayment['challan_url'] ?? ''), 'attr') ?>">
             <?= csrf_field() ?>
             <button type="submit" class="gst-btn"><i class="bi bi-file-earmark-pdf"></i> Generate Local Payment PDF</button>
@@ -387,8 +395,10 @@ foreach ($liabilityRows as $row) {
         <?php if (! empty($localChallan['file'])): ?>
           <a class="gst-btn" href="<?= esc((string) ($providerPayment['challan_download_url'] ?? ''), 'attr') ?>" target="_blank"><i class="bi bi-download"></i> Download Local Payment PDF</a>
         <?php endif; ?>
-        <?php if (! empty($providerPayment['evc_url'])): ?>
+        <?php if ($canProceedToEvc && ! empty($providerPayment['evc_url'])): ?>
           <a class="gst-btn" href="<?= esc((string) $providerPayment['evc_url'], 'attr') ?>"><i class="bi bi-shield-lock"></i> Continue to EVC OTP</a>
+        <?php elseif (! $canProceedToEvc): ?>
+          <span class="gst-btn" style="opacity:.55;cursor:not-allowed"><i class="bi bi-lock"></i> EVC Restricted Until Payment is Complete</span>
         <?php endif; ?>
       </div>
       <?php if ($matrixChallanRequired > 0): ?>
