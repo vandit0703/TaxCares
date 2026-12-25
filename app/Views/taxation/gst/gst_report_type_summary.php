@@ -119,7 +119,10 @@ $reportPartyId = (int) ($reportParty['id'] ?? 0);
             const payload = await response.json().catch(() => ({}));
             setLoading(false);
             if (!response.ok || !payload.ok) {
-                setError(payload.message || 'Unable to load ' + returnType + ' summary.', payload.status_code || response.status);
+                const providerDetail = returnType === 'GSTR-2B' && payload.provider_status_desc
+                    ? payload.provider_status_desc
+                    : '';
+                setError(providerDetail || payload.message || 'Unable to load ' + returnType + ' summary.', payload.status_code || response.status);
                 return;
             }
             renderSummary(payload);
@@ -147,6 +150,10 @@ $reportPartyId = (int) ($reportParty['id'] ?? 0);
 
         const tables = [];
         if (returnType === 'GSTR-2B') {
+            if (String(payload.data_status_cd || '') === '0') {
+                setError(payload.provider_status_desc || payload.message || 'GSTR-2B provider request failed.', payload.status_code || 200);
+                return;
+            }
             const dataset = payload.dataset || {};
             Object.keys(dataset).forEach((key) => {
                 if (key === 'summary') return;

@@ -203,7 +203,8 @@ class GSTReportsController extends BaseController
 
         [$party, $context, $period] = $prepared;
         $refresh = (int) $this->request->getGet('refresh') === 1;
-        $cacheKey = 'gstr2b:' . (int) $party['id'] . ':' . $period;
+        $filenum = trim((string) $this->request->getGet('filenum'));
+        $cacheKey = 'gstr2b:' . (int) $party['id'] . ':' . $period . ($filenum !== '' ? ':' . $filenum : '');
         $cached = $this->loadReportCache($cacheKey);
         if (! $refresh && $cached !== null) {
             $cached['cached'] = true;
@@ -211,12 +212,8 @@ class GSTReportsController extends BaseController
         }
 
         $service = new Gstr2bManagedService();
-        $generation = $service->generateReturn($context);
-        if (! ($generation['ok'] ?? false)) {
-            return $this->reportError($generation);
-        }
-
-        $result = $service->fetchReturn($context, null);
+        $fileNum = preg_match('/^[1-9][0-9]*$/', $filenum) ? (int) $filenum : null;
+        $result = $service->fetchReturn($context, $fileNum);
         $statusCode = (int) ($result['status_code'] ?? 500);
         $payload = [
             'ok' => (bool) ($result['ok'] ?? false),
@@ -225,7 +222,9 @@ class GSTReportsController extends BaseController
             'error_code' => (string) ($result['error_code'] ?? ''),
             'data' => is_array($result['data'] ?? null) ? $result['data'] : [],
             'dataset' => is_array($result['dataset'] ?? null) ? $result['dataset'] : [],
-            'generation' => $generation,
+            'data_status_cd' => (string) ((is_array($result['data'] ?? null) ? $result['data'] : [])['status_cd'] ?? ''),
+            'provider_status_desc' => (string) ((is_array($result['data'] ?? null) ? $result['data'] : [])['status_desc'] ?? ''),
+            'raw' => (string) ($result['raw'] ?? ''),
             'cached' => false,
         ];
 

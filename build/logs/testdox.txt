@@ -144,6 +144,12 @@ Gstr1a Upload
  [x] Gstr 1a upload has timeout api error and button reset handling
  [x] Gstr 1a save meta server validation requires g s t i n and period
 
+Gstr2b Reports Integration
+ [x] All details uses exact endpoint query and optional filenum
+ [x] Required headers and transaction are populated
+ [x] Provider unexpected error is preserved
+ [x] Missing txn is rejected before request
+
 Gstr3b Managed Service
  [x] Local payment document rounding uses exact decimal cents
  [x] Local payment document rejects different user party gstin or period
