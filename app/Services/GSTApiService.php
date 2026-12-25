@@ -440,6 +440,12 @@ class GSTApiService
                 'client_secret' => (string) ($ctx['client_secret'] ?? $this->config->clientSecret),
             ];
 
+            if (!empty($ctx['extra_headers']) && is_array($ctx['extra_headers'])) {
+                foreach ($ctx['extra_headers'] as $k => $v) {
+                    $headers[trim((string) $k)] = trim((string) $v);
+                }
+            }
+
             return $headers;
         }
 

@@ -179,7 +179,13 @@
         <ul>
             <li class="success">Reports landing provides all three return types</li>
             <li class="success">Gstr 2b generation uses exact put endpoint and headers</li>
+            <li class="success">Gstr 2b all uses exact endpoint rtnprd and optional filenum</li>
+            <li class="success">Gstr 2b configured endpoint is exact and missing txn is rejected</li>
+            <li class="success">Gstr 2b status cd zero is rejected as provider error</li>
             <li class="success">Gstr 3b summary uses exact retsum endpoint and parameters</li>
+            <li class="success">Gstr 3b status cd zero is preserved as provider error</li>
+            <li class="success">Gstr 3b empty response is rejected</li>
+            <li class="success">Missing txn is rejected before gstr 3b request</li>
         </ul>
         <h2>Gstr1Api Endpoint</h2>
         <ul>
@@ -204,7 +210,7 @@
         </ul>
         <h2>Gstr1a Upload</h2>
         <ul>
-            <li class="defect">Gstr 1a meta fields are initialized and direct trim reads are removed</li>
+            <li class="success">Gstr 1a meta fields are initialized and direct trim reads are removed</li>
             <li class="success">Gstr 1a upload has timeout api error and button reset handling</li>
             <li class="success">Gstr 1a save meta server validation requires g s t i n and period</li>
         </ul>

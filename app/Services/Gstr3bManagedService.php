@@ -1788,25 +1788,73 @@ class Gstr3bManagedService
 
     public function fetchReturnSummary(array $ctx): array
     {
+        $gstin = strtoupper(trim((string) ($ctx['gstin'] ?? '')));
+        $returnPeriod = trim((string) ($ctx['ret_period'] ?? ''));
         $email = trim((string) ($ctx['email'] ?? $this->config->email));
-        if ($email === '') {
+
+        if (! preg_match('/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/', $gstin)
+            || ! preg_match('/^(0[1-9]|1[0-2])[0-9]{4}$/', $returnPeriod)
+            || $email === '') {
             return [
                 'ok' => false,
                 'status_code' => 422,
                 'data' => [],
                 'raw' => '',
-                'error' => 'GSTR-3B RETSUM email is missing.',
+                'error' => 'GSTR-3B RETSUM requires a valid GSTIN, MMYYYY return period, and email.',
                 'error_code' => 'INVALID_CONTEXT',
             ];
         }
 
-        $endpoint = trim((string) $this->config->gstr3bRetsumEndpoint) . '?' . http_build_query([
-            'gstin' => strtoupper(trim((string) ($ctx['gstin'] ?? ''))),
-            'retperiod' => trim((string) ($ctx['ret_period'] ?? '')),
+        $missingHeaders = [];
+        foreach ([
+            'gst_username' => trim((string) ($ctx['gst_username'] ?? $ctx['username'] ?? '')),
+            'state_cd' => trim((string) ($ctx['state_cd'] ?? '')),
+            'ip_address' => trim((string) ($ctx['ip_address'] ?? $ctx['ip_usr'] ?? '')),
+            'txn' => trim((string) ($ctx['txn'] ?? '')),
+            'client_id' => trim((string) ($ctx['client_id'] ?? $this->config->clientId)),
+            'client_secret' => trim((string) ($ctx['client_secret'] ?? $this->config->clientSecret)),
+        ] as $header => $value) {
+            if ($value === '') $missingHeaders[] = $header;
+        }
+        if ($missingHeaders !== []) {
+            return [
+                'ok' => false,
+                'status_code' => 401,
+                'data' => [],
+                'raw' => '',
+                'error' => 'GSTR-3B RETSUM request context is incomplete: ' . implode(', ', $missingHeaders) . '.',
+                'error_code' => 'GST_AUTH_CONTEXT_INCOMPLETE',
+            ];
+        }
+
+        $endpoint = 'https://api.whitebooks.in/gstr3b/retsum?' . http_build_query([
+            'gstin' => $gstin,
+            'retperiod' => $returnPeriod,
             'email' => $email,
         ]);
 
-        return $this->requestWhitebooksGet($endpoint, $ctx, 'GSTR-3B RETSUM');
+        $result = $this->requestWhitebooksGet($endpoint, $ctx, 'GSTR-3B RETSUM');
+        $data = is_array($result['data'] ?? null) ? $result['data'] : [];
+        $statusCd = (string) ($data['status_cd'] ?? '');
+        $nestedData = is_array($data['data'] ?? null) ? $data['data'] : null;
+        $nestedEmpty = $nestedData !== null && (
+            $nestedData === []
+            || (array_key_exists('sec_sum', $nestedData) && $nestedData['sec_sum'] === [])
+        );
+        if (($result['ok'] ?? false) && ($statusCd !== '1' || $data === [] || $nestedEmpty)) {
+            return [
+                'ok' => false,
+                'status_code' => 200,
+                'data' => [],
+                'raw' => (string) ($result['raw'] ?? ''),
+                'error' => ($statusCd === '1' || $data === [])
+                    ? 'WhiteBooks returned an empty GSTR-3B summary.'
+                    : $this->extractErrorMessage($data, 'GSTR-3B RETSUM request failed.'),
+                'error_code' => ($statusCd === '1' || $data === []) ? 'EMPTY_RESPONSE' : 'API_ERROR',
+            ];
+        }
+
+        return $result;
     }
 
     public function normalizeOfficialSummary(array $response): array

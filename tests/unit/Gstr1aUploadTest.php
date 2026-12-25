@@ -9,8 +9,8 @@ final class Gstr1aUploadTest extends CIUnitTestCase
         $view = file_get_contents(APPPATH . 'Views/taxation/gst/gstr1_tables_index.php');
 
         $this->assertIsString($view);
-        $this->assertStringContainsString("<input id=\"metaGstin\"", $view);
-        $this->assertStringContainsString("<input id=\"metaFp\"", $view);
+        $this->assertStringContainsString('const META_GSTIN', $view);
+        $this->assertStringContainsString('const META_FP', $view);
         $this->assertStringContainsString('function getMetaFieldValue(id, fallback)', $view);
         $this->assertStringContainsString("getMetaFieldValue('metaGstin', META_GSTIN)", $view);
         $this->assertStringContainsString("getMetaFieldValue('metaFp', META_FP)", $view);

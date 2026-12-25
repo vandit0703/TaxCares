@@ -36,6 +36,28 @@ class Gstr2bManagedService
             ];
         }
 
+        $missingHeaders = [];
+        foreach ([
+            'gst_username' => trim((string) ($ctx['gst_username'] ?? $ctx['username'] ?? '')),
+            'state_cd' => trim((string) ($ctx['state_cd'] ?? '')),
+            'ip_address' => trim((string) ($ctx['ip_address'] ?? $ctx['ip_usr'] ?? '')),
+            'txn' => trim((string) ($ctx['txn'] ?? '')),
+            'client_id' => trim((string) ($ctx['client_id'] ?? $this->config->clientId)),
+            'client_secret' => trim((string) ($ctx['client_secret'] ?? $this->config->clientSecret)),
+        ] as $header => $value) {
+            if ($value === '') $missingHeaders[] = $header;
+        }
+        if ($missingHeaders !== []) {
+            return [
+                'ok' => false,
+                'status_code' => 401,
+                'data' => [],
+                'raw' => '',
+                'error' => 'GSTR-2B generation request context is incomplete: ' . implode(', ', $missingHeaders) . '.',
+                'error_code' => 'GST_AUTH_CONTEXT_INCOMPLETE',
+            ];
+        }
+
         $endpoint = 'https://api.whitebooks.in/gstr2b/gen2b?' . http_build_query(['email' => $email]);
         $requestContext = $ctx;
         $requestContext['whitebooks_new_api'] = true;
@@ -49,7 +71,11 @@ class Gstr2bManagedService
         $data = is_array($apiResponse['data'] ?? null) ? $apiResponse['data'] : [];
         $raw = json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '';
         $statusCd = (string) ($data['status_cd'] ?? '');
-        $ok = ($apiResponse['success'] ?? false) && $statusCode >= 200 && $statusCode < 300 && ($statusCd === '' || $statusCd === '1');
+        $ok = ($apiResponse['success'] ?? false)
+            && $statusCode >= 200
+            && $statusCode < 300
+            && $statusCd === '1'
+            && $data !== [];
 
         if ($ok) {
             return ['ok' => true, 'status_code' => $statusCode, 'data' => $data, 'raw' => $raw];
@@ -71,7 +97,9 @@ class Gstr2bManagedService
         $returnPeriod = trim((string) ($ctx['ret_period'] ?? ''));
         $email = trim((string) ($ctx['email'] ?? ''));
 
-        if ($gstin === '' || $returnPeriod === '' || $email === '') {
+        if (! preg_match('/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/', $gstin)
+            || ! preg_match('/^(0[1-9]|1[0-2])[0-9]{4}$/', $returnPeriod)
+            || $email === '') {
             return [
                 'ok' => false,
                 'status_code' => 0,
@@ -83,19 +111,41 @@ class Gstr2bManagedService
             ];
         }
 
-        $endpoint = trim((string) ($this->config->gstr2bEndpoint ?? ''));
-        if ($endpoint === '') {
-            $endpoint = rtrim($this->config->baseUrl(), '/') . '/gstr2b/all';
+        $endpoint = 'https://api.whitebooks.in/gstr2b/all';
+        $ctx['whitebooks_new_api'] = true;
+
+        $missingHeaders = [];
+        foreach ([
+            'gst_username' => trim((string) ($ctx['gst_username'] ?? $ctx['username'] ?? '')),
+            'state_cd' => trim((string) ($ctx['state_cd'] ?? '')),
+            'ip_address' => trim((string) ($ctx['ip_address'] ?? $ctx['ip_usr'] ?? '')),
+            'txn' => trim((string) ($ctx['txn'] ?? '')),
+            'client_id' => trim((string) ($ctx['client_id'] ?? $this->config->clientId)),
+            'client_secret' => trim((string) ($ctx['client_secret'] ?? $this->config->clientSecret)),
+        ] as $header => $value) {
+            if ($value === '') $missingHeaders[] = $header;
+        }
+        if ($missingHeaders !== []) {
+            return [
+                'ok' => false,
+                'status_code' => 401,
+                'data' => [],
+                'dataset' => $this->emptyDataset($returnPeriod),
+                'raw' => '',
+                'error' => 'GSTR-2B request context is incomplete: ' . implode(', ', $missingHeaders) . '.',
+                'error_code' => 'GST_AUTH_CONTEXT_INCOMPLETE',
+            ];
         }
 
-        $query = http_build_query([
-            'gstin'   => $gstin,
-            'rtnprd'  => $returnPeriod,
-            'email'   => $email,
-            'filenum' => $fileNum !== null
-                ? (string) $fileNum
-                : '',
-        ]);
+        $queryData = [
+            'gstin' => $gstin,
+            'rtnprd' => $returnPeriod,
+            'email' => $email,
+        ];
+        if ($fileNum !== null && $fileNum > 0) {
+            $queryData['filenum'] = (string) $fileNum;
+        }
+        $query = http_build_query($queryData);
 
         $url = $endpoint . '?' . $query;
 
@@ -112,7 +162,10 @@ class Gstr2bManagedService
 
         $statusCd = (string) ($data['status_cd'] ?? '');
         $dataset = $this->normalizeDataset($data, $returnPeriod);
-        $ok = ($apiResponse['success'] ?? false) && ($statusCode >= 200 && $statusCode < 300) && ($statusCd === '' || $statusCd === '1');
+        $ok = ($apiResponse['success'] ?? false)
+            && ($statusCode >= 200 && $statusCode < 300)
+            && $statusCd === '1'
+            && $data !== [];
 
         if ($ok) {
             return [
@@ -124,7 +177,9 @@ class Gstr2bManagedService
             ];
         }
 
-        $errorMessage = $this->extractErrorMessage($data, 'WhiteBooks GSTR-2B request failed.');
+        $errorMessage = $data === []
+            ? 'WhiteBooks returned an empty GSTR-2B response.'
+            : $this->extractErrorMessage($data, 'WhiteBooks GSTR-2B request failed.');
         $errorCode = (string) ($apiResponse['error_code'] ?? ($data['error']['error_cd'] ?? ''));
 
         return [
@@ -679,6 +734,7 @@ class Gstr2bManagedService
             $data['message'] ?? null,
             $data['msg'] ?? null,
             $data['error_description'] ?? null,
+            $data['status_desc'] ?? null,
         ] as $candidate) {
             $message = trim((string) $candidate);
             if ($message !== '') {

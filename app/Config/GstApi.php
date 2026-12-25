@@ -155,7 +155,7 @@ class GstApi extends BaseConfig
 		$this->submitGstr3bEndpoint = trim((string) env('gstApi.submitGstr3bEndpoint', $defaultSubmitGstr3bEndpoint));
 		$this->offsetGstr3bEndpoint = $defaultOffsetGstr3bEndpoint;
 		$this->fileGstr3bEndpoint = $defaultFileGstr3bEndpoint;
-		$this->gstr2bEndpoint = trim((string) env('gstApi.gstr2bEndpoint', $defaultGstr2bEndpoint));
+		$this->gstr2bEndpoint = 'https://api.whitebooks.in/gstr2b/all';
 		$this->noticesEndpoint = trim((string) env(
 			'gstApi.noticesEndpoint',
 			rtrim($this->baseUrl(), '/') . '/notices/noticelist'
